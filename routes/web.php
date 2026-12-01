@@ -3,8 +3,9 @@
 use App\Livewire\Profile\ShowLogin;
 use App\Livewire\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Landing\ShowLanding;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', ShowLanding::class)->name('home');
 
 // Profile routes
 Route::livewire('/register', ShowRegister::class)
