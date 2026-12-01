@@ -1,5 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Landing\ShowLanding;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', ShowLanding::class)->name('home');
