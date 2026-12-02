@@ -25,7 +25,7 @@
 
                 <ul>
                     <li>
-                        <a href="/dashboard" aria-current="page">
+                        <a href="{{ route('dashboard') }}" aria-current="page">
                             <x-icon name="overview" />
                             <span>Overview</span>
                         </a>

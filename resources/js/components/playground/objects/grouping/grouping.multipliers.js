@@ -17,11 +17,15 @@ export function createMultiplierGroups(total, sortedTypes, minimumBodyCount, max
 
         quantities[splittableIndex]--;
         distributeAmount(
+            sortedTypes[splittableIndex].bottleCount,
+            sortedTypes,
+            quantities,
             splittableIndex + 1,
         );
     }
 
     const multiplierGroups = sortedTypes.flatMap((type, typeIndex) => {
+        if (quantities[typeIndex] === 0) {
             return [];
         }
 

@@ -25,7 +25,7 @@
     <div class="min-h-screen bg-gray-100">
         <livewire:components.layout.navbar />
 
-        <main>{{ $slot }}</main>
+        <main class="-mt-18">{{ $slot }}</main>
 
         <livewire:components.layout.footer />
     </div>

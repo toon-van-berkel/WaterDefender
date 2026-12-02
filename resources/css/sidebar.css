@@ -87,7 +87,6 @@
 
 .sidebar-nav section:first-child {
     padding-bottom: var(--spacing-md);
-    border-bottom: var(--border-width-sm) solid var(--border);
 }
 
 .sidebar-nav h3 {
