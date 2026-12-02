@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
-
-//profile routes
-Route::livewire('/register', ShowRegister::class )
+// Profile routes
+Route::livewire('/register', ShowRegister::class)
     ->middleware('guest')
     ->name('register.show');
+
 Route::livewire('/login', ShowLogin::class)
     ->middleware('guest')
     ->name('login.show');
