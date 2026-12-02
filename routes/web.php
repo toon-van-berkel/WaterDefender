@@ -1,9 +1,9 @@
 <?php
 
+use App\Livewire\Landing\ShowLanding;
 use App\Livewire\Profile\ShowLogin;
 use App\Livewire\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
-use App\Livewire\Landing\ShowLanding;
 
 Route::get('/', ShowLanding::class)->name('home');
 
