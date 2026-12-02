@@ -4,12 +4,13 @@ use App\Livewire\About\ShowAbout;
 use App\Livewire\Donate\CreateDonation;
 use App\Livewire\Landing\ShowLanding;
 use App\Livewire\Profile\ShowLogin;
+use App\Livewire\Profile\ShowProfile;
 use App\Livewire\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLanding::class)->name('home');
 Route::get('/about', ShowAbout::class)->name('about');
-
+Route::get('/profile', ShowProfile::class)->name('profile');
 Route::get('/donate', CreateDonation::class)->name('donations.create');
 
 // Profile routes
