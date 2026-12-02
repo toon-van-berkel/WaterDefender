@@ -6,7 +6,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.app'), Title('Register')]
-class ShowCreate extends Component
+class ShowRegister extends Component
 {
     public function render()
     {
