@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Donate;
 
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -10,11 +11,17 @@ use Livewire\Component;
 class CreateDonation extends Component
 {
     public string $frequency = 'one_time';
+
     public string $country = '';
-    public $amount = null;
+
+    public ?int $amount = null;
+
     public string $paymentMethod = '';
+
     public string $firstName = '';
+
     public string $lastName = '';
+
     public string $email = '';
 
     public function selectFrequency(string $frequency): void
@@ -53,7 +60,7 @@ class CreateDonation extends Component
         $this->redirectRoute('home');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('donations.create');
     }

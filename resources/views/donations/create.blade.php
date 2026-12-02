@@ -1,22 +1,11 @@
 <div
     style="background-image: url('{{ asset('donate-background.jpg') }}');"
-    class="flex min-h-[calc(100vh-80px)]
-           justify-center lg:justify-end
-           bg-[length:100%_auto] bg-center bg-no-repeat
-           px-[7%] py-10"
+    class="flex min-h-[calc(100vh-80px)] justify-center bg-[length:100%_auto] bg-center bg-no-repeat px-[7%] py-10 lg:justify-end"
 >
-
-    <section class="h-fit w-full max-w-lg rounded-xl
-                    bg-white p-4 sm:p-8 lg:p-10 text-[#003755]">
-
-        <h1 class="mb-6 text-5xl font-bold">
-            Donate
-        </h1>
-
-
+    <section class="h-fit w-full max-w-lg rounded-xl bg-white p-4 text-[#003755] sm:p-8 lg:p-10">
+        <h1 class="mb-6 text-5xl font-bold">Donate</h1>
 
         <div class="flex">
-
             <button
                 type="button"
                 wire:click="selectFrequency('one_time')"
@@ -36,18 +25,12 @@
             >
                 Monthly
             </button>
-
         </div>
 
-
-        <form     wire:submit="donate" novalidate class="flex flex-col gap-6 bg-[#B3C3CB] p-6">
-
+        <form wire:submit="donate" novalidate class="flex flex-col gap-6 bg-[#B3C3CB] p-6">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
                 <div class="flex flex-col gap-2">
-                    <label for="firstName" class="text-sm font-bold">
-                        First name
-                    </label>
+                    <label for="firstName" class="text-sm font-bold"> First name </label>
 
                     <input
                         id="firstName"
@@ -58,24 +41,19 @@
                         placeholder="Enter your first name"
                         required
                         aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
-                        @error('firstName') aria-describedby="firstName-error" @enderror
-                        class="w-full min-w-0 rounded border
-                            border-[#003755] bg-[#FFFFFF] p-3"
-                    >
+                        @error ('firstName') aria-describedby="firstName-error" @enderror
+                        class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
+                    />
 
-                    @error('firstName')
-                        <p id="firstName-error"
-                        role="alert"
-                        class="text-sm font-medium text-[#000000]">
+                    @error ('firstName')
+                        <p id="firstName-error" role="alert" class="text-sm font-medium text-[#000000]">
                             {{ $message }}
                         </p>
                     @enderror
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label for="lastName" class="text-sm font-bold">
-                        Last name
-                    </label>
+                    <label for="lastName" class="text-sm font-bold"> Last name </label>
 
                     <input
                         id="lastName"
@@ -86,28 +64,20 @@
                         placeholder="Enter your last name"
                         required
                         aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
-                        @error('lastName') aria-describedby="lastName-error" @enderror
-                        class="w-full min-w-0 rounded border
-                            border-[#003755] bg-[#FFFFFF] p-3"
-                    >
+                        @error ('lastName') aria-describedby="lastName-error" @enderror
+                        class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
+                    />
 
-                    @error('lastName')
-                        <p id="lastName-error"
-                        role="alert"
-                        class="text-sm font-medium text-[#000000]">
+                    @error ('lastName')
+                        <p id="lastName-error" role="alert" class="text-sm font-medium text-[#000000]">
                             {{ $message }}
                         </p>
                     @enderror
                 </div>
-
             </div>
 
-
             <div class="flex flex-col gap-2">
-
-                <label for="email" class="text-sm font-bold">
-                    Email address
-                </label>
+                <label for="email" class="text-sm font-bold"> Email address </label>
 
                 <input
                     id="email"
@@ -118,27 +88,17 @@
                     placeholder="Enter your email"
                     required
                     aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                    @error('email') aria-describedby="email-error" @enderror
-                    class="w-full rounded border
-                        border-[#003755] bg-[#FFFFFF] p-3"
-                >
+                    @error ('email') aria-describedby="email-error" @enderror
+                    class="w-full rounded border border-[#003755] bg-[#FFFFFF] p-3"
+                />
 
-                @error('email')
-                    <p id="email-error"
-                    role="alert"
-                    class="text-sm font-medium text-[#000000]">
-                        {{ $message }}
-                    </p>
+                @error ('email')
+                    <p id="email-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
-
             </div>
 
-
             <div class="flex flex-col gap-2">
-
-                <label for="country" class="text-sm font-bold">
-                    Place of residence
-                </label>
+                <label for="country" class="text-sm font-bold"> Place of residence </label>
 
                 <select
                     id="country"
@@ -146,9 +106,8 @@
                     wire:model="country"
                     required
                     aria-invalid="{{ $errors->has('country') ? 'true' : 'false' }}"
-                    @error('country') aria-describedby="country-error" @enderror
-                    class="w-full cursor-pointer rounded border
-                        border-[#003755] bg-[#FFFFFF] p-3"
+                    @error ('country') aria-describedby="country-error" @enderror
+                    class="w-full cursor-pointer rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 >
                     <option value="" disabled>Select your country</option>
                     <option value="NL">Netherlands</option>
@@ -161,23 +120,13 @@
                     <option value="other">Other</option>
                 </select>
 
-                @error('country')
-                    <p
-                        id="country-error"
-                        role="alert"
-                        class="text-sm font-medium text-[#000000]"
-                    >
-                        {{ $message }}
-                    </p>
+                @error ('country')
+                    <p id="country-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
-
             </div>
 
-
             <div class="grid grid-cols-3 gap-3">
-
                 @foreach ([10, 25, 50] as $option)
-
                     <button
                         type="button"
                         wire:click="selectAmount({{ $option }})"
@@ -185,31 +134,25 @@
                         class="cursor-pointer rounded border
                                border-[#718b95] px-2 py-4
                                text-sm transition-colors
-                               {{ $amount == $option
+                               {{
+$amount == $option
                                    ? 'bg-[#003b50] text-white'
-                                   : 'bg-white text-[#003b50]' }}"
+                                   : 'bg-white text-[#003b50]'
+}}"
                     >
                         {{ $option }} EURO
                     </button>
 
                 @endforeach
-
             </div>
 
-
             <div class="flex flex-col gap-2">
+                <label for="amount" class="text-sm font-bold"> Donation amount </label>
 
-                <label for="amount" class="text-sm font-bold">
-                    Donation amount
-                </label>
-
-                <div class="flex items-center rounded
-                            border border-[#718b95] bg-white
-                            focus-within:ring-2 focus-within:ring-[#003b50]">
-
-                    <span class="pl-4 text-sm font-medium">
-                        EURO
-                    </span>
+                <div
+                    class="flex items-center rounded border border-[#718b95] bg-white focus-within:ring-2 focus-within:ring-[#003b50]"
+                >
+                    <span class="pl-4 text-sm font-medium"> EURO </span>
 
                     <input
                         id="amount"
@@ -222,29 +165,20 @@
                         class="w-full min-w-0 bg-transparent p-4 outline-none"
                         required
                         aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
-                        @error('amount') aria-describedby="amount-error" @enderror
-                    >
-
+                        @error ('amount') aria-describedby="amount-error" @enderror
+                    />
                 </div>
-                @error('amount')
-                    <p id="amount-error"
-                    role="alert"
-                    class="text-sm font-medium text-[#000000]">
-                        {{ $message }}
-                    </p>
+                @error ('amount')
+                    <p id="amount-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
-
             </div>
 
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 @foreach ([
                     'ideal' => 'iDEAL',
                     'paypal' => 'PayPal',
                     'maestro' => 'Maestro'
                 ] as $method => $label)
-
                     <button
                         type="button"
                         wire:click="selectPaymentMethod('{{ $method }}')"
@@ -252,15 +186,17 @@
                         class="flex h-20 min-w-0 cursor-pointer
                                items-center justify-center
                                rounded border p-2 transition-colors
-                               {{ $paymentMethod === $method
+                               {{
+$paymentMethod === $method
                                    ? 'border-[#003b50] bg-cyan-100 ring-1 ring-[#003b50]'
-                                   : 'border-[#718b95] bg-white' }}"
+                                   : 'border-[#718b95] bg-white'
+}}"
                     >
                         <img
                             src="{{ asset($method . '.png') }}"
                             alt="{{ $label }}"
                             class="h-12 w-full object-contain"
-                        >
+                        />
                     </button>
 
                 @endforeach
@@ -268,37 +204,21 @@
                 <button
                     type="button"
                     disabled
-                    class="flex h-20 items-center justify-center
-                           rounded border border-[#718b95]
-                           bg-white p-2 text-sm "
+                    class="flex h-20 items-center justify-center rounded border border-[#718b95] bg-white p-2 text-sm"
                 >
                     +3 more
                 </button>
-
-
-
             </div>
-                @error('paymentMethod')
-                    <p role="alert"
-                    class="text-sm font-medium text-[#000000]">
-                        {{ $message }}
-                    </p>
-                @enderror
-
+            @error ('paymentMethod')
+                <p role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
+            @enderror
 
             <button
                 type="submit"
-                
-                class="w-full cursor-pointer rounded-xl
-                       bg-[#01CBE1] py-5 text-xl font-bold
-                       text-white transition-colors
-                       hover:bg-[#00aabb]"
+                class="w-full cursor-pointer rounded-xl bg-[#01CBE1] py-5 text-xl font-bold text-white transition-colors hover:bg-[#00aabb]"
             >
                 Donate now
             </button>
-
         </form>
-
     </section>
-
 </div>
