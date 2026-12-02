@@ -6,7 +6,7 @@ use Livewire\Component;
 
 class Navbar extends Component
 {
-    public function render()
+    public function render(): View
     {
         return view('components.layout.navbar');
     }
