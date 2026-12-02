@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './variable.css';
 @import './playground.css';
+@import './sidebar.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
