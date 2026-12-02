@@ -10,7 +10,7 @@ class ShowCreate extends Component
 {
     public function render()
     {
-        return view('pages.user.⚡create');
+        return view('pages.user.⚡register');
     }
 };
 
