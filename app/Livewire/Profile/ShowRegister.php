@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\Profile;
+namespace App\Livewire\Profile;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -10,7 +10,7 @@ class ShowRegister extends Component
 {
     public function render()
     {
-        return view('pages.user.⚡register');
+        return view('pages.user.register');
     }
 };
 
