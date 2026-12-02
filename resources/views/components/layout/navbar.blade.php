@@ -5,7 +5,9 @@
         <x-svg.full-logo class="h-8 w-full" />
     </a>
     <div class="flex items-center gap-2">
-        <x-call-to-action_link class="text-white" href="/">Donate now</x-call-to-action_link>
+        <x-call-to-action_link class="text-white" href="{{ route('donations.create') }}"
+            >Donate now</x-call-to-action_link
+        >
         <a class="px-2 py-1" href="/">Login</a>
     </div>
 </nav>

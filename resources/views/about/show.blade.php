@@ -64,7 +64,7 @@
         <p>Together, we can make a difference.</p>
 
         <p>
-            <a href="/donate">Donate today and become a Water Defender!</a>
+            <a href="{{ route('donations.create') }}">Donate today and become a Water Defender!</a>
         </p>
     </section>
 </main>
