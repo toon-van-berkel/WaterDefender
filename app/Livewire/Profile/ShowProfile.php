@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Profile;
 
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -16,6 +17,7 @@ class ShowProfile extends Component
 
     public string $email = 'john.doe@example.com';
 
+    /** @var list<string> */
     public array $badges = ['First Donation', 'Top Contributor', 'Community Helper'];
 
     // private by default
@@ -27,7 +29,7 @@ class ShowProfile extends Component
         $this->avatarUrl = asset('images/profile-placeholder.png');
     }
 
-    public function render()
+    public function render(): View
     {
         return view('profile.show');
     }
