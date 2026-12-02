@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vp build",
+        "build": "vp build --logLevel error",
         "dev": "vp dev",
         "format": "prettier --write \"resources/views/**/*.blade.php\""
     },
