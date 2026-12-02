@@ -24,7 +24,10 @@
 <body class="font-sans antialiased">
     <div class="min-h-screen bg-gray-100">
         <livewire:components.layout.navbar />
+
         <main>{{ $slot }}</main>
+
+        <livewire:components.layout.footer />
     </div>
 
     @livewireScripts
