@@ -21,7 +21,7 @@
     <noscript>
         <div class="playground-fallback">
             <p>The interactive playground requires JavaScript.</p>
-            <p>Total donated: €{{ $donatedAmount }}</p>
+            <p>Your impact: {{ $donatedAmount }} plastic bottles</p>
         </div>
     </noscript>
 </div>
