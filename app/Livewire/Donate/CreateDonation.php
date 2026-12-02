@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Livewire\Donate;
+
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Layout('layouts.app'), Title('Donate')]
+class CreateDonation extends Component
+{
+    public string $frequency = 'one_time';
+
+    public string $country = '';
+
+    public ?int $amount = null;
+
+    public string $paymentMethod = '';
+
+    public string $firstName = '';
+
+    public string $lastName = '';
+
+    public string $email = '';
+
+    public function selectFrequency(string $frequency): void
+    {
+        if (in_array($frequency, ['one_time', 'monthly'], true)) {
+            $this->frequency = $frequency;
+        }
+    }
+
+    public function selectAmount(int $amount): void
+    {
+        if (in_array($amount, [10, 25, 50], true)) {
+            $this->amount = $amount;
+        }
+    }
+
+    public function selectPaymentMethod(string $method): void
+    {
+        if (in_array($method, ['ideal', 'paypal', 'maestro'], true)) {
+            $this->paymentMethod = $method;
+        }
+    }
+
+    public function donate(): void
+    {
+        $this->validate([
+            'firstName' => 'required|string|max:100',
+            'lastName' => 'required|string|max:100',
+            'email' => 'required|email|max:255',
+            'country' => 'required|in:NL,BE,DE,FR,GB,ES,US,other',
+            'amount' => 'required|numeric|min:1',
+            'frequency' => 'required|in:one_time,monthly',
+            'paymentMethod' => 'required|in:ideal,paypal,maestro',
+        ]);
+
+        $this->redirectRoute('home');
+    }
+
+    public function render(): View
+    {
+        return view('donations.create');
+    }
+}
