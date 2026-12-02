@@ -15,7 +15,9 @@
                         href="#our-mission"
                         >Our mission</x-call-to-action_link
                     >
-                    <x-call-to-action_link class="border-2 border-white text-white" href="/"
+                    <x-call-to-action_link
+                        class="border-2 border-white text-white"
+                        href="{{ route('donations.create') }}"
                         >Donate now</x-call-to-action_link
                     >
                 </div>
