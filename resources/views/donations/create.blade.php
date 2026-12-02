@@ -41,9 +41,8 @@
                         placeholder="Enter your first name"
                         required
                         aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
-                        @error
-                        ('firstName')
-                        aria-describedby="firstName-error"
+                        @error ('firstName')
+                            aria-describedby="firstName-error"
                         @enderror
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
@@ -67,9 +66,8 @@
                         placeholder="Enter your last name"
                         required
                         aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
-                        @error
-                        ('lastName')
-                        aria-describedby="lastName-error"
+                        @error ('lastName')
+                            aria-describedby="lastName-error"
                         @enderror
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
@@ -94,9 +92,8 @@
                     placeholder="Enter your email"
                     required
                     aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                    @error
-                    ('email')
-                    aria-describedby="email-error"
+                    @error ('email')
+                        aria-describedby="email-error"
                     @enderror
                     class="w-full rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 />
@@ -115,9 +112,8 @@
                     wire:model="country"
                     required
                     aria-invalid="{{ $errors->has('country') ? 'true' : 'false' }}"
-                    @error
-                    ('country')
-                    aria-describedby="country-error"
+                    @error ('country')
+                        aria-describedby="country-error"
                     @enderror
                     class="w-full cursor-pointer rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 >
@@ -177,9 +173,8 @@ $amount == $option
                         class="w-full min-w-0 bg-transparent p-4 outline-none"
                         required
                         aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
-                        @error
-                        ('amount')
-                        aria-describedby="amount-error"
+                        @error ('amount')
+                            aria-describedby="amount-error"
                         @enderror
                     />
                 </div>
