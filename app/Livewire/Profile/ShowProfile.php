@@ -12,7 +12,7 @@ class ShowProfile extends Component
     // Placeholderdata - pas later aangepast worden met echte data
     public string $username = 'John Doe';
 
-    public string $avatarUrl = 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/John_Cena_by_Gage_Skidmore.jpg/500px-John_Cena_by_Gage_Skidmore.jpg';
+    public string $avatarUrl = '';
 
     public string $email = 'john.doe@example.com';
 
@@ -20,6 +20,12 @@ class ShowProfile extends Component
 
     // private by default
     public bool $isPublic = false;
+
+    // runs once when the page loads
+    public function mount(): void
+    {
+        $this->avatarUrl = asset('images/profile-placeholder.png');
+    }
 
     public function render()
     {
