@@ -35,6 +35,8 @@
         @endisset --}}
 
         <!-- Page Content --> {{ $slot }}
+        <livewire:components.layout.navbar />
+        <main>{{ $slot }}</main>
     </div>
 
     @livewireScripts
