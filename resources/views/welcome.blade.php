@@ -22,10 +22,6 @@
     @endif
 </head>
 <body>
-    <x-playground
-        :donated-amount="3333"
-        width="300px"
-        height="500px"
-    />
+    <x-playground :donated-amount="3333" width="300px" height="500px" />
 </body>
 </html>
