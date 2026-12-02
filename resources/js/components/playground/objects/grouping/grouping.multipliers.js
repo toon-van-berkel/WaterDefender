@@ -7,7 +7,8 @@ export function createMultiplierGroups(total, sortedTypes, minimumBodyCount, max
     // Split larger objects until enough objects are available to populate the scene.
     while (countGroups(quantities) < minimumBodyCount) {
         const splittableIndex = quantities.findIndex(
-            (quantity, typeIndex) => quantity > 0 && typeIndex < sortedTypes.length - 1,
+            (quantity, typeIndex) =>
+                quantity > 0 && typeIndex < sortedTypes.length - 1,
         );
 
         if (splittableIndex < 0) {
@@ -15,11 +16,12 @@ export function createMultiplierGroups(total, sortedTypes, minimumBodyCount, max
         }
 
         quantities[splittableIndex]--;
-        distributeAmount(sortedTypes[splittableIndex].bottleCount, sortedTypes, quantities, splittableIndex + 1);
+        distributeAmount(
+            splittableIndex + 1,
+        );
     }
 
     const multiplierGroups = sortedTypes.flatMap((type, typeIndex) => {
-        if (quantities[typeIndex] === 0) {
             return [];
         }
 
@@ -28,7 +30,8 @@ export function createMultiplierGroups(total, sortedTypes, minimumBodyCount, max
 
     // Use the remaining body budget to reduce the size of multiplier groups.
     const availableSingles =
-        Math.min(maxBodies, Math.max(minimumBodyCount, countGroups(quantities))) - multiplierGroups.length;
+        Math.min(maxBodies, Math.max(minimumBodyCount, countGroups(quantities))) -
+        multiplierGroups.length;
 
     return splitMultiplierGroups(multiplierGroups, availableSingles);
 }

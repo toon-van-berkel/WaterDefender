@@ -10,12 +10,19 @@ export function initializePlayground() {
     const playgroundElement = document.getElementById('playground');
     const donatedAmount = Number(playgroundElement?.dataset.donatedAmount);
 
-    if (!playgroundElement || !Number.isSafeInteger(donatedAmount) || donatedAmount < 0) {
+    if (
+        !playgroundElement ||
+        !Number.isSafeInteger(donatedAmount) ||
+        donatedAmount < 0
+    ) {
         return;
     }
 
     // Wait until a hidden playground has measurable dimensions.
-    if (playgroundElement.clientWidth <= 0 || playgroundElement.clientHeight <= 0) {
+    if (
+        playgroundElement.clientWidth <= 0 ||
+        playgroundElement.clientHeight <= 0
+    ) {
         pendingResizeObserver = new ResizeObserver(() => {
             if (!playgroundElement.isConnected) {
                 destroyPlayground();
@@ -23,7 +30,10 @@ export function initializePlayground() {
                 return;
             }
 
-            if (playgroundElement.clientWidth > 0 && playgroundElement.clientHeight > 0) {
+            if (
+                playgroundElement.clientWidth > 0 &&
+                playgroundElement.clientHeight > 0
+            ) {
                 initializePlayground();
             }
         });

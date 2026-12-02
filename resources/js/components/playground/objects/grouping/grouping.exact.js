@@ -5,16 +5,27 @@ export function findExactGroups(total, sortedTypes, minimumBodyCount, softMaxBod
 
     // The remainder cannot be represented by larger denominations, so keep it as bottles.
     const bottleRemainder = total % unitValue;
-    const denominationValues = sortedTypes.slice(0, -1).map((type) => type.bottleCount / unitValue);
+    const denominationValues = sortedTypes
+        .slice(0, -1)
+        .map((type) => type.bottleCount / unitValue);
     const targetValue = Math.floor(total / unitValue);
     const failedSearches = new Set();
 
     // Try larger denominations first while searching for the smallest body count.
-    const firstBodyCount = Math.max(minimumBodyCount, bottleRemainder + Math.ceil(targetValue / denominationValues[0]));
+    const firstBodyCount = Math.max(
+        minimumBodyCount,
+        bottleRemainder + Math.ceil(targetValue / denominationValues[0]),
+    );
 
     for (let bodyCount = firstBodyCount; bodyCount <= softMaxBodies; bodyCount++) {
         const nonBottleBodyCount = bodyCount - bottleRemainder;
-        const combination = searchCombination(0, targetValue, nonBottleBodyCount, denominationValues, failedSearches);
+        const combination = searchCombination(
+            0,
+            targetValue,
+            nonBottleBodyCount,
+            denominationValues,
+            failedSearches,
+        );
 
         if (!combination) {
             continue;
@@ -27,7 +38,13 @@ export function findExactGroups(total, sortedTypes, minimumBodyCount, softMaxBod
 }
 
 // Recursively search the remaining denominations for an exact slot allocation.
-function searchCombination(typeIndex, remainingValue, remainingSlots, denominationValues, failedSearches) {
+function searchCombination(
+    typeIndex,
+    remainingValue,
+    remainingSlots,
+    denominationValues,
+    failedSearches,
+) {
     if (remainingSlots === 0) {
         return remainingValue === 0 ? [] : null;
     }
@@ -55,12 +72,18 @@ function searchCombination(typeIndex, remainingValue, remainingSlots, denominati
     const nextValue = denominationValues[typeIndex + 1];
 
     // Leave enough value for the smallest remaining objects.
-    const maximumCount = Math.min(remainingSlots, Math.floor((remainingValue - remainingSlots) / (currentValue - 1)));
+    const maximumCount = Math.min(
+        remainingSlots,
+        Math.floor((remainingValue - remainingSlots) / (currentValue - 1)),
+    );
 
     // Use enough current objects so smaller objects can represent the remainder.
     const minimumCount = Math.max(
         0,
-        Math.ceil((remainingValue - remainingSlots * nextValue) / (currentValue - nextValue)),
+        Math.ceil(
+            (remainingValue - remainingSlots * nextValue) /
+                (currentValue - nextValue),
+        ),
     );
 
     for (let currentCount = maximumCount; currentCount >= minimumCount; currentCount--) {

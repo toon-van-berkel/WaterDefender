@@ -11,7 +11,9 @@ function selectAppearance(objectDefinition, overrides) {
     }
 
     if (overrides.labelColor == null) {
-        const randomIndex = Math.floor(Math.random() * colorVariants.length);
+        const randomIndex = Math.floor(
+            Math.random() * colorVariants.length,
+        );
 
         appearance.labelColor = colorVariants[randomIndex];
     }
@@ -45,7 +47,11 @@ export function createPlaygroundObject(
         quantity,
     };
 
-    body.plugin.render = createRenderMetadata(objectDefinition, scale, selectedAppearance);
+    body.plugin.render = createRenderMetadata(
+        objectDefinition,
+        scale,
+        selectedAppearance,
+    );
 
     return body;
 }

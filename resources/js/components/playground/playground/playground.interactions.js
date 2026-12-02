@@ -21,8 +21,12 @@ export function calculateThrowVelocity(samples) {
 
     // Convert pointer movement into velocity per physics step.
     const velocity = {
-        x: ((lastSample.x - firstSample.x) * config.throwing.stepDuration) / elapsedTime,
-        y: ((lastSample.y - firstSample.y) * config.throwing.stepDuration) / elapsedTime,
+        x:
+            ((lastSample.x - firstSample.x) * config.throwing.stepDuration) /
+            elapsedTime,
+        y:
+            ((lastSample.y - firstSample.y) * config.throwing.stepDuration) /
+            elapsedTime,
     };
 
     return limitVelocity(velocity, config.physics.maxSpeed);
@@ -37,8 +41,12 @@ export function installInteractions(engine, render, bodies) {
         const canvasBounds = canvas.getBoundingClientRect();
 
         return {
-            x: ((event.clientX - canvasBounds.left) * render.options.width) / canvasBounds.width,
-            y: ((event.clientY - canvasBounds.top) * render.options.height) / canvasBounds.height,
+            x:
+                ((event.clientX - canvasBounds.left) * render.options.width) /
+                canvasBounds.width,
+            y:
+                ((event.clientY - canvasBounds.top) * render.options.height) /
+                canvasBounds.height,
         };
     }
 
