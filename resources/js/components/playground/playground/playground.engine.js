@@ -13,10 +13,7 @@ export function createPlayground(playground) {
             height: playground.clientHeight,
             wireframes: false,
             background: config.rendering.background,
-            pixelRatio: Math.min(
-                globalThis.devicePixelRatio || 1,
-                config.rendering.maxPixelRatio,
-            ),
+            pixelRatio: Math.min(globalThis.devicePixelRatio || 1, config.rendering.maxPixelRatio),
         },
     });
     const runner = Runner.create();

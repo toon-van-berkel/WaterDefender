@@ -7,17 +7,10 @@ export function groupObjects(total, types, config) {
         throw new RangeError('Invalid bottle count');
     }
 
-    const sortedTypes = [...types].sort(
-        (firstType, secondType) => secondType.bottleCount - firstType.bottleCount,
-    );
+    const sortedTypes = [...types].sort((firstType, secondType) => secondType.bottleCount - firstType.bottleCount);
     const { maxBodies, minBodies, softMaxBodies } = config;
 
-    validateGroupingConfig(
-        maxBodies,
-        minBodies,
-        softMaxBodies,
-        sortedTypes.length,
-    );
+    validateGroupingConfig(maxBodies, minBodies, softMaxBodies, sortedTypes.length);
     validateGroupingTypes(sortedTypes, softMaxBodies);
 
     const minimumBodyCount = Math.min(total, minBodies);
@@ -30,23 +23,13 @@ export function groupObjects(total, types, config) {
         }));
     }
 
-    const exactGroups = findExactGroups(
-        total,
-        sortedTypes,
-        minimumBodyCount,
-        softMaxBodies,
-    );
+    const exactGroups = findExactGroups(total, sortedTypes, minimumBodyCount, softMaxBodies);
 
     if (exactGroups) {
         return exactGroups;
     }
 
-    return createMultiplierGroups(
-        total,
-        sortedTypes,
-        minimumBodyCount,
-        maxBodies,
-    );
+    return createMultiplierGroups(total, sortedTypes, minimumBodyCount, maxBodies);
 }
 
 // Validate the denomination assumptions required by the exact grouping search.
@@ -86,12 +69,7 @@ function validateGroupingTypes(sortedTypes, softMaxBodies) {
     }
 }
 
-function validateGroupingConfig(
-    maxBodies,
-    minBodies,
-    softMaxBodies,
-    objectTypeCount,
-) {
+function validateGroupingConfig(maxBodies, minBodies, softMaxBodies, objectTypeCount) {
     const limits = [minBodies, maxBodies, softMaxBodies];
 
     for (const limit of limits) {
@@ -105,9 +83,6 @@ function validateGroupingConfig(
     }
 
     if (maxBodies < objectTypeCount) {
-        throw new RangeError(
-            'Maximum body limit cannot be smaller than the number of object types',
-        );
+        throw new RangeError('Maximum body limit cannot be smaller than the number of object types');
     }
 }
-

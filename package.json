@@ -5,7 +5,9 @@
     "scripts": {
         "build": "vp build",
         "dev": "vp dev",
-        "format": "prettier --write \"resources/views/**/*.blade.php\""
+        "format": "prettier --write resources/",
+        "format:check": "prettier --check resources/",
+        "format:blade": "prettier --write \"resources/views/**/*.blade.php\""
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",

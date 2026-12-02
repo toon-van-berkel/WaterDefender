@@ -3,7 +3,7 @@
     <section
         class="bg-prussian-blue relative bg-cover bg-center px-6 py-24 text-center text-white"
         style="
-            background-image: url(&quot;https://static.ocean.org/oceanorg/2024/08/2024_EIF-Cleanup-June-23_JLE-816x543.jpg&quot;);
+            background-image: url('https://static.ocean.org/oceanorg/2024/08/2024_EIF-Cleanup-June-23_JLE-816x543.jpg');
         "
     >
         {{-- dark overlay so the white text stays readable on the photo --}}

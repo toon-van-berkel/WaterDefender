@@ -4,10 +4,7 @@ const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const imageCache = new Map();
 
 // Parse a fresh SVG instance so customisation never changes the source template.
-function createSvgAsset(
-    template,
-    { width, height, attributes = {} } = {},
-) {
+function createSvgAsset(template, { width, height, attributes = {} } = {}) {
     const templateElement = document.createElement('template');
     templateElement.innerHTML = template.trim();
     const svg = templateElement.content.firstElementChild;
@@ -49,9 +46,7 @@ export function createAsset(objectId, appearanceOverrides = {}) {
     const attributes = {};
 
     // Convert appearance settings into SVG element attributes.
-    for (const [appearanceName, mappings] of Object.entries(
-        definition.appearanceAttributes,
-    )) {
+    for (const [appearanceName, mappings] of Object.entries(definition.appearanceAttributes)) {
         for (const [selector, attribute] of mappings) {
             attributes[selector] ??= {};
             attributes[selector][attribute] = appearance[appearanceName];
