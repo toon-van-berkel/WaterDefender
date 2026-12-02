@@ -14,7 +14,7 @@
             <p class="text-h3 text-prussian-blue mt-4 font-bold">{{ $username }}</p>
 
             <div class="mt-4 flex flex-wrap justify-center gap-2">
-                @foreach($badges as $badge)
+                @foreach ($badges as $badge)
                     <span
                         class="bg-dark-turquoise/15 text-caption text-prussian-blue rounded-full px-3 py-1"
                         >{{ $badge }}</span
@@ -50,7 +50,7 @@
                 </label>
 
                 {{-- logic to show if the profile is public or private --}}
-                @if($isPublic)
+                @if ($isPublic)
                     <p class="text-caption text-dark-turquoise mt-3">🌍 Your profile is <strong>public</strong>.</p>
                 @else
                     <p class="text-caption mt-3 text-black/60">🔒 Your profile is <strong>private</strong>. Only you can see it.</p>

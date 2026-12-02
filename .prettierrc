@@ -1,6 +1,7 @@
 {
     "plugins": [
         "prettier-plugin-blade",
+        "@prettier/plugin-php",
         "prettier-plugin-tailwindcss"
     ],
     "tabWidth": 4,
@@ -14,16 +15,21 @@
     "singleAttributePerLine": false,
     "overrides": [
         {
-            "files": "*.blade.php",
+            "files": "**/*.blade.php",
             "options": {
                 "parser": "blade",
                 "bladeComponentPrefixes": ["x", "livewire", "native"],
-                "bladeEchoSpacing": "space",
+                "bladePhpFormatting": "safe",
+                "bladePhpFormattingTargets": [
+                    "directiveArgs",
+                    "echo",
+                    "phpBlock",
+                    "phpTag"
+                ],
                 "bladeDirectiveArgSpacing": "none",
-                "bladeDirectiveArgSpacingOverrides": [],
-                "bladeDirectiveBlockStyle": "multiline",
+                "bladeDirectiveBlockStyle": "preserve",
                 "bladeBlankLinesAroundDirectives": "preserve",
-                "bladeVoidElementSlash": "always"
+                "bladeEchoSpacing": "space"
             }
         }
     ]
