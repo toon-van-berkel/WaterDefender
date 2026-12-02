@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components\Layout;
 
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Navbar extends Component

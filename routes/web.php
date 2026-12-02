@@ -2,17 +2,12 @@
 
 use App\Livewire\About\ShowAbout;
 use App\Livewire\Landing\ShowLanding;
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', ShowLanding::class)->name('home');
-Route::get('/about', ShowAbout::class)->name('about');
-
-use App\Livewire\Landing\ShowLanding;
 use App\Livewire\Profile\ShowLogin;
 use App\Livewire\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLanding::class)->name('home');
+Route::get('/about', ShowAbout::class)->name('about');
 
 // Profile routes
 Route::livewire('/register', ShowRegister::class)
