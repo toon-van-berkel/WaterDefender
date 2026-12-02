@@ -7,3 +7,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', ShowLanding::class)->name('home');
 
 Route::get('/donate', CreateDonation::class)->name('donations.create');
+
+// Profile routes
+Route::livewire('/register', ShowRegister::class)
+    ->middleware('guest')
+    ->name('register.show');
+
+Route::livewire('/login', ShowLogin::class)
+    ->middleware('guest')
+    ->name('login.show');
+Route::view('/logout', 'pages.user.logout')
+    ->middleware('auth')
+    ->name('logout.show');
