@@ -37,13 +37,7 @@ function drawObject(context, body, pixelRatio) {
         pixelRatio * body.position.x,
         pixelRatio * body.position.y,
     );
-    context.drawImage(
-        image,
-        -widthAtScale / 2,
-        -heightAtScale / 2,
-        widthAtScale,
-        heightAtScale,
-    );
+    context.drawImage(image, -widthAtScale / 2, -heightAtScale / 2, widthAtScale, heightAtScale);
     drawQuantityLabel(context, body.plugin.object.quantity);
 }
 

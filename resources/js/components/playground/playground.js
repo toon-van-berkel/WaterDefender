@@ -16,22 +16,12 @@ export default function buildPlayground(donatedAmount) {
     const playgroundState = createPlayground(playgroundElement);
     let interactions;
 
-    const objects = createObjectManager(
-        playgroundState,
-        () => interactions?.release(),
-    );
+    const objects = createObjectManager(playgroundState, () => interactions?.release());
     const boundaries = createBoundaries(playgroundState, objects.bodies);
 
-    interactions = installInteractions(
-        playgroundState.engine,
-        playgroundState.render,
-        objects.bodies,
-    );
+    interactions = installInteractions(playgroundState.engine, playgroundState.render, objects.bodies);
 
-    const renderer = installObjectRenderer(
-        playgroundState.render,
-        objects.bodies,
-    );
+    const renderer = installObjectRenderer(playgroundState.render, objects.bodies);
 
     // Rebuild the boundaries and fit objects after resizing.
     const resize = installResize(playgroundState, () => {

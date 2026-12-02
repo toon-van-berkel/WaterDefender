@@ -129,7 +129,7 @@
 
 /* Active navigation item */
 
-.sidebar-nav a[aria-current="page"] {
+.sidebar-nav a[aria-current='page'] {
     background-color: var(--text);
     color: var(--brand-dark);
     box-shadow: var(--shadow-sm);

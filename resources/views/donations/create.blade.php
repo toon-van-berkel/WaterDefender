@@ -185,10 +185,11 @@ $amount == $option
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 @foreach ([
-                    'ideal' => 'iDEAL',
-                    'paypal' => 'PayPal',
-                    'maestro' => 'Maestro'
-                ] as $method => $label)
+                        'ideal' => 'iDEAL',
+                        'paypal' => 'PayPal',
+                        'maestro' => 'Maestro'
+                    ]
+                    as $method => $label)
                     <button
                         type="button"
                         wire:click="selectPaymentMethod('{{ $method }}')"

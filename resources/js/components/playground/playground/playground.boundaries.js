@@ -20,34 +20,10 @@ export function createBoundaries(playground, bodies) {
 
         Composite.remove(engine.world, walls);
         walls = [
-            Bodies.rectangle(
-                width / 2,
-                -thickness / 2,
-                width + 2 * thickness,
-                thickness,
-                wallOptions,
-            ),
-            Bodies.rectangle(
-                width / 2,
-                height + thickness / 2,
-                width + 2 * thickness,
-                thickness,
-                wallOptions,
-            ),
-            Bodies.rectangle(
-                -thickness / 2,
-                height / 2,
-                thickness,
-                height + 2 * thickness,
-                wallOptions,
-            ),
-            Bodies.rectangle(
-                width + thickness / 2,
-                height / 2,
-                thickness,
-                height + 2 * thickness,
-                wallOptions,
-            ),
+            Bodies.rectangle(width / 2, -thickness / 2, width + 2 * thickness, thickness, wallOptions),
+            Bodies.rectangle(width / 2, height + thickness / 2, width + 2 * thickness, thickness, wallOptions),
+            Bodies.rectangle(-thickness / 2, height / 2, thickness, height + 2 * thickness, wallOptions),
+            Bodies.rectangle(width + thickness / 2, height / 2, thickness, height + 2 * thickness, wallOptions),
         ];
         Composite.add(engine.world, walls);
     }
@@ -57,18 +33,8 @@ export function createBoundaries(playground, bodies) {
         const { width, height } = playground;
         const { tolerance } = config.boundaries;
         const { min, max } = body.bounds;
-        const horizontalCorrection = calculateBoundaryCorrection(
-            min.x,
-            max.x,
-            width,
-            tolerance,
-        );
-        const verticalCorrection = calculateBoundaryCorrection(
-            min.y,
-            max.y,
-            height,
-            tolerance,
-        );
+        const horizontalCorrection = calculateBoundaryCorrection(min.x, max.x, width, tolerance);
+        const verticalCorrection = calculateBoundaryCorrection(min.y, max.y, height, tolerance);
 
         if (!horizontalCorrection && !verticalCorrection) {
             return;
@@ -111,10 +77,7 @@ export function createBoundaries(playground, bodies) {
             }
 
             const velocity = body.velocity;
-            const limitedVelocity = limitVelocity(
-                velocity,
-                config.physics.maxSpeed,
-            );
+            const limitedVelocity = limitVelocity(velocity, config.physics.maxSpeed);
 
             // Only update velocity when the speed limit was exceeded.
             if (limitedVelocity !== velocity) {
