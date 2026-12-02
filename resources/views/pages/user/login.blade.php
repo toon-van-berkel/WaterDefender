@@ -23,8 +23,7 @@
             </div>
             <div>
                 <label class="flex items-center gap-2" for="remember">
-                    <input type="checkbox" id="remember" name="remember" class="accent-blue-950">
-                    Remember me
+                    <input type="checkbox" id="remember" name="remember" class="accent-blue-950">Remember me
                 </label>
             </div>
             <div class="flex flex-col gap-4 w-full">

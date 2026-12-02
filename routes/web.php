@@ -1,8 +1,8 @@
 <?php
 
+use App\Livewire\Profile\ShowLogin;
+use App\Livewire\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
-use App\Http\Livewire\Profile\ShowRegister;
-use App\Http\Livewire\Profile\ShowLogin;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -14,6 +14,6 @@ Route::livewire('/register', ShowRegister::class )
 Route::livewire('/login', ShowLogin::class)
     ->middleware('guest')
     ->name('login.show');
-Route::view('/logout', 'pages.user.⚡logout')
+Route::view('/logout', 'pages.user.logout')
     ->middleware('auth')
     ->name('logout.show');
