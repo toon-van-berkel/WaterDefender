@@ -21,14 +21,12 @@
 
     @livewireStyles
 </head>
-<body class="font-sans antialiased">
-    <div class="min-h-screen bg-gray-100">
-        <livewire:components.layout.navbar />
+<body class="mt-4 font-sans antialiased">
+    <livewire:components.layout.navbar />
 
-        <!-- Page Content --> {{ $slot }}
+    <!-- Page Content --> {{ $slot }}
 
-        <livewire:components.layout.footer />
-    </div>
+    <livewire:components.layout.footer />
 
     @livewireScripts
 </body>
