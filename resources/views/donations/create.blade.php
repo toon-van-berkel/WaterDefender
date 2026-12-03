@@ -41,9 +41,9 @@
                         placeholder="Enter your first name"
                         required
                         aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
-                        @error('firstName')
+                        @if ($errors->has('firstName'))
                             aria-describedby="firstName-error"
-                        @enderror
+                        @endif
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
 
@@ -66,9 +66,9 @@
                         placeholder="Enter your last name"
                         required
                         aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
-                        @error('lastName')
+                        @if ($errors->has('lastName'))
                             aria-describedby="lastName-error"
-                        @enderror
+                        @endif
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
 
@@ -92,9 +92,9 @@
                     placeholder="Enter your email"
                     required
                     aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                    @error('email')
+                    @if ($errors->has('email'))
                         aria-describedby="email-error"
-                    @enderror
+                    @endif
                     class="w-full rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 />
 
@@ -112,9 +112,9 @@
                     wire:model="country"
                     required
                     aria-invalid="{{ $errors->has('country') ? 'true' : 'false' }}"
-                    @error('country')
+                    @if ($errors->has('country'))
                         aria-describedby="country-error"
-                    @enderror
+                    @endif
                     class="w-full cursor-pointer rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 >
                     <option value="" disabled>Select your country</option>
@@ -173,9 +173,9 @@ $amount == $option
                         class="w-full min-w-0 bg-transparent p-4 outline-none"
                         required
                         aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
-                        @error('amount')
+                        @if ($errors->has('amount'))
                             aria-describedby="amount-error"
-                        @enderror
+                        @endif
                     />
                 </div>
                 @error('amount')
