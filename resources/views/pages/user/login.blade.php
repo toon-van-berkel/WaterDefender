@@ -6,10 +6,19 @@
         corner-shape: squircle;
         border-radius: 80px;
     }
+    ::view-transition-old(livewire-navigate),
+    ::view-transition-new(livewire-navigate) {
+        animation-duration: 600ms;
+    }
+    ::view-transition-group(auth-card) {
+        animation-duration: 650ms;
+        animation-timing-function:
+            cubic-bezier(0.22, 1, 0.36, 1);
+    }
 </style>
 
-<div class="flex h-screen items-center justify-end bg-[url('/public/background-profile.jpg')] bg-cover bg-no-repeat">
-    <section class="m-20 h-2/3 w-2/5 bg-white p-9 shadow-lg">
+<div class="flex h-screen items-center justify-end bg-[url('/public/background-profile.jpg')] bg-cover bg-no-repeat" wire:transition.navigate>
+    <section class="m-20 h-2/3 w-2/5 bg-white p-9 shadow-lg" wire:transition.navigate="auth-card">
         <h1 class="mb-10 text-5xl font-bold">Sign in</h1>
         <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-8">
             @csrf
@@ -33,7 +42,7 @@
                     id="password"
                     name="password"
                     placeholder="Password"
-                    value="{{ old('password') }}"
+                    value=""
                     required
                 />
             </div>
@@ -49,7 +58,7 @@
                 <a href="{{ route('password.request') }}" class="text-blue-950 hover:underline"
                     >Forgot your password?</a
                 >
-                <a href="{{ route('register.show') }}" class="text-blue-950 hover:underline"
+                <a href="{{ route('register.show') }}" class="text-blue-950 hover:underline" wire:navigate
                     >Don't have an account yet?</a
                 >
             </div>
