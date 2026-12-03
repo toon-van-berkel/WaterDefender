@@ -12,6 +12,6 @@ class ShowDashboard extends Component
 {
     public function render(): View
     {
-        return view('livewire.dashboard.show-dashboard');
+        return view('dashboard.show');
     }
 }
