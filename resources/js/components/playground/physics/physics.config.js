@@ -5,4 +5,3 @@ export const DEFAULT_BODY_PHYSICS = {
     restitution: 0.05,
     density: 0.00065,
 };
-

@@ -1,4 +1,4 @@
-@props (['topBgColorClass', 'bottomBgColorClass', 'imageUrl'])
+@props(['topBgColorClass', 'bottomBgColorClass', 'imageUrl'])
 
 <div class="grid max-h-48 grid-cols-1 grid-rows-2 overflow-y-hidden">
     <img

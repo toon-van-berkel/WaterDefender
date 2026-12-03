@@ -1,6 +1,6 @@
 @php
-    $textColorPrimaryDark = "#003755";
-    $textColorPrimaryLight = "#01cbe1";
+    $textColorPrimaryDark = '#003755';
+    $textColorPrimaryLight = '#01cbe1';
 @endphp
 
 <svg {{ $attributes }} width="957" height="349" viewBox="0 0 957 349" fill="none" xmlns="http://www.w3.org/2000/svg">

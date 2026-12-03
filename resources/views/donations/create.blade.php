@@ -47,7 +47,7 @@
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
 
-                    @error ('firstName')
+                    @error('firstName')
                         <p id="firstName-error" role="alert" class="text-sm font-medium text-[#000000]">
                             {{ $message }}
                         </p>
@@ -72,7 +72,7 @@
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
 
-                    @error ('lastName')
+                    @error('lastName')
                         <p id="lastName-error" role="alert" class="text-sm font-medium text-[#000000]">
                             {{ $message }}
                         </p>
@@ -98,7 +98,7 @@
                     class="w-full rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 />
 
-                @error ('email')
+                @error('email')
                     <p id="email-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
             </div>
@@ -128,7 +128,7 @@
                     <option value="other">Other</option>
                 </select>
 
-                @error ('country')
+                @error('country')
                     <p id="country-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
             </div>
@@ -178,17 +178,18 @@ $amount == $option
                         @endif
                     />
                 </div>
-                @error ('amount')
+                @error('amount')
                     <p id="amount-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 @foreach ([
-                    'ideal' => 'iDEAL',
-                    'paypal' => 'PayPal',
-                    'maestro' => 'Maestro'
-                ] as $method => $label)
+                        'ideal' => 'iDEAL',
+                        'paypal' => 'PayPal',
+                        'maestro' => 'Maestro'
+                    ]
+                    as $method => $label)
                     <button
                         type="button"
                         wire:click="selectPaymentMethod('{{ $method }}')"
@@ -219,7 +220,7 @@ $paymentMethod === $method
                     +3 more
                 </button>
             </div>
-            @error ('paymentMethod')
+            @error('paymentMethod')
                 <p role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
             @enderror
 
