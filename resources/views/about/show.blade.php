@@ -1,15 +1,15 @@
 <main class="text-body text-black">
     {{-- Hero --}}
     <section
-        class="bg-prussian-blue relative bg-cover bg-center px-6 py-24 text-center text-white"
+        class="bg-prussian-blue relative z-0 bg-cover bg-center px-6 py-24 text-center text-white"
         style="
-            background-image: url(&quot;https://static.ocean.org/oceanorg/2024/08/2024_EIF-Cleanup-June-23_JLE-816x543.jpg&quot;);
+            background-image: url('https://static.ocean.org/oceanorg/2024/08/2024_EIF-Cleanup-June-23_JLE-816x543.jpg');
         "
     >
         {{-- dark overlay so the white text stays readable on the photo --}}
-        <div class="absolute inset-0 bg-black/60"></div>
+        <div class="absolute inset-0 z-0 bg-black/60"></div>
 
-        <div class="relative mx-auto max-w-3xl">
+        <div class="relative z-10 mx-auto max-w-3xl">
             <h1 class="text-h2 sm:text-h1 font-bold">About Us</h1>
             <h2 class="text-h3 text-prussian-blue mt-4 font-semibold">Protecting Our Waters, One Donation at a Time</h2>
 

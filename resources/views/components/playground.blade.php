@@ -1,4 +1,4 @@
-@props (['donatedAmount', 'width' => null, 'height' => null])
+@props(['donatedAmount', 'width' => null, 'height' => null])
 
 <div
     class="playground-wrapper"

@@ -1,5 +1,5 @@
 <div>
-    <header class="-mt-18 grid max-h-screen grid-cols-2 grid-rows-5">
+    <header class="grid max-h-screen grid-cols-2 grid-rows-5">
         <img
             class="col-span-2 col-start-1 row-span-5 row-start-1 h-full max-h-screen w-full object-cover"
             src="main-backgound.png"

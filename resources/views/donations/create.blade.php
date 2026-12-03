@@ -41,14 +41,13 @@
                         placeholder="Enter your first name"
                         required
                         aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
-                        @error
-                        ('firstName')
-                        aria-describedby="firstName-error"
-                        @enderror
+                        @if ($errors->has('firstName'))
+                            aria-describedby="firstName-error"
+                        @endif
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
 
-                    @error ('firstName')
+                    @error('firstName')
                         <p id="firstName-error" role="alert" class="text-sm font-medium text-[#000000]">
                             {{ $message }}
                         </p>
@@ -67,14 +66,13 @@
                         placeholder="Enter your last name"
                         required
                         aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
-                        @error
-                        ('lastName')
-                        aria-describedby="lastName-error"
-                        @enderror
+                        @if ($errors->has('lastName'))
+                            aria-describedby="lastName-error"
+                        @endif
                         class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
                     />
 
-                    @error ('lastName')
+                    @error('lastName')
                         <p id="lastName-error" role="alert" class="text-sm font-medium text-[#000000]">
                             {{ $message }}
                         </p>
@@ -94,14 +92,13 @@
                     placeholder="Enter your email"
                     required
                     aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                    @error
-                    ('email')
-                    aria-describedby="email-error"
-                    @enderror
+                    @if ($errors->has('email'))
+                        aria-describedby="email-error"
+                    @endif
                     class="w-full rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 />
 
-                @error ('email')
+                @error('email')
                     <p id="email-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
             </div>
@@ -115,10 +112,9 @@
                     wire:model="country"
                     required
                     aria-invalid="{{ $errors->has('country') ? 'true' : 'false' }}"
-                    @error
-                    ('country')
-                    aria-describedby="country-error"
-                    @enderror
+                    @if ($errors->has('country'))
+                        aria-describedby="country-error"
+                    @endif
                     class="w-full cursor-pointer rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 >
                     <option value="" disabled>Select your country</option>
@@ -132,7 +128,7 @@
                     <option value="other">Other</option>
                 </select>
 
-                @error ('country')
+                @error('country')
                     <p id="country-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
             </div>
@@ -177,23 +173,23 @@ $amount == $option
                         class="w-full min-w-0 bg-transparent p-4 outline-none"
                         required
                         aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
-                        @error
-                        ('amount')
-                        aria-describedby="amount-error"
-                        @enderror
+                        @if ($errors->has('amount'))
+                            aria-describedby="amount-error"
+                        @endif
                     />
                 </div>
-                @error ('amount')
+                @error('amount')
                     <p id="amount-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 @foreach ([
-                    'ideal' => 'iDEAL',
-                    'paypal' => 'PayPal',
-                    'maestro' => 'Maestro'
-                ] as $method => $label)
+                        'ideal' => 'iDEAL',
+                        'paypal' => 'PayPal',
+                        'maestro' => 'Maestro'
+                    ]
+                    as $method => $label)
                     <button
                         type="button"
                         wire:click="selectPaymentMethod('{{ $method }}')"
@@ -224,7 +220,7 @@ $paymentMethod === $method
                     +3 more
                 </button>
             </div>
-            @error ('paymentMethod')
+            @error('paymentMethod')
                 <p role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
             @enderror
 

@@ -1,9 +1,6 @@
 import Matter from 'matter-js';
 import { createPlaygroundObject } from './objects.factory.js';
-import {
-    OBJECT_GROUPING_CONFIG,
-    OBJECT_REGISTRY,
-} from './objects.registry.js';
+import { OBJECT_GROUPING_CONFIG, OBJECT_REGISTRY } from './objects.registry.js';
 import { groupObjects } from './grouping/grouping.js';
 import { PLAYGROUND_CONFIG } from '../playground/playground.config.js';
 
@@ -15,20 +12,11 @@ export function createObjectManager(playgroundState, beforeRemove = () => {}) {
     const bodies = [];
 
     function calculateObjectScale(objectDefinition) {
-        const availableSize = Math.min(
-            playgroundState.width,
-            playgroundState.height,
-        );
-        const objectDiagonal = Math.hypot(
-            objectDefinition.width,
-            objectDefinition.height,
-        );
+        const availableSize = Math.min(playgroundState.width, playgroundState.height);
+        const objectDiagonal = Math.hypot(objectDefinition.width, objectDefinition.height);
 
         // Use the diagonal so rotated objects also fit inside the container.
-        return Math.min(
-            objectDefinition.initialScale,
-            (availableSize / objectDiagonal) * objectConfig.fitPadding,
-        );
+        return Math.min(objectDefinition.initialScale, (availableSize / objectDiagonal) * objectConfig.fitPadding);
     }
 
     // Spawn an object at a random position inside the configured spawn area.
@@ -68,11 +56,7 @@ export function createObjectManager(playgroundState, beforeRemove = () => {}) {
             return false;
         }
 
-        const groups = groupObjects(
-            amount,
-            OBJECT_REGISTRY,
-            OBJECT_GROUPING_CONFIG,
-        );
+        const groups = groupObjects(amount, OBJECT_REGISTRY, OBJECT_GROUPING_CONFIG);
 
         removeAllObjects();
 

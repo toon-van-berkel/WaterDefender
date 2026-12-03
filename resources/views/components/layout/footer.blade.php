@@ -18,7 +18,7 @@
                 <div class="flex flex-1 flex-col">
                     <h3 class="text-xl font-bold">Projects and updates</h3>
                     <ul>
-                        <li><a>A link!</a></li>
+                        <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
                     </ul>
                 </div>
             </div>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-    <title>{{ $title ?? "" }} | {{ config('app.name', 'Laravel') }}</title>
+    <title>{{ $title ?? '' }} | {{ config('app.name', 'Laravel') }}</title>
 
     <!-- Icons -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -16,16 +16,19 @@
     <link rel="preconnect" href="https://fonts.bunny.net" />
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-    <!-- Scripts -->
-    @vite (['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Assets -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @livewireStyles
 </head>
-<body class="font-sans antialiased">
-    <div class="min-h-screen bg-gray-100">
-        <livewire:components.layout.navbar />
 
-        <main>{{ $slot }}</main>
+<body class="font-sans antialiased">
+    <div class="site-shell">
+        <header class="site-header {{ request()->routeIs('home') ? 'site-header--overlay' : '' }}">
+            <livewire:components.layout.navbar />
+        </header>
+
+        <main class="site-main" id="main-content">{{ $slot }}</main>
 
         <livewire:components.layout.footer />
     </div>
