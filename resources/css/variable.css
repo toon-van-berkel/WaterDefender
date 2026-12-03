@@ -1,0 +1,116 @@
+:root {
+    /* Text */
+    --text: #ffffff;
+    --text-dark: #b3c3cb;
+    --text-muted: #4d7388;
+
+    /* Brand */
+    --brand: #01cbe1;
+    --brand-light: #5ae5f2;
+    --brand-dark: #003755;
+    --brand-hover: #00afc4;
+
+    /* Secondary */
+    --secondary: #4d7388;
+    --secondary-light: #7295a8;
+    --secondary-dark: #34576b;
+
+    /* Backgrounds */
+    --background: #001e30;
+    --background-secondary: #003755;
+    --background-tertiary: #0b4561;
+    --surface: #164c66;
+    --surface-hover: #205b76;
+
+    /* Borders */
+    --border: #4d7388;
+    --border-light: #7295a8;
+    --border-dark: #254e63;
+
+    /* Success */
+    --success-background: #14532d;
+    --success-text: #86efac;
+    --success-border: #22c55e;
+
+    /* Warning */
+    --warning-background: #78350f;
+    --warning-text: #fcd34d;
+    --warning-border: #f59e0b;
+
+    /* Error */
+    --error-background: #7f1d1d;
+    --error-text: #fca5a5;
+    --error-border: #ef4444;
+
+    /* Info */
+    --info-background: #003755;
+    --info-text: #01cbe1;
+    --info-border: #01cbe1;
+
+    /* Spacing */
+    --spacing-xs: 0.25rem; /* 4px */
+    --spacing-sm: 0.5rem; /* 8px */
+    --spacing-md: 1rem; /* 16px */
+    --spacing-lg: 1.5rem; /* 24px */
+    --spacing-xl: 2rem; /* 32px */
+    --spacing-2xl: 3rem; /* 48px */
+    --spacing-3xl: 4rem; /* 64px */
+
+    /* Gaps */
+    --gap-xs: var(--spacing-xs);
+    --gap-sm: var(--spacing-sm);
+    --gap-md: var(--spacing-md);
+    --gap-lg: var(--spacing-lg);
+    --gap-xl: var(--spacing-xl);
+
+    /* Border radius */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --radius-full: 9999px;
+
+    /* Border widths */
+    --border-width-sm: 1px;
+    --border-width-md: 2px;
+    --border-width-lg: 4px;
+
+    /* Shadows */
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 10%);
+    --shadow-sm: 0 2px 4px rgb(0 0 0 / 15%);
+    --shadow-md: 0 4px 8px rgb(0 0 0 / 20%);
+    --shadow-lg: 0 8px 16px rgb(0 0 0 / 25%);
+    --shadow-xl: 0 16px 32px rgb(0 0 0 / 30%);
+    --shadow-brand: 0 0 16px rgb(1 203 225 / 25%);
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 400ms ease;
+
+    /* Typography */
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.5rem;
+    --font-size-2xl: 2rem;
+    --font-size-3xl: 3rem;
+
+    /* Font weights */
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* Line heights */
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.75;
+
+    /* Layout */
+    --container-width: 1200px;
+    --container-padding: var(--spacing-lg);
+    --section-spacing: var(--spacing-3xl);
+}

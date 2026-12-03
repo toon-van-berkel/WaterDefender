@@ -1,0 +1,48 @@
+import { createPlayground } from './playground/playground.engine.js';
+import { createBoundaries } from './playground/playground.boundaries.js';
+import { installInteractions } from './playground/playground.interactions.js';
+import { installResize } from './playground/playground.resize.js';
+import { createObjectManager } from './objects/objects.manager.js';
+import { installObjectRenderer } from './objects/objects.renderer.js';
+
+// Initialise and connect all playground modules.
+export default function buildPlayground(donatedAmount) {
+    const playgroundElement = document.getElementById('playground');
+
+    if (!playgroundElement) {
+        return;
+    }
+
+    const playgroundState = createPlayground(playgroundElement);
+    let interactions;
+
+    const objects = createObjectManager(playgroundState, () => interactions?.release());
+    const boundaries = createBoundaries(playgroundState, objects.bodies);
+
+    interactions = installInteractions(playgroundState.engine, playgroundState.render, objects.bodies);
+
+    const renderer = installObjectRenderer(playgroundState.render, objects.bodies);
+
+    // Rebuild the boundaries and fit objects after resizing.
+    const resize = installResize(playgroundState, () => {
+        boundaries.build();
+        objects.fit();
+
+        objects.bodies.forEach(boundaries.contain);
+    });
+
+    boundaries.build();
+    objects.setAmount(donatedAmount);
+    playgroundState.start();
+
+    return {
+        destroy() {
+            resize.destroy();
+            interactions.destroy();
+            renderer.destroy();
+            boundaries.destroy();
+            objects.destroy();
+            playgroundState.destroy();
+        },
+    };
+}

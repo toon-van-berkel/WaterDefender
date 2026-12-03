@@ -3,14 +3,17 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vp build",
+        "build": "vp build --logLevel error",
         "dev": "vp dev",
-        "format": "prettier --write \"resources/views/**/*.blade.php\""
+        "format": "prettier --write resources/",
+        "format:check": "prettier --check resources/",
+        "format:blade": "prettier --write \"resources/views/**/*.blade.php\""
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
         "concurrently": "^10.0.7",
         "laravel-vite-plugin": "^3.2",
+        "matter-js": "^0.20.0",
         "tailwindcss": "^4.3.5",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
         "vite-plus": "1.8.0"
@@ -29,6 +32,7 @@
         "npm": "12.2.3"
     },
     "devDependencies": {
+        "@prettier/plugin-php": "^0.25.0",
         "fontaine": "^1.0.3",
         "prettier": "^3.10.1",
         "prettier-plugin-blade": "^3.3.3",

@@ -1,8 +1,62 @@
 @import 'tailwindcss';
+@import './variable.css';
+@import './playground.css';
+@import './sidebar.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* ---- WaterDefender style guide: colors ---- */
+
+    --color-white: #ffffff;
+    --color-dark-turquoise: #003755;
+    --color-prussian-blue: #01cbe1;
+    --color-heather: #b3c3cb;
+    --color-black: #000000;
+
+    /* ---- WaterDefender style guide: text styles (size / line-height) ---- */
+    --text-h1: 4rem; /* 64px */
+    --text-h1--line-height: 4.5rem; /* 72px */
+    --text-h2: 2.5rem; /* 40px */
+    --text-h2--line-height: 3rem; /* 48px */
+    --text-h3: 1.75rem; /* 28px */
+    --text-h3--line-height: 2.25rem; /* 36px */
+    --text-cta: 1.5rem; /* 24px */
+    --text-cta--line-height: 1.875rem; /* 30px */
+    --text-sidebar: 1.5rem; /* 24px */
+    --text-sidebar--line-height: 1.875rem; /* 30px */
+    --text-body: 1rem; /* 16px */
+    --text-body--line-height: 1.5rem; /* 24px */
+    --text-caption: 0.875rem; /* 14px */
+    --text-caption--line-height: 1.25rem; /* 20px */
+    --text-small: 0.75rem; /* 12px */
+    --text-small--line-height: 1rem; /* 16px */
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-primary-dark: #003755;
+    --color-primary-light: #01cbe1;
+}
+
+@keyframes nav-scroll {
+    from {
+        border-radius: 24px;
+        corner-shape: squircle;
+        border-top: 1px;
+    }
+    to {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        border-top: none;
+    }
+}
+
+@utility squircle {
+    corner-shape: squircle;
 }
