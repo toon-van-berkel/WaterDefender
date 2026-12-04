@@ -22,6 +22,4 @@ jobs:
                   key: ${{ secrets.CI_SSH_PRIV_KEY }}
                   # port: 22 # Optional: uncomment if using a custom SSH port
                   script: |
-                      ssh github@waterdefender.eu
-                      cd /var/www/waterdefender
-                      bash updatedev.sh dev
+                      ssh -t github@waterdefender.eu 'bash /var/www/waterdefender/updatedev.sh dev'
