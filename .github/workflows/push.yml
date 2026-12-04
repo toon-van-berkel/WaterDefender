@@ -1,0 +1,27 @@
+name: Push Code to Remote
+
+on:
+    workflow_run:
+        workflows: ['tests'] # Must match the exact 'name:' of your test workflow
+        types: [completed]
+        branches: [develop]
+
+permissions:
+    contents: read
+
+jobs:
+    deploy:
+        if: github.event.workflow_run.conclusion == 'success'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Run remote commands via SSH
+              uses: appleboy/ssh-action@v1.2.0
+              with:
+                  host: ${{ secrets.CI_SSH_HOST }}
+                  username: ${{ secrets.CI_SSH_USER }}
+                  key: ${{ secrets.CI_SSH_PRIV_KEY }}
+                  # port: 22 # Optional: uncomment if using a custom SSH port
+                  script: |
+                      ssh github@waterdefender.eu
+                      cd /var/www/waterdefender
+                      bash updatedev.sh dev
