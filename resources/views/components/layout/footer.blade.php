@@ -1,4 +1,5 @@
 <footer class="footer">
+    <x-svg.wave-with-bottles class="footer__bottle-wave" aria-hidden="true" />
     <div class="footer__container">
         <div class="footer__content">
             {{-- Branding --}}
@@ -12,19 +13,22 @@
                 <p class="footer__description">Together, we can protect our waterways and create a cleaner future for generations to come.</p>
             </div>
 
-            {{-- Explore --}}
+            {{-- Water Defender --}}
             <nav class="footer__navigation" aria-labelledby="footer-explore">
-                <h2 class="footer__heading" id="footer-explore">Explore</h2>
+                <h2 class="footer__heading" id="footer-explore">Water Defender</h2>
 
                 <ul class="footer__links">
-                    <li>
-                        <a href="{{ route('home') }}">Home</a>
-                    </li>
                     <li>
                         <a href="{{ route('about') }}">About us</a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#our-mission"> Our mission </a>
+                        <a href="{{ route('home') }}#our-mission">Our mission</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('home') }}#impact-title">Our impact</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('home') }}#story-title">Our community</a>
                     </li>
                 </ul>
             </nav>
@@ -35,41 +39,20 @@
 
                 <ul class="footer__links">
                     <li>
-                        <a href="{{ route('donations.create') }}"> Donate </a>
+                        <a href="{{ route('donations.create') }}">Make a donation</a>
                     </li>
 
-                    @guest
-                        <li>
-                            <a href="{{ route('register.show') }}"> Create an account </a>
-                        </li>
-                    @endguest
-                </ul>
-            </nav>
-
-            {{-- Self-service help --}}
-            <nav class="footer__navigation" aria-labelledby="footer-help">
-                <h2 class="footer__heading" id="footer-help">Help</h2>
-
-                <ul class="footer__links">
-                    @if (Route::has('help'))
-                        <li>
-                            <a href="{{ route('help') }}"> Help centre </a>
-                        </li>
-                    @endif
-
-                    @if (Route::has('faq'))
-                        <li>
-                            <a href="{{ route('faq') }}"> Frequently asked questions </a>
-                        </li>
-                    @endif
-
+                    <li>
+                        <a href="{{ route('register.show') }}">Create an account</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('home') }}#choices-title">Supporter platform</a>
+                    </li>
                     <li>
                         @auth
-                            <a href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}">
-                                Your account
-                            </a>
+                            <a href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}">Log in</a>
                         @else
-                            <a href="{{ route('login.show') }}"> Log in to your account </a>
+                            <a href="{{ route('login.show') }}">Log in</a>
                         @endauth
                     </li>
                 </ul>
@@ -78,27 +61,27 @@
 
         {{-- Bottom bar --}}
         <div class="footer__bottom">
-            <small class="footer__copyright"> &copy; {{ now()->year }} Water Defender. All rights reserved. </small>
+            <small class="footer__copyright">&copy; {{ now()->year }} Water Defender. All rights reserved.</small>
 
-            <ul class="footer__legal">
-                @if (Route::has('privacy'))
-                    <li>
-                        <a href="{{ route('privacy') }}">Privacy</a>
-                    </li>
-                @endif
+            <div class="footer__socials" aria-label="Social media placeholders">
+                <span class="footer__social-placeholder" aria-label="Instagram placeholder"
+                    ><x-svg.overview aria-hidden="true"
+                /></span>
+                <span class="footer__social-placeholder" aria-label="Facebook placeholder"
+                    ><x-svg.person aria-hidden="true"
+                /></span>
+                <span class="footer__social-placeholder" aria-label="LinkedIn placeholder"
+                    ><x-svg.hand-heart aria-hidden="true"
+                /></span>
+                <span class="footer__social-placeholder" aria-label="YouTube placeholder"
+                    ><x-svg.wallet aria-hidden="true"
+                /></span>
+            </div>
 
-                @if (Route::has('cookies'))
-                    <li>
-                        <a href="{{ route('cookies') }}">Cookies</a>
-                    </li>
-                @endif
-
-                @if (Route::has('terms'))
-                    <li>
-                        <a href="{{ route('terms') }}">Terms</a>
-                    </li>
-                @endif
-            </ul>
+            <a class="footer__back-to-top" href="#main-content">
+                <span>Back to top</span>
+                <span aria-hidden="true">↑</span>
+            </a>
         </div>
     </div>
 </footer>

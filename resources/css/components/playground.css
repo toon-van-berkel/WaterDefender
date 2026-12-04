@@ -7,7 +7,6 @@
     margin: 20px auto;
 }
 
-/* Playground container */
 #playground {
     position: relative;
     width: 100%;
@@ -20,7 +19,6 @@
     box-shadow: var(--shadow-md);
 }
 
-/* Matter.js canvas */
 #playground canvas {
     display: block;
     touch-action: none;
@@ -31,7 +29,6 @@
     cursor: grabbing;
 }
 
-/* Interaction instructions */
 .playground-hint {
     margin: 0;
     padding: var(--spacing-xs) var(--spacing-sm);
@@ -42,7 +39,6 @@
     text-align: center;
 }
 
-/* JavaScript fallback */
 .playground-fallback {
     display: flex;
     flex-direction: column;
@@ -60,7 +56,6 @@
     margin: 0;
 }
 
-/* Hide interactive elements when scripting is disabled */
 @media (scripting: none) {
     #playground,
     .playground-hint {

@@ -1,0 +1,64 @@
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--button-min-height);
+    padding: var(--button-padding-block) var(--button-padding-inline);
+    border: 1px solid var(--button-border-color);
+    border-radius: var(--button-radius);
+    background: var(--button-background);
+    color: var(--button-color);
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    line-height: var(--line-height-normal);
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+}
+.button:hover {
+    background: var(--button-hover-background);
+    border-color: var(--button-hover-border-color);
+    color: var(--button-hover-color);
+}
+.button--primary {
+    background: var(--button-background);
+    border-color: var(--button-border-color);
+    color: var(--button-color);
+}
+.button--primary:hover {
+    background: var(--button-hover-background);
+    border-color: var(--button-hover-border-color);
+    color: var(--button-hover-color);
+}
+.button--outline {
+    background: transparent;
+    color: currentColor;
+    border-color: currentColor;
+}
+.button--outline:hover {
+    background: var(--surface-light);
+    color: var(--brand-dark);
+    border-color: var(--surface-light);
+}
+.button--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: inherit;
+}
+.button--ghost:hover {
+    background: var(--surface-hover);
+    border-color: transparent;
+    color: var(--text);
+}
+.button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+}

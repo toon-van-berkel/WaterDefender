@@ -1,0 +1,20 @@
+.statistics-list {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+.statistics-list__item {
+    display: grid;
+    gap: var(--spacing-sm);
+    padding-top: var(--spacing-md);
+    border-top: var(--border-width-sm) solid rgb(0 55 85 / 35%);
+}
+.statistics-list__item strong {
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 1;
+}
+.statistics-list__item span {
+    color: var(--brand-dark);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-relaxed);
+}
