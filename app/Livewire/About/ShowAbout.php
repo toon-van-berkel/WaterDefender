@@ -12,6 +12,6 @@ class ShowAbout extends Component
 {
     public function render(): View
     {
-        return view('about.show');
+        return view('pages.about.show');
     }
 }

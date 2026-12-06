@@ -62,6 +62,6 @@ class CreateDonation extends Component
 
     public function render(): View
     {
-        return view('donations.create');
+        return view('pages.donations.create');
     }
 }

@@ -12,6 +12,6 @@ class ShowLanding extends Component
 {
     public function render(): View
     {
-        return view('landing.show');
+        return view('pages.landing.show');
     }
 }

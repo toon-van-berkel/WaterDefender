@@ -12,6 +12,6 @@ class ShowDashboard extends Component
 {
     public function render(): View
     {
-        return view('dashboard.show');
+        return view('pages.dashboard.show');
     }
 }

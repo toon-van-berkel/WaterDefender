@@ -31,6 +31,6 @@ class ShowProfile extends Component
 
     public function render(): View
     {
-        return view('profile.show');
+        return view('pages.profile.show');
     }
 }
