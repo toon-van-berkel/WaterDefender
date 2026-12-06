@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Landing;
+namespace App\Livewire\Pages\Landing;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;

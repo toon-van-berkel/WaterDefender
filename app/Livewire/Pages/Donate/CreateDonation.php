@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Donate;
+namespace App\Livewire\Pages\Donate;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
