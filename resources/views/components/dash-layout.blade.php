@@ -31,13 +31,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="/dashboard/donations">
-                            <x-icon name="hand-heart" />
-                            <span>Donations</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/dashboard/profile">
+                        <a href="{{ route('dashboard') }}">
                             <x-icon name="person" />
                             <span>Profile</span>
                         </a>
@@ -50,13 +44,13 @@
 
                 <ul>
                     <li>
-                        <a href="/support/donations">
+                        <a href="{{ route('dashboard') }}">
                             <x-icon name="hand-heart" />
                             <span>Search donation</span>
                         </a>
                     </li>
                     <li>
-                        <a href="/support/supporters">
+                        <a href="{{ route('dashboard') }}">
                             <x-icon name="person" />
                             <span>Search supporter</span>
                         </a>
@@ -69,13 +63,13 @@
 
                 <ul>
                     <li>
-                        <a href="/admin/donations">
+                        <a href="{{ route('dashboard') }}">
                             <x-icon name="hand-heart" />
                             <span>Donations</span>
                         </a>
                     </li>
                     <li>
-                        <a href="/admin/users">
+                        <a href="{{ route('dashboard') }}">
                             <x-icon name="person" />
                             <span>Users</span>
                         </a>
