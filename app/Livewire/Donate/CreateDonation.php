@@ -11,19 +11,12 @@ use Livewire\Component;
 class CreateDonation extends Component
 {
     public string $frequency = 'one_time';
-
     public string $country = '';
-
     public ?int $amount = null;
-
     public string $paymentMethod = '';
-
     public string $firstName = '';
-
     public string $lastName = '';
-
     public string $email = '';
-
     public function selectFrequency(string $frequency): void
     {
         if (in_array($frequency, ['one_time', 'monthly'], true)) {
