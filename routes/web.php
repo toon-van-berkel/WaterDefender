@@ -1,11 +1,12 @@
 <?php
 
-use App\Livewire\About\ShowAbout;
-use App\Livewire\Dashboard\ShowDashboard;
-use App\Livewire\Landing\ShowLanding;
-use App\Livewire\Profile\ShowLogin;
-use App\Livewire\Profile\ShowProfile;
-use App\Livewire\Profile\ShowRegister;
+use App\Livewire\Pages\About\ShowAbout;
+use App\Livewire\Pages\Dashboard\ShowDashboard;
+use App\Livewire\Pages\Donate\CreateDonation;
+use App\Livewire\Pages\Landing\ShowLanding;
+use App\Livewire\Pages\Profile\ShowLogin;
+use App\Livewire\Pages\Profile\ShowProfile;
+use App\Livewire\Pages\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Donate\CreateDonation;
 use App\Livewire\Donate\donationsOverview;
