@@ -33,12 +33,9 @@ function initializeWaveLink(link) {
                 let y = BASELINE;
 
                 if (Math.abs(distance) < 1) {
-                    const envelope = Math.cos(Math.PI * distance / 2) ** 2;
+                    const envelope = Math.cos((Math.PI * distance) / 2) ** 2;
 
-                    y += AMPLITUDE
-                        * Math.sin(Math.PI * distance)
-                        * envelope
-                        * (1 - 0.2 * progress);
+                    y += AMPLITUDE * Math.sin(Math.PI * distance) * envelope * (1 - 0.2 * progress);
                 }
 
                 geometry += `${x === 0 ? 'M' : 'L'}${x} ${y} `;

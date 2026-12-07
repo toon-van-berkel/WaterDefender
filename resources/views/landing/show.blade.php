@@ -42,9 +42,9 @@
                 </a>
             </div>
             <x-image-gallery
-                left-image="{{ asset('background-profile.jpg') }}"
-                top-image="{{ asset('images/impact-sailing.jpg') }}"
-                bottom-image="{{ asset('donate-background.jpg') }}"
+                left-image="{{ asset('images/our-mission-left.webp') }}"
+                top-image="{{ asset('images/jar-boat-on-the-water.webp') }}"
+                bottom-image="{{ asset('images/sailcom-sail-boat.webp') }}"
                 label="Photographs illustrating our mission"
             />
         </div>
@@ -176,7 +176,7 @@
                     <x-slot:visual>
                         <div class="feature-row__visual feature-row__visual--image">
                             <img
-                                src="{{ asset('background-profile.jpg') }}"
+                                src="{{ asset('images/jar-boat-on-the-water.webp') }}"
                                 alt="Open water and a boat representing the wider Water Defender community"
                                 loading="lazy"
                             />
