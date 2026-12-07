@@ -12,8 +12,6 @@ class CreateDonation extends Component
 {
     public string $frequency = 'one_time';
 
-    public string $country = '';
-
     public ?int $amount = null;
 
     public string $paymentMethod = '';
@@ -60,26 +58,37 @@ class CreateDonation extends Component
         $this->redirectRoute('home');
     }
 
-    public $countries = [];
+    public array $countries = [];
+    public int $countryId = 0;
+    public string $currency = '';
+
     public function mount(): void
     {
         $json = file_get_contents(
-            public_path('../resources/json/countries.json')
+            public_path('../public/json/countries.json')
         );
-
         $this->countries = json_decode($json, true);
     }
 
-    public function updateCurrency(string $value): void
+
+    public function updatedCountryId($value): void
     {
-        $this->country = $value;
+        $this->currency = '';
+
         $selectedCountry = collect($this->countries)
-            ->firstWhere('name', $value);
+            ->firstWhere('id', $value);
+
+        dd($value);
+
         $this->currency = $selectedCountry['currency'] ?? '';
     }
 
     public function render(): View
     {
-        return view('pages.donations.create');
+
+        return view('pages.donations.create', [
+            'currency' => $this->currency,
+            'countries' => $this->countries,
+        ]);
     }
 }

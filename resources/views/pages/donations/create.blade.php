@@ -28,6 +28,7 @@
         </div>
 
         <form wire:submit="donate" novalidate class="flex flex-col gap-6 bg-heather p-6">
+            @csrf
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="flex flex-col gap-2">
                     <label for="firstName" class="text-sm font-bold"> First name </label>
@@ -121,14 +122,14 @@
                 <select
                     id="country"
                     name="country"
-                    wire:model.live="country"
+                    wire:model.live="countryId"
                     required
                     class="w-full cursor-pointer rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 >
                     <option value="">Select your country</option>
 
                     @foreach ($countries as $country)
-                        <option value="{{ $country['name'] }}">
+                        <option value="{{ $country['id'] }}">
                             {{ $country['name'] }}
                         </option>
                     @endforeach
@@ -140,8 +141,9 @@
             </div>
 
 
-            <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-2" wire:ignore wire:key="test-{{ $country['id'] }}">
                 <label for="amount" class="text-sm font-bold"> Donation amount </label>
+                {{ $country['name'] }}
                 <div class="grid grid-cols-3 gap-3">
                     @foreach ([10, 25, 50] as $option)
                         <button
@@ -157,7 +159,7 @@ $amount == $option
                                    : 'bg-white text-[#003b50]'
 }}"
                         >
-                            {{ $option }} {{ $currency ?? 'EUR' }}
+                            {{ $option }} {{ $currency }}
                         </button>
 
                     @endforeach
@@ -165,7 +167,7 @@ $amount == $option
                 <div
                     class="flex items-center rounded border border-[#718b95] bg-white focus-within:ring-2 focus-within:ring-[#003b50]"
                 >
-                    <span class="pl-4 text-sm font-medium"> EURO </span>
+                    <span class="pl-4 text-sm font-medium"> {{ $currency }} </span>
 
                     <input
                         id="amount"
