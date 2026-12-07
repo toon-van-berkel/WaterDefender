@@ -117,6 +117,7 @@
 
 .home__mission .image-gallery {
     min-height: 25rem;
+    border-radius: var(--radius-sm);
 }
 
 .home__story-intro,
