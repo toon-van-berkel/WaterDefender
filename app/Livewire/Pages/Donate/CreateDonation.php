@@ -60,6 +60,24 @@ class CreateDonation extends Component
         $this->redirectRoute('home');
     }
 
+    public $countries = [];
+    public function mount(): void
+    {
+        $json = file_get_contents(
+            public_path('../resources/json/countries.json')
+        );
+
+        $this->countries = json_decode($json, true);
+    }
+
+    public function updateCurrency(string $value): void
+    {
+        $this->country = $value;
+        $selectedCountry = collect($this->countries)
+            ->firstWhere('name', $value);
+        $this->currency = $selectedCountry['currency'] ?? '';
+    }
+
     public function render(): View
     {
         return view('pages.donations.create');
