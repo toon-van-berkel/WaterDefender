@@ -7,6 +7,8 @@ use Livewire\Component;
 
 class Navbar extends Component
 {
+    public bool $showWave = true;
+
     public function render(): View
     {
         return view('components.layout.navbar');

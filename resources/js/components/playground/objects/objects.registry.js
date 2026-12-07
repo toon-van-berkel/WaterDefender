@@ -8,7 +8,7 @@ import truckTemplate from '../assets/svg/truck.svg?raw';
 import warehouseTemplate from '../assets/svg/warehouse.svg?raw';
 import wheelieBinTemplate from '../assets/svg/wheelie-bin.svg?raw';
 
-const DEFAULT_INITIAL_SCALE = 0.75;
+const DEFAULT_INITIAL_SCALE = 1.25;
 
 const DEFAULT_APPEARANCE_MAPPINGS = {
     bodyColor: [['[data-body]', 'fill']],
