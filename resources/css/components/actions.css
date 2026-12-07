@@ -18,47 +18,95 @@
         border-color var(--transition-fast),
         color var(--transition-fast);
 }
+
 .button:hover {
     background: var(--button-hover-background);
     border-color: var(--button-hover-border-color);
     color: var(--button-hover-color);
 }
-.button--primary {
-    background: var(--button-background);
-    border-color: var(--button-border-color);
-    color: var(--button-color);
-}
-.button--primary:hover {
-    background: var(--button-hover-background);
-    border-color: var(--button-hover-border-color);
-    color: var(--button-hover-color);
-}
+
 .button--outline {
     background: transparent;
     color: currentColor;
     border-color: currentColor;
 }
+
 .button--outline:hover {
     background: var(--surface-light);
     color: var(--brand-dark);
     border-color: var(--surface-light);
 }
+
 .button--ghost {
     background: transparent;
     border-color: transparent;
     color: inherit;
 }
+
 .button--ghost:hover {
     background: var(--surface-hover);
     border-color: transparent;
     color: var(--text);
 }
+
 .button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
 }
+
+.text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    min-height: 44px;
+    color: var(--brand-dark);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.text-link:hover {
+    color: var(--secondary-dark);
+}
+
+.link--wave {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: var(--spacing-sm);
+    text-decoration: none;
+}
+
+.link--wave > span {
+    display: inline-block;
+    transition: transform var(--transition-wave);
+}
+
+.link--wave:hover,
+.link--wave:focus-visible {
+    color: var(--brand-dark);
+}
+
+.link--wave:is(:hover, :focus-visible) .link__arrow {
+    transform: translateX(var(--spacing-xs));
+}
+
+.link__underline {
+    position: absolute;
+    inset: auto 0 -6px;
+    width: 100%;
+    height: 24px;
+    pointer-events: none;
+}
+
+.link__underline path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .button {
+    .button,
+    .link--wave .link__arrow {
         transition: none;
     }
 }

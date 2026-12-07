@@ -2,16 +2,13 @@
 @import './variable.css';
 @import './base.css';
 
-@import './components/buttons.css';
+@import './components/actions.css';
 @import './components/cards.css';
-@import './components/editorial-card.css';
 @import './components/feature-row.css';
-@import './components/image-gallery.css';
-@import './components/links.css';
-@import './components/scroll-reveal.css';
-@import './components/statistics-list.css';
-@import './components/waves.css';
+@import './components/media.css';
 @import './components/playground.css';
+
+@import './utilities/animations.css';
 
 @import './layout/layout.css';
 @import './layout/sidebar.css';
