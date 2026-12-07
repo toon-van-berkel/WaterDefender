@@ -20,7 +20,7 @@
 
     <section class="section home__mission" id="our-mission" aria-labelledby="mission-title">
         <div class="mission-layout container">
-            <div class="mission-copy">
+            <div class="mission-copy scroll-reveal">
                 <p class="home__eyebrow">Our mission</p>
                 <h2 id="mission-title">Working towards cleaner waterways.</h2>
                 <p>Healthy waterways are essential to communities, wildlife and the future we share. Yet pollution and waste continue to put them under pressure.</p>
@@ -42,6 +42,7 @@
                 </a>
             </div>
             <x-image-gallery
+                class="scroll-reveal"
                 left-image="{{ asset('images/our-mission-left.webp') }}"
                 top-image="{{ asset('images/jar-boat-on-the-water.webp') }}"
                 bottom-image="{{ asset('images/sailcom-sail-boat.webp') }}"
@@ -52,17 +53,17 @@
 
     <section class="section home__story" aria-labelledby="story-title">
         <div class="container">
-            <div class="home__story-intro">
+            <div class="home__story-intro scroll-reveal">
                 <p class="home__eyebrow">Who we are</p>
                 <h2 id="story-title">Built around action on the water.</h2>
                 <p>Water Defender brings practical work, a committed community and long-term care together for cleaner waterways.</p>
             </div>
 
-            <div class="editorial-grid grid--three grid">
+            <div class="editorial-grid grid--three grid scroll-reveal">
                 <x-editorial-card
                     class="editorial-card--water"
                     href="{{ route('about') }}"
-                    image="{{ asset('images/on-the-water-sailing-new.webp') }}"
+                    image="{{ asset('images/on-the-water-sailing-new-25.webp') }}"
                     image-alt="Water Defender team working from a rescue boat with a Dutch flag"
                     title="On the water"
                     action="Our approach"
@@ -76,7 +77,7 @@
                 <x-editorial-card
                     class="editorial-card--community"
                     href="{{ route('about') }}"
-                    image="{{ asset('images/on-the-water-sailing.webp') }}"
+                    image="{{ asset('images/on-the-water-sailing-25.webp') }}"
                     image-alt="A group of young sailors working together on open water"
                     title="Our community"
                     action="Meet the community"
@@ -90,7 +91,7 @@
 
                 <x-editorial-card
                     href="{{ route('about') }}"
-                    image="{{ asset('images/why-it-matters-waterfront.jpeg') }}"
+                    image="{{ asset('images/why-it-matters-waterfront-25.webp') }}"
                     image-alt="Open water seen from above with a boat in the distance"
                     title="Why it matters"
                     action="Why waterways matter"
@@ -123,14 +124,18 @@
             aria-hidden="true"
         />
         <div class="home__impact-layout container">
-            <div class="home__impact-heading">
+            <div class="home__impact-heading scroll-reveal">
                 <p class="home__eyebrow">Your impact matters.</p>
                 <h2 id="impact-title">Understand the difference you make.</h2>
                 <p>Support should come with clarity. We want supporters to understand where their involvement fits into the wider effort to protect waterways.</p>
                 <p>As project data becomes available, this overview will show the environmental results made possible by the Water Defender community.</p>
                 <a class="button button--outline" href="{{ route('donations.create') }}">Support the mission</a>
             </div>
-            <x-statistics-list :statistics="$impactStatistics" label="Local development impact statistics" />
+            <x-statistics-list
+                class="scroll-reveal"
+                :statistics="$impactStatistics"
+                label="Local development impact statistics"
+            />
         </div>
         <x-svg.wave
             class="home__impact-wave home__impact-wave--bottom"
@@ -141,12 +146,12 @@
 
     <section class="section home__choices" aria-labelledby="choices-title">
         <div class="container">
-            <div class="home__choices-heading">
+            <div class="home__choices-heading scroll-reveal">
                 <p class="home__eyebrow">Your support. Your choices.</p>
                 <h2 id="choices-title">Support Water Defender on your terms.</h2>
                 <p>The supporter platform keeps your involvement organised, transparent and easy to manage as your connection to the mission grows.</p>
             </div>
-            <div class="home__feature-rows">
+            <div class="home__feature-rows scroll-reveal">
                 <x-feature-row label="01" title="Manage your donations">
                     <x-slot:visual>
                         <div class="feature-row__visual feature-row__visual--image">
@@ -191,7 +196,7 @@
 
     <section class="home__account wave-section" style="--wave-color: var(--brand-dark)" aria-labelledby="account-title">
         <x-svg.wave class="wave-section__wave" aria-hidden="true" />
-        <div class="home__account-content container">
+        <div class="home__account-content container scroll-reveal">
             <p class="home__eyebrow">Become a Water Defender.</p>
             <h2 id="account-title">Everyone is welcome on board.</h2>
             <p>A donation is not required to create an account. Everyone who cares about cleaner waterways is welcome, and you can choose how you want to get involved.</p>

@@ -3,7 +3,7 @@
 @php($galleryId = 'image-gallery-' . \Illuminate\Support\Str::random(8))
 
 <svg
-    class="image-gallery"
+    {{ $attributes->merge(['class' => 'image-gallery']) }}
     viewBox="0 0 640 420"
     xmlns="http://www.w3.org/2000/svg"
     role="img"
@@ -28,6 +28,7 @@
         height="420"
         preserveAspectRatio="xMidYMid slice"
         clip-path="url(#{{ $galleryId }}-left)"
+        loading="lazy"
     />
     <image
         href="{{ $topImage }}"
@@ -37,6 +38,7 @@
         height="240"
         preserveAspectRatio="xMidYMid slice"
         clip-path="url(#{{ $galleryId }}-top)"
+        loading="lazy"
     />
     <image
         href="{{ $bottomImage }}"
@@ -46,6 +48,7 @@
         height="240"
         preserveAspectRatio="xMidYMid slice"
         clip-path="url(#{{ $galleryId }}-bottom)"
+        loading="lazy"
     />
     <path
         class="image-gallery__separator"
