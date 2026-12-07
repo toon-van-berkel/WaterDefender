@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Layout;
+namespace App\Livewire\Layouts;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Component;

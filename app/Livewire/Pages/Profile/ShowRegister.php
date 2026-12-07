@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Livewire\Landing;
+namespace App\Livewire\Pages\Profile;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layouts.app'), Title('Home')]
-class ShowLanding extends Component
+#[Layout('layouts.app'), Title('Register')]
+class ShowRegister extends Component
 {
     public function render(): View
     {
-        return view('landing.show');
+        return view('pages.user.register');
     }
 }

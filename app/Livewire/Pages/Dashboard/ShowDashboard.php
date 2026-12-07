@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Livewire\About;
+namespace App\Livewire\Pages\Dashboard;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layouts.app'), Title('About Us')]
-class ShowAbout extends Component
+#[Layout('layouts.app'), Title('Dashboard')]
+class ShowDashboard extends Component
 {
     public function render(): View
     {
-        return view('about.show');
+        return view('pages.dashboard.show');
     }
 }

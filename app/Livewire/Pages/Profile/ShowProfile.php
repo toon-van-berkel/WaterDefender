@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Profile;
+namespace App\Livewire\Pages\Profile;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -31,6 +31,6 @@ class ShowProfile extends Component
 
     public function render(): View
     {
-        return view('profile.show');
+        return view('pages.profile.show');
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Donate;
+namespace App\Livewire\Pages\Donate;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -62,6 +62,6 @@ class CreateDonation extends Component
 
     public function render(): View
     {
-        return view('donations.create');
+        return view('pages.donations.create');
     }
 }
