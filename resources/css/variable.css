@@ -129,6 +129,7 @@
     --heading-spacing: 1.5rem;
 
     /* Layout */
+    --navbar-height: 88px;
     --container-width: 1280px;
     --container-padding: var(--spacing-lg);
     --section-spacing: var(--spacing-3xl);
