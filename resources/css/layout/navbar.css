@@ -16,6 +16,10 @@
     color: var(--text);
     background-color: transparent;
 }
+
+.navbar--solid {
+    background-color: var(--background);
+}
 .navbar__background {
     position: absolute;
     z-index: 0;

@@ -1,7 +1,12 @@
-<nav class="navbar {{ request()->routeIs('home') ? 'navbar--home' : '' }}" aria-label="Main navigation">
-    <div class="navbar__background" aria-hidden="true">
-        <x-svg.wave class="layout-wave navbar__wave" />
-    </div>
+<nav
+    class="navbar {{ request()->routeIs('home') ? 'navbar--home' : '' }} {{ $showWave ? '' : 'navbar--solid' }}"
+    aria-label="Main navigation"
+>
+    @if ($showWave)
+        <div class="navbar__background" aria-hidden="true">
+            <x-svg.wave class="layout-wave navbar__wave" />
+        </div>
+    @endif
     <div class="navbar__container">
         <a class="navbar__brand" href="{{ route('home') }}" aria-label="Water Defender home">
             <x-svg.full-logo class="navbar__logo" aria-hidden="true" focusable="false" />
