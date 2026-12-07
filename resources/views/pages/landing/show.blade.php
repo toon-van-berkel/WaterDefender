@@ -59,7 +59,7 @@
                 <p>Water Defender brings practical work, a committed community and long-term care together for cleaner waterways.</p>
             </div>
 
-            <div class="editorial-grid grid--three grid scroll-reveal">
+            <div class="editorial-grid grid--three scroll-reveal grid">
                 <x-editorial-card
                     class="editorial-card--water"
                     href="{{ route('about') }}"
@@ -196,7 +196,7 @@
 
     <section class="home__account wave-section" style="--wave-color: var(--brand-dark)" aria-labelledby="account-title">
         <x-svg.wave class="wave-section__wave" aria-hidden="true" />
-        <div class="home__account-content container scroll-reveal">
+        <div class="home__account-content scroll-reveal container">
             <p class="home__eyebrow">Become a Water Defender.</p>
             <h2 id="account-title">Everyone is welcome on board.</h2>
             <p>A donation is not required to create an account. Everyone who cares about cleaner waterways is welcome, and you can choose how you want to get involved.</p>
