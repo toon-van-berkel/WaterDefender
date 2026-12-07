@@ -5,7 +5,7 @@
     gap: var(--gap-sm);
     width: var(--playground-width, 100%);
     max-width: var(--playground-max-width, 700px);
-    margin: 20px auto;
+    /* margin: 20px auto; */
 }
 
 #playground {
