@@ -7,9 +7,16 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layouts.app'), Title('Dashboard')]
+#[Layout('layouts::dashboard'), Title('Dashboard')]
 class ShowDashboard extends Component
 {
+    public string $path;
+
+    public function boot()
+    {
+        $this->path = request()->path();
+    }
+
     public function render(): View
     {
         return view('pages.dashboard.show');
