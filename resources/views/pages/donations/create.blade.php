@@ -27,7 +27,7 @@
             </button>
         </div>
 
-        <form wire:submit="donate" novalidate class="flex flex-col gap-6 bg-heather p-6">
+        <form wire:submit="donate" novalidate class="bg-heather flex flex-col gap-6 p-6">
             @csrf
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="flex flex-col gap-2">
@@ -44,7 +44,6 @@
                         @else
                             value="{{ old('firstName') }}"
                         @endif
-
                         required
                         aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
                         @if ($errors->has('firstName'))
@@ -129,9 +128,7 @@
                     <option value="">Select your country</option>
 
                     @foreach ($countries as $country)
-                        <option value="{{ $country['id'] }}">
-                            {{ $country['name'] }}
-                        </option>
+                        <option value="{{ $country['id'] }}">{{ $country['name'] }}</option>
                     @endforeach
                 </select>
 
@@ -140,10 +137,8 @@
                 @enderror
             </div>
 
-
-            <div class="flex flex-col gap-2" wire:ignore wire:key="test-{{ $country['id'] }}">
+            <div class="flex flex-col gap-2">
                 <label for="amount" class="text-sm font-bold"> Donation amount </label>
-                {{ $country['name'] }}
                 <div class="grid grid-cols-3 gap-3">
                     @foreach ([10, 25, 50] as $option)
                         <button

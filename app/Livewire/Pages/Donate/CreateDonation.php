@@ -78,9 +78,9 @@ class CreateDonation extends Component
         $selectedCountry = collect($this->countries)
             ->firstWhere('id', $value);
 
-        dd($value);
 
         $this->currency = $selectedCountry['currency'] ?? '';
+        // dd($this->currency);
     }
 
     public function render(): View
