@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Landing;
+namespace App\Livewire\Pages\Landing;
 
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -12,6 +12,6 @@ class ShowLanding extends Component
 {
     public function render(): View
     {
-        return view('landing.show');
+        return view('pages.landing.show');
     }
 }
