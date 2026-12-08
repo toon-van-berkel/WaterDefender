@@ -12,12 +12,13 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('user_id')->nullable()
-            ->constrained()
-            ->nullOnDelete();
+                ->constrained()
+                ->nullOnDelete();
 
             $table->decimal('amount', 10, 2);
             $table->string('status')->default('active');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

@@ -14,12 +14,14 @@ return new class extends Migration
             $table->string('place_of_residence')->nullable();
             $table->tinyInteger('roles')->default(0);
             $table->boolean('is_public')->default(false);
+            $table->softDeletes();
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
+            $table->dropSoftDeletes();
             $table->dropColumn([
                 'first_name',
                 'last_name',

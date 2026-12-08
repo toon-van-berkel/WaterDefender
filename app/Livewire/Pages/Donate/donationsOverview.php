@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Livewire\Donate;
+namespace App\Livewire\Pages\Donate;
 
 use App\Models\Donation;
-use App\Models\recurring_donations;
+use App\Models\RecurringDonation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Layout;
@@ -15,6 +15,14 @@ class DonationsOverview extends Component
 {
     public float $monthlyAmount = 0;
 
+    /**
+     * @var array<int, array{
+     *     id: int,
+     *     date: string,
+     *     amount: float|string,
+     *     type: string
+     * }>
+     */
     public array $donations = [];
 
     public function mount(): void
@@ -25,12 +33,12 @@ class DonationsOverview extends Component
     public function loadDonations(): void
     {
         // Temporary check until migrations are executed.
-        if (!Schema::hasTable('donations') ||
-            !Schema::hasTable('recurring_donations')) {
+        if (! Schema::hasTable('donations') ||
+            ! Schema::hasTable('recurring_donations')) {
             return;
         }
 
-        $this->monthlyAmount = (float) recurring_donations::query()
+        $this->monthlyAmount = (float) RecurringDonation::query()
             ->whereNull('user_id')
             ->where('status', 'active')
             ->sum('amount');
@@ -50,6 +58,6 @@ class DonationsOverview extends Component
 
     public function render(): View
     {
-        return view('donations.show');
+        return view('pages.donations.show');
     }
 }

@@ -11,17 +11,18 @@ return new class extends Migration
         Schema::create('donations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()
-            ->constrained()
-            ->nullOnDelete();
+                ->constrained()
+                ->nullOnDelete();
 
             $table->foreignId('recurring_donations_id')
-            ->nullable()->constrained()
-            ->nullOnDelete();
+                ->nullable()->constrained()
+                ->nullOnDelete();
 
             $table->decimal('amount', 10, 2);
             $table->string('type');
             $table->string('payment_method');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
