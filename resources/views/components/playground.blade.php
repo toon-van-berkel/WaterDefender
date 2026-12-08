@@ -1,7 +1,7 @@
 @props(['donatedAmount', 'width' => null, 'height' => null])
 
-<div class="bg-primary-dark flex flex-col rounded-4xl p-4 text-white lg:flex-row">
-    <div class="flex flex-1 flex-col gap-3 p-4 px-6">
+<div class="bg-primary-dark flex flex-col rounded-3xl p-4 text-white lg:flex-row">
+    <div class="flex flex-1 flex-col gap-3 p-4 px-6 pb-8 lg:pb-4">
         <h2 class="font-bold">Contribution</h2>
         <div>
             <h3 class="font-semibold">We took</h3>
@@ -17,18 +17,18 @@
                 <h4 class="flex-1">KG plastic</h4>
             </div>
         </div>
-        <h3>
+        <h4 class="text-lg">
             Out of the ocean with
             <span class="text-primary-light font-semibold">your</span>
             help!
-        </h3>
+        </h4>
     </div>
     <div
         class="playground-wrapper flex-2"
         style="
         --playground-width: {{ $width ?? '100%' }};
         --playground-max-width: {{ $width ?? '700px' }};
-        --playground-height: {{ $height ?? 'clamp(300px, 60dvh, 700px)' }};
+        --playground-height: {{ $height ?? 'clamp(200px, 60dvh, 350px)' }};
     "
     >
         <div
