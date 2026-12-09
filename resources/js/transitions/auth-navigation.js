@@ -7,12 +7,10 @@ const reset = () => delete root.dataset.authNavigation;
 const animate = async (state) => {
     root.dataset.authNavigation = state;
 
-    await Promise.allSettled(
-        (panel()?.getAnimations() ?? []).map(animation => animation.finished)
-    );
+    await Promise.allSettled((panel()?.getAnimations() ?? []).map((animation) => animation.finished));
 };
 
-document.addEventListener('livewire:navigate', async event => {
+document.addEventListener('livewire:navigate', async (event) => {
     const { url, history } = event.detail;
     const state = root.dataset.authNavigation;
 
@@ -27,7 +25,8 @@ document.addEventListener('livewire:navigate', async event => {
         reducedMotion.matches ||
         url.origin !== location.origin ||
         url.pathname === location.pathname
-    ) return;
+    )
+        return;
 
     event.preventDefault();
 
