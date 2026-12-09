@@ -4,6 +4,7 @@ use App\Events\MessageSent;
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
+use App\Livewire\Pages\Donate\DonationsOverview;
 use App\Livewire\Pages\Landing\ShowLanding;
 use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\Pages\Profile\ShowProfile;
@@ -17,6 +18,7 @@ Route::get('/about', ShowAbout::class)->name('about');
 Route::get('/profile', ShowProfile::class)->name('profile');
 Route::get('/dashboard', ShowDashboard::class)->name('dashboard');
 Route::get('/donate', CreateDonation::class)->name('donations.create');
+Route::get('/donations', DonationsOverview::class)->middleware('auth')->name('donations.show');
 
 // Profile routes
 Route::livewire('/register', ShowRegister::class)
