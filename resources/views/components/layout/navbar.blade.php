@@ -51,12 +51,7 @@
 
             <li>
                 @auth
-                    <a
-                        class="navbar__link"
-                        href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}"
-                    >
-                        My account
-                    </a>
+                    <a class="navbar__link" href="{{ route('dashboard') }}"> My account </a>
                 @else
                     <a class="navbar__link" href="{{ route('login.show') }}"> Log in </a>
                 @endauth

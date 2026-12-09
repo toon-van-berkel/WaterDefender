@@ -18,8 +18,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLanding::class)->name('home');
 Route::get('/about', ShowAbout::class)->name('about');
-Route::get('/profile', ShowProfile::class)->name('profile');
-Route::get('/dashboard', ShowDashboard::class)->name('dashboard');
 Route::get('/donate', CreateDonation::class)->name('donations.create');
 Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
 Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
@@ -27,21 +25,13 @@ Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('
 Route::get('/donations', DonationsOverview::class)->middleware('auth')->name('donations.show');
 Route::get('/faq', ShowFaq::class)->name('pages.support.faq');
 
-// Global routes
-Route::get('/', ShowLanding::class)
-    ->name('home');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', ShowDashboard::class)
+        ->name('dashboard');
 
-Route::get('/about', ShowAbout::class)
-    ->name('about');
-
-Route::get('/profile', ShowProfile::class)
-    ->name('profile');
-
-Route::get('/dashboard', ShowDashboard::class)
-    ->name('dashboard');
-
-Route::get('/donate', CreateDonation::class)
-    ->name('donations.create');
+    Route::get('/dashboard/profile', ShowProfile::class)
+        ->name('dashboard.profile');
+});
 
 Route::view('/privacy-policy', 'pages.information', ['title' => 'Privacy Policy'])
     ->name('privacy-policy');

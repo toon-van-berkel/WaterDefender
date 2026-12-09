@@ -53,7 +53,7 @@
                     </li>
                     <li>
                         @auth
-                            <a href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}">Log in</a>
+                            <a href="{{ auth()->check() ? route('dashboard') : route('login.show') }}">Log in</a>
                         @else
                             <a href="{{ route('login.show') }}">Log in</a>
                         @endauth

@@ -198,7 +198,7 @@
 
             <div class="home__actions">
                 @auth
-                    <a class="cta-button" href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}">
+                    <a class="cta-button" href="{{ auth()->check() ? route('dashboard') : route('login.show') }}">
                         My account
                     </a>
                 @else
