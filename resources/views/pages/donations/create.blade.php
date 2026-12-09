@@ -1,6 +1,11 @@
 @php
     $authenticated = auth()->check();
     $visibleSteps = $authenticated ? [1, 3] : [1, 2, 3];
+    $stepLabels = [
+        1 => 'Donation',
+        2 => 'Your details',
+        3 => 'Payment',
+    ];
     $activeIndex = array_search($step, $visibleSteps, true);
     $activeIndex = $activeIndex === false ? 0 : $activeIndex;
 @endphp
@@ -9,7 +14,7 @@
     <section class="donation-widget" aria-labelledby="donation-title">
         <header class="donation-widget__header">
             <h1 id="donation-title">Donate</h1>
-            <x-forms.step-progress :steps="$visibleSteps" :current="$step" />
+            <x-forms.step-progress :steps="$visibleSteps" :current="$step" :labels="$stepLabels" />
         </header>
         <x-forms.multi-step :active-index="$activeIndex">
             <section
