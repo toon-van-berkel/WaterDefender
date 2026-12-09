@@ -5,7 +5,57 @@
     align-self: stretch;
     box-sizing: border-box;
     min-width: 0;
-    padding-block: var(--spacing-2xl);
+    padding-block: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl));
+}
+
+@media (max-width: 1024px) {
+    .wave-split--donation {
+        min-height: 0;
+        overflow: visible;
+
+        .wave-split__background {
+            display: none;
+        }
+
+        .wave-split__panel-shell {
+            min-height: 0;
+            filter: none;
+        }
+
+        .wave-split__panel {
+            display: block;
+            min-height: 0;
+            padding: 0;
+            clip-path: none !important;
+        }
+
+        .wave-split__content {
+            grid-column: 1;
+            width: min(100%, 48rem);
+            min-height: 0;
+            margin-inline: auto;
+            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-3xl))
+                clamp(var(--spacing-md), 5vw, var(--spacing-2xl))
+                calc(var(--spacing-3xl) + var(--spacing-lg));
+        }
+
+        .multi-step,
+        .multi-step__viewport {
+            overflow-x: clip;
+            overflow-y: visible;
+        }
+
+        .multi-step__viewport {
+            height: auto;
+            max-height: none;
+            scrollbar-gutter: auto;
+        }
+
+        .multi-step__slide[aria-hidden='true'] {
+            max-height: 0;
+            overflow: hidden;
+        }
+    }
 }
 
 .donation-widget {
@@ -16,7 +66,7 @@
     color: var(--brand-dark);
 
     &__header {
-        padding-inline: var(--spacing-sm);
+        padding-inline: clamp(0px, 1vw, var(--spacing-sm));
 
         h1 {
             @include mixins.form-title;
@@ -178,6 +228,17 @@
     @media (max-width: 420px) {
         &__pair {
             grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 360px) {
+        &__actions {
+            flex-direction: column-reverse;
+
+            .cta-button,
+            .alt-button {
+                width: 100%;
+            }
         }
     }
 

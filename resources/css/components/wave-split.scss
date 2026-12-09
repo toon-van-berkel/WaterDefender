@@ -59,8 +59,7 @@
         align-self: center;
         justify-self: center;
         width: min(100%, 44rem);
-        padding: 0 2rem;
-        min-height: 70vh;
+        padding: clamp(var(--spacing-xl), 4vw, var(--spacing-3xl)) clamp(var(--spacing-md), 3vw, var(--spacing-2xl));
     }
 
     &--image-right .wave-split__content {
@@ -69,19 +68,13 @@
 }
 
 @media (max-width: 900px) {
-    .wave-split__content {
-        padding-inline: var(--spacing-xl);
-    }
-}
-
-@media (max-width: 700px) {
     .wave-split {
         min-height: 0;
         overflow: visible;
 
         &__background {
             position: relative;
-            height: 12rem;
+            height: clamp(10rem, 30vw, 16rem);
         }
 
         &__panel-shell {
@@ -95,7 +88,7 @@
             position: relative;
             display: block;
             min-height: 0;
-            padding: var(--spacing-xl) var(--spacing-md) var(--spacing-2xl);
+            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl)) var(--spacing-md) var(--spacing-2xl);
             clip-path: none !important;
         }
     }
@@ -103,6 +96,6 @@
     .wave-split__content,
     .wave-split--image-right .wave-split__content {
         width: 100%;
-        padding: var(--spacing-xl) var(--spacing-md);
+        padding: 0;
     }
 }

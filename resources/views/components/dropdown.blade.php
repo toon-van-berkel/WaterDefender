@@ -2,6 +2,7 @@
 
 <div
     class="dropdown"
+    data-required="{{ $attributes->has('required') ? 'true' : 'false' }}"
     x-data="{
         open: false,
         field: @js($name),

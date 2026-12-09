@@ -16,6 +16,21 @@
     }
 }
 
+label:has(+ input:required)::after,
+label:has(+ textarea:required)::after,
+label:has(+ .amount-input__control input:required)::after,
+label:has(+ .dropdown[data-required='true'])::after {
+    margin-inline-start: var(--spacing-xs);
+    color: var(--error-border);
+    content: '*';
+}
+
+.form-required-note {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--secondary);
+    font-size: var(--font-size-sm);
+}
+
 input:is([type='checkbox'], [type='radio']) {
     @include mixins.square(1.125rem);
     accent-color: var(--brand-dark);

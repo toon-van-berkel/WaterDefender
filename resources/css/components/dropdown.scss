@@ -33,7 +33,7 @@
         left: 0;
         width: max-content;
         min-width: 100%;
-        max-width: min(24rem, calc(100vw - var(--spacing-xl)));
+        max-width: min(24rem, calc(100vw - (2 * var(--spacing-md))));
         overflow: hidden;
     }
 
@@ -76,6 +76,8 @@
             border-radius: var(--radius-sm);
             padding-inline: var(--spacing-md);
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             cursor: pointer;
 
             svg {
