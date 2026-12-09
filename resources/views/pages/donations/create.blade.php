@@ -25,10 +25,10 @@
                 aria-hidden="{{ $step === 1 ? 'false' : 'true' }}"
                 @if ($step !== 1) inert @endif
             >
-                <h2 id="donation-step-title">Choose your donation</h2>
+                <h2 id="donation-step-title" tabindex="-1">Choose your donation</h2>
                 <fieldset class="donation-widget__field">
                     <legend class="sr-only">Donation frequency</legend>
-                <x-forms.segmented-control
+                    <x-forms.segmented-control
                         name="frequency"
                         legend="Donation frequency"
                         :options="['one_time' => 'One-time', 'monthly' => 'Monthly']"
@@ -77,19 +77,21 @@
                     aria-hidden="{{ $step === 2 ? 'false' : 'true' }}"
                     @if ($step !== 2) inert @endif
                 >
-                    <h2 id="details-step-title">Your details</h2>
+                    <h2 id="details-step-title" tabindex="-1">Your details</h2>
                     <fieldset class="donation-widget__field">
                         <legend class="sr-only">Donor type</legend>
                         <x-forms.segmented-control
                             name="donor_type"
                             legend="Donor type"
                             :options="['personal' => 'Personal', 'business' => 'Business']"
-                        wire:model.live.debounce.500ms="donorType"
+                            wire:model.live.debounce.500ms="donorType"
                         />
                     </fieldset>
                     <div
                         class="donation-widget__business-field-viewport"
-                        x-bind:class="{ 'donation-widget__business-field-viewport--expanded': $wire.donorType === 'business' }"
+                        x-bind:class="{
+                            'donation-widget__business-field-viewport--expanded': $wire.donorType === 'business',
+                        }"
                         x-bind:aria-hidden="($wire.donorType !== 'business').toString()"
                         x-bind:inert="$wire.donorType !== 'business'"
                     >
@@ -250,7 +252,7 @@
                 aria-hidden="{{ $step === 3 ? 'false' : 'true' }}"
                 @if ($step !== 3) inert @endif
             >
-                <h2 id="overview-step-title">Overview and payment</h2>
+                <h2 id="overview-step-title" tabindex="-1">Overview and payment</h2>
                 <dl class="donation-widget__summary">
                     <div>
                         <dt>Donation</dt>

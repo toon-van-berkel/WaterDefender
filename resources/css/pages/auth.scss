@@ -96,7 +96,6 @@ html[data-auth-navigation] #nprogress {
     &__checkbox {
         @include mixins.flex($align: center, $gap: var(--spacing-sm));
         font-weight: var(--font-weight-normal);
-
     }
 }
 
@@ -131,5 +130,4 @@ html[data-auth-navigation] #nprogress {
         transition: none !important;
         animation: none !important;
     }
-
 }

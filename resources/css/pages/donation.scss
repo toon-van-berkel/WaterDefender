@@ -34,8 +34,7 @@
             width: min(100%, 48rem);
             min-height: 0;
             margin-inline: auto;
-            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-3xl))
-                clamp(var(--spacing-md), 5vw, var(--spacing-2xl))
+            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-3xl)) clamp(var(--spacing-md), 5vw, var(--spacing-2xl))
                 calc(var(--spacing-3xl) + var(--spacing-lg));
         }
 
