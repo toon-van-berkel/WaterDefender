@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Pages\Donate;
 
+use App\Models\User;
 use App\Models\Donation;
-use App\Models\RecurringDonation;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Schema;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -32,19 +31,17 @@ class DonationsOverview extends Component
 
     public function loadDonations(): void
     {
-        // Temporary check until migrations are executed.
-        if (! Schema::hasTable('donations') ||
-            ! Schema::hasTable('recurring_donations')) {
-            return;
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            abort(403);
         }
 
-        $this->monthlyAmount = (float) RecurringDonation::query()
-            ->where('user_id', auth()->id())
+        $this->monthlyAmount = (float) $user->recurringDonations()
             ->where('status', 'active')
             ->sum('amount');
 
-        $this->donations = Donation::query()
-            ->where('user_id', auth()->id())
+        $this->donations = $user->donations()
             ->latest('created_at')
             ->get()
             ->map(fn (Donation $donation) => [
