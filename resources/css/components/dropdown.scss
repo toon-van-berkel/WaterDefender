@@ -6,6 +6,8 @@
 
     &__trigger {
         @include mixins.flex($align: center, $justify: space-between, $gap: var(--gap-sm), $width: 100%);
+        position: relative;
+        z-index: 30;
         text-align: left;
         cursor: pointer;
 
@@ -24,7 +26,7 @@
         }
     }
 
-    &__menu {
+    &__menu-viewport {
         position: absolute;
         z-index: 20;
         top: calc(100% + var(--spacing-xs));
@@ -33,11 +35,35 @@
         min-width: 100%;
         max-width: min(24rem, calc(100vw - var(--spacing-xl)));
         overflow: hidden;
+    }
+
+    &__menu {
+        width: 100%;
+        overflow: hidden;
         border: var(--border-width-sm) solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--surface-light);
         box-shadow: var(--shadow-sm);
         transform-origin: top;
+
+        &--enter,
+        &--leave {
+            transition:
+                opacity var(--transition-fast),
+                transform var(--transition-fast);
+        }
+
+        &--enter-start,
+        &--leave-end {
+            opacity: 0;
+            transform: translateY(-100%);
+        }
+
+        &--enter-end,
+        &--leave-start {
+            opacity: 1;
+            transform: translateY(0);
+        }
 
         ul {
             @include mixins.grid($gap: var(--spacing-xs));
@@ -69,5 +95,12 @@
 
     &:has([aria-invalid='true']) .dropdown__trigger {
         border-color: var(--error-border);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__menu--enter,
+        &__menu--leave {
+            transition: none;
+        }
     }
 }

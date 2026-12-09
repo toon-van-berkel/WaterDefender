@@ -20,7 +20,7 @@ class CreateDonation extends Component
 
     public string $country = '';
 
-    public ?float $amount = null;
+    public ?float $amount = 10;
 
     public string $paymentMethod = '';
 
@@ -53,20 +53,6 @@ class CreateDonation extends Component
             $this->firstName = $name[0];
             $this->lastName = $name[1] ?? '';
             $this->email = (string) auth()->user()->email;
-        }
-    }
-
-    public function selectFrequency(string $frequency): void
-    {
-        if (in_array($frequency, ['one_time', 'monthly'], true)) {
-            $this->frequency = $frequency;
-        }
-    }
-
-    public function selectAmount(int $amount): void
-    {
-        if (in_array($amount, [10, 25, 50], true)) {
-            $this->amount = $amount;
         }
     }
 

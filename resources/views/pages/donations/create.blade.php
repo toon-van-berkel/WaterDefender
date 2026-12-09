@@ -19,6 +19,7 @@
         <x-forms.multi-step :active-index="$activeIndex">
             <section
                 class="multi-step__slide"
+                x-data
                 aria-labelledby="donation-step-title"
                 aria-hidden="{{ $step === 1 ? 'false' : 'true' }}"
                 @if ($step !== 1) inert @endif
@@ -26,19 +27,20 @@
                 <h2 id="donation-step-title">Choose your donation</h2>
                 <fieldset class="donation-widget__field">
                     <legend class="sr-only">Donation frequency</legend>
-                    <x-forms.segmented-control
+                <x-forms.segmented-control
                         name="frequency"
                         legend="Donation frequency"
                         :options="['one_time' => 'One-time', 'monthly' => 'Monthly']"
-                        wire:model.live="frequency"
+                        wire:model="frequency"
                     />
                 </fieldset>
                 <div class="donation-widget__presets">
                     @foreach ([10, 25, 50] as $option)
                         <x-button
                             variant="alt"
-                            wire:click="selectAmount({{ $option }})"
-                            aria-pressed="{{ $amount == $option ? 'true' : 'false' }}"
+                            x-on:click="$wire.$set('amount', {{ $option }}, false)"
+                            x-bind:aria-pressed="$wire.amount == {{ $option }}"
+                            x-bind:class="{ 'donation-widget__preset--selected': $wire.amount == {{ $option }} }"
                         >
                             €{{ $option }}
                         </x-button>
@@ -47,7 +49,7 @@
                 <x-forms.amount-input
                     id="amount"
                     label="Donation amount"
-                    wire:model.live="amount"
+                    wire:model="amount"
                     min="1"
                     aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
                     aria-describedby="amount-error"
@@ -81,21 +83,28 @@
                             name="donor_type"
                             legend="Donor type"
                             :options="['personal' => 'Personal', 'business' => 'Business']"
-                            wire:model.live="donorType"
+                        wire:model="donorType"
                         />
                     </fieldset>
-                    @if ($donorType === 'business')
-                        <div class="donation-widget__field">
-                            <label for="companyName">Company name</label
-                            ><input
-                                id="companyName"
-                                class="form-control"
-                                wire:model="companyName"
-                                type="text"
-                                autocomplete="organization"
-                            />
+                    <div
+                        class="donation-widget__business-field-viewport"
+                        x-bind:class="{ 'donation-widget__business-field-viewport--expanded': $wire.donorType === 'business' }"
+                        x-bind:aria-hidden="($wire.donorType !== 'business').toString()"
+                        x-bind:inert="$wire.donorType !== 'business'"
+                    >
+                        <div class="donation-widget__business-field">
+                            <div class="donation-widget__field">
+                                <label for="companyName">Company name</label
+                                ><input
+                                    id="companyName"
+                                    class="form-control"
+                                    wire:model="companyName"
+                                    type="text"
+                                    autocomplete="organization"
+                                />
+                            </div>
                         </div>
-                    @endif
+                    </div>
                     <div class="donation-widget__pair">
                         <div class="donation-widget__field">
                             <label for="firstName">First name</label
@@ -154,6 +163,13 @@
                         @enderror
                     </div>
                     <div class="donation-widget__optional">
+                        <label class="donation-widget__checkbox"
+                            ><input type="checkbox" wire:model="createAccount" /><span
+                                >Create an account using these details.<span class="donation-widget__muted"
+                                    >Save your details and manage future donations easily.</span
+                                ></span
+                            ></label
+                        >
                         <x-forms.collapsible-section
                             title="Add billing address"
                             :expanded="$billingAddressOpen"
@@ -214,13 +230,6 @@
                                 ></textarea>
                             </div>
                         </x-forms.collapsible-section>
-                        <label class="donation-widget__checkbox"
-                            ><input type="checkbox" wire:model.live="createAccount" /><span
-                                >Create an account using these details.<span class="donation-widget__muted"
-                                    >Save your details and manage future donations easily.</span
-                                ></span
-                            ></label
-                        >
                         <p>Read our <a class="auth-link" href="{{ route('privacy-policy') }}">Privacy Policy</a>.</p>
                     </div>
                     <div class="donation-widget__actions">

@@ -97,28 +97,6 @@ html[data-auth-navigation] #nprogress {
         @include mixins.flex($align: center, $gap: var(--spacing-sm));
         font-weight: var(--font-weight-normal);
 
-        input {
-            @include mixins.square(1.125rem);
-            accent-color: var(--brand-dark);
-        }
-
-        input:checked {
-            animation: auth-checkbox-pulse 400ms ease-out;
-        }
-    }
-}
-
-@keyframes auth-checkbox-pulse {
-    0% {
-        transform: scale(1);
-    }
-
-    45% {
-        transform: scale(1.2);
-    }
-
-    100% {
-        transform: scale(1);
     }
 }
 
@@ -154,7 +132,4 @@ html[data-auth-navigation] #nprogress {
         animation: none !important;
     }
 
-    .auth-form__checkbox input:checked {
-        animation: none;
-    }
 }

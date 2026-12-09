@@ -16,10 +16,39 @@
     }
 }
 
+input:is([type='checkbox'], [type='radio']) {
+    @include mixins.square(1.125rem);
+    accent-color: var(--brand-dark);
+
+    &:checked {
+        animation: selection-pulse 400ms ease-out;
+    }
+}
+
 .form-error {
     margin: 0;
     color: var(--error-background);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-normal);
+}
+
+@keyframes selection-pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    input:is([type='checkbox'], [type='radio']):checked {
+        animation: none;
+    }
 }
