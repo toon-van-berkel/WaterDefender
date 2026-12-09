@@ -3,6 +3,7 @@
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
+use App\Livewire\Pages\Donate\DonationsOverview;
 use App\Livewire\Pages\Landing\ShowLanding;
 use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\Pages\Profile\ShowProfile;
