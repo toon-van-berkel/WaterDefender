@@ -15,7 +15,7 @@ Route::get('/about', ShowAbout::class)->name('about');
 Route::get('/profile', ShowProfile::class)->name('profile');
 Route::get('/dashboard', ShowDashboard::class)->name('dashboard');
 Route::get('/donate', CreateDonation::class)->name('donations.create');
-Route::get('/donations', DonationsOverview::class)->name('donations.show');
+Route::get('/donations', DonationsOverview::class)->middleware('auth')->name('donations.show');
 
 // Profile routes
 Route::livewire('/register', ShowRegister::class)

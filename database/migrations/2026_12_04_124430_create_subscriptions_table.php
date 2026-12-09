@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('recurring_donations', function (Blueprint $table) {
+        Schema::create('recurring_donation', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('user_id')->nullable()

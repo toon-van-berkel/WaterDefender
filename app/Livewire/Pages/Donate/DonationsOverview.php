@@ -39,12 +39,12 @@ class DonationsOverview extends Component
         }
 
         $this->monthlyAmount = (float) RecurringDonation::query()
-            ->whereNull('user_id')
+            ->where('user_id', auth()->id())
             ->where('status', 'active')
             ->sum('amount');
 
         $this->donations = Donation::query()
-            ->whereNull('user_id')
+            ->where('user_id', auth()->id())
             ->latest('created_at')
             ->get()
             ->map(fn (Donation $donation) => [

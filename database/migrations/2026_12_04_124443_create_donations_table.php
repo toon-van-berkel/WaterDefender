@@ -14,7 +14,7 @@ return new class extends Migration
                 ->constrained()
                 ->nullOnDelete();
 
-            $table->foreignId('recurring_donations_id')
+            $table->foreignId('recurring_donation_id')
                 ->nullable()->constrained()
                 ->nullOnDelete();
 
