@@ -44,6 +44,12 @@
         button {
             min-width: 0;
             padding-inline: var(--spacing-xs);
+
+            &[aria-pressed='true'] {
+                background: var(--brand-dark);
+                border-color: var(--brand-dark);
+                color: var(--text);
+            }
         }
     }
 

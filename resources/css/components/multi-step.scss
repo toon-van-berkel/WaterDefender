@@ -1,16 +1,23 @@
 .multi-step {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+
     &__viewport {
         --multi-step-viewport-height: calc(100dvh - var(--navbar-height) - var(--spacing-3xl) - var(--spacing-3xl));
 
         max-height: var(--multi-step-viewport-height);
         height: min(var(--multi-step-slide-height, auto), var(--multi-step-viewport-height));
         width: 100%;
+        max-width: 100%;
         overflow-x: hidden;
         overflow-y: hidden;
-        scrollbar-gutter: stable;
+        scrollbar-gutter: auto;
 
         &[data-scrollable='true'] {
             overflow-y: auto;
+            scrollbar-gutter: stable;
         }
     }
 
