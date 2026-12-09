@@ -175,7 +175,7 @@
     margin: var(--paragraph-spacing) 0 0;
 }
 
-.home__impact-heading .button {
+.home__impact-heading .cta-button {
     margin-top: var(--heading-spacing);
 }
 

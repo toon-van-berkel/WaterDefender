@@ -119,12 +119,7 @@
 
             <p class="text-dark-turquoise mt-4">Together, we can make a difference.</p>
 
-            <a
-                href="{{ route('donations.create') }}"
-                class="bg-dark-turquoise text-cta text-prussian-blue mt-8 inline-block rounded-full px-8 py-3 font-bold transition hover:bg-white"
-            >
-                Donate today
-            </a>
+            <a href="{{ route('donations.create') }}" class="cta-button"> Donate today </a>
         </section>
     </div>
 </main>

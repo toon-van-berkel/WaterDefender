@@ -1,5 +1,5 @@
 :root {
-    font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 *,
 *::before,
@@ -11,6 +11,65 @@ html {
 }
 body {
     margin: 0;
+}
+
+a {
+    --link-underline-offset: -0.2em;
+}
+
+a:not(
+    .main-button,
+    .cta-button,
+    .alt-button,
+    .ex-button,
+    .off-button,
+    .navbar__brand,
+    .footer__logo-link,
+    .link--wave,
+    .text-link,
+    .editorial-card__link
+) {
+    position: relative;
+    text-decoration: none;
+}
+
+a:not(
+        .main-button,
+        .cta-button,
+        .alt-button,
+        .ex-button,
+        .off-button,
+        .navbar__brand,
+        .footer__logo-link,
+        .link--wave,
+        .text-link,
+        .editorial-card__link
+    )::after {
+    position: absolute;
+    right: 0;
+    bottom: var(--link-underline-offset);
+    left: 0;
+    height: 1px;
+    background-color: currentColor;
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 400ms ease;
+}
+
+a:not(
+        .main-button,
+        .cta-button,
+        .alt-button,
+        .ex-button,
+        .off-button,
+        .navbar__brand,
+        .footer__logo-link,
+        .link--wave,
+        .text-link,
+        .editorial-card__link
+    ):is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
 }
 button,
 input,
@@ -46,6 +105,23 @@ h3 {
 :where(a, button, input, select, textarea):focus-visible {
     outline: var(--border-width-md) solid var(--brand);
     outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    a:not(
+            .main-button,
+            .cta-button,
+            .alt-button,
+            .ex-button,
+            .off-button,
+            .navbar__brand,
+            .footer__logo-link,
+            .link--wave,
+            .text-link,
+            .editorial-card__link
+        )::after {
+        transition: none;
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     html {

@@ -20,23 +20,23 @@
     }
 }
 
+@keyframes auth-panel-exit {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(calc(var(--auth-direction) * 100vw));
+    }
+}
+
 html:not([data-auth-navigation]) [data-auth-transition] .wave-split__panel-shell,
 html[data-auth-navigation='entering'] [data-auth-transition] .wave-split__panel-shell {
     animation: auth-panel-enter 1000ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 html[data-auth-navigation='exiting'] [data-auth-transition] .wave-split__panel-shell {
-    transform: translateX(calc(var(--auth-direction) * 100vw));
-    transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-html[data-auth-navigation='entering'] [data-auth-transition] .wave-split__panel-shell {
-    transform: translateX(calc(var(--auth-direction) * 100vw));
-}
-
-html[data-auth-navigation='revealing'] [data-auth-transition] .wave-split__panel-shell {
-    transform: translateX(0);
-    transition: transform 1000ms cubic-bezier(0.4, 0, 0.2, 1);
+    animation: auth-panel-exit 800ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 html[data-auth-navigation] #nprogress {

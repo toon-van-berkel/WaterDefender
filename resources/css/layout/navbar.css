@@ -24,13 +24,20 @@
     position: absolute;
     z-index: 0;
     inset: 0;
-    background-color: var(--background);
+    height: 100%;
     transition: opacity var(--transition-normal);
 }
+.navbar__background::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background-color: var(--background);
+}
 .navbar__wave {
-    top: calc(100% - 2px);
+    top: 100%;
+    display: block;
+    height: clamp(16px, 1.5vw, 24px);
     color: var(--background);
-    transform: rotate(180deg);
 }
 html.nav-at-top .navbar--home .navbar__background {
     opacity: 0;
@@ -92,6 +99,7 @@ html.nav-at-top .navbar--home {
 .navbar__link {
     display: inline-flex;
     align-items: center;
+    --link-underline-offset: calc((100% - 1lh) / 2 - 2px);
     min-height: 44px;
 
     color: var(--text);
@@ -106,11 +114,6 @@ html.nav-at-top .navbar--home {
 .navbar__link:hover,
 .navbar__link[aria-current='page'] {
     color: var(--brand-light);
-}
-
-.navbar__link:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
 }
 
 .navbar a:focus-visible {

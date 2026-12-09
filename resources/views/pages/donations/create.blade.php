@@ -1,7 +1,4 @@
-<div
-    style="background-image: url('{{ asset('donate-background.jpg') }}');"
-    class="flex min-h-[calc(100vh-80px)] justify-center bg-[length:100%_auto] bg-center bg-no-repeat px-[7%] py-10 lg:justify-end"
->
+<x-layouts.wave-split :image="asset('donate-background.jpg')">
     <section class="h-fit w-full max-w-lg rounded-xl bg-white p-4 text-[#003755] sm:p-8 lg:p-10">
         <h1 class="mb-6 text-5xl font-bold">Donate</h1>
 
@@ -139,7 +136,7 @@
                         type="button"
                         wire:click="selectAmount({{ $option }})"
                         aria-pressed="{{ $amount == $option ? 'true' : 'false' }}"
-                        class="cursor-pointer rounded border
+                        class="cursor-pointer border
                                border-[#718b95] px-2 py-4
                                text-sm transition-colors
                                {{
@@ -196,7 +193,7 @@ $amount == $option
                         aria-pressed="{{ $paymentMethod === $method ? 'true' : 'false' }}"
                         class="flex h-20 min-w-0 cursor-pointer
                                items-center justify-center
-                               rounded border p-2 transition-colors
+                               border p-2 transition-colors
                                {{
 $paymentMethod === $method
                                    ? 'border-[#003b50] bg-cyan-100 ring-1 ring-[#003b50]'
@@ -212,24 +209,13 @@ $paymentMethod === $method
 
                 @endforeach
 
-                <button
-                    type="button"
-                    disabled
-                    class="flex h-20 items-center justify-center rounded border border-[#718b95] bg-white p-2 text-sm"
-                >
-                    +3 more
-                </button>
+                <button type="button" class="off-button" disabled>+3 more</button>
             </div>
             @error('paymentMethod')
                 <p role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
             @enderror
 
-            <button
-                type="submit"
-                class="w-full cursor-pointer rounded-xl bg-[#01CBE1] py-5 text-xl font-bold text-white transition-colors hover:bg-[#00aabb]"
-            >
-                Donate now
-            </button>
+            <button type="submit" class="cta-button button-full-width">Donate now</button>
         </form>
     </section>
-</div>
+</x-layouts.wave-split>

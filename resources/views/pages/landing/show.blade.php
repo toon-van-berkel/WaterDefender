@@ -8,9 +8,9 @@
                 <p>We support practical work for cleaner waterways and make it clear how everyone can contribute.</p>
 
                 <div class="home__actions">
-                    <a class="button button--primary" href="{{ route('donations.create') }}"> Donate now </a>
+                    <a class="cta-button" href="{{ route('donations.create') }}"> Donate now </a>
 
-                    <a class="button button--outline" href="#our-mission"> Our mission </a>
+                    <a class="alt-button" href="#our-mission"> Our mission </a>
                 </div>
             </div>
         </div>
@@ -129,7 +129,7 @@
                 <h2 id="impact-title">Understand the difference you make.</h2>
                 <p>Support should come with clarity. We want supporters to understand where their involvement fits into the wider effort to protect waterways.</p>
                 <p>As project data becomes available, this overview will show the environmental results made possible by the Water Defender community.</p>
-                <a class="button button--outline" href="{{ route('donations.create') }}">Support the mission</a>
+                <a class="cta-button" href="{{ route('donations.create') }}">Support the mission</a>
             </div>
             <x-statistics-list
                 class="scroll-reveal"
@@ -203,16 +203,13 @@
 
             <div class="home__actions">
                 @auth
-                    <a
-                        class="button button--primary"
-                        href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}"
-                    >
+                    <a class="main-button" href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}">
                         My account
                     </a>
                 @else
-                    <a class="button button--primary" href="{{ route('register.show') }}"> Create an account </a>
+                    <a class="alt-button" href="{{ route('register.show') }}">Create an account</a>
 
-                    <a class="button button--outline" href="{{ route('login.show') }}"> Log in </a>
+                    <a class="main-button" href="{{ route('login.show') }}">Log in</a>
                 @endauth
             </div>
         </div>

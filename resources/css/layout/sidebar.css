@@ -1,9 +1,10 @@
 .sidebar {
-    position: fixed;
+    position: sticky;
     top: var(--navbar-height, 120px);
     left: 0;
     z-index: 3;
     display: flex;
+    flex: 0 0 280px;
     flex-direction: column;
     width: 280px;
     height: var(--sidebar-height, calc(100dvh - var(--navbar-height)));
@@ -111,7 +112,7 @@
     min-height: 44px;
     padding: var(--spacing-sm) var(--spacing-md);
     color: var(--text);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-normal);
@@ -161,31 +162,17 @@
     margin: 0;
 }
 
-.sidebar-footer button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--gap-sm);
+.sidebar-footer__button {
     width: 100%;
-    min-height: var(--button-min-height);
-    padding: var(--button-padding-block) var(--button-padding-inline);
-    background: transparent;
-    color: var(--text);
-    border: var(--border-width-sm) solid var(--border-light);
-    border-radius: var(--radius-md);
-    font-size: var(--button-font-size);
-    font-weight: var(--button-font-weight);
-    cursor: pointer;
-    transition:
-        background-color var(--transition-fast),
-        color var(--transition-fast),
-        border-color var(--transition-fast);
 }
 
-.sidebar-footer button:hover {
-    background-color: var(--brand);
-    color: var(--background);
-    border-color: var(--brand);
+.sidebar-footer .main-button {
+    --button-main-background: transparent;
+    --button-main-color: var(--text);
+    --button-main-border: var(--border-light);
+    --button-main-hover-background: var(--brand);
+    --button-main-hover-color: var(--background);
+    --button-main-hover-border: var(--brand);
 }
 
 .sidebar :is(a, button):focus-visible {
@@ -194,12 +181,13 @@
 }
 
 .sidebar-nav a[aria-current='page']:focus-visible,
-.sidebar-footer button:hover:focus-visible {
+.sidebar-footer .main-button:hover:focus-visible {
     outline-color: var(--background);
 }
 
 .sidebar--collapsed {
     width: 76px;
+    flex-basis: 76px;
 }
 
 .sidebar--collapsed .sidebar-header {
@@ -255,6 +243,7 @@
         position: relative;
         top: auto;
         left: auto;
+        flex-basis: auto;
         width: 100%;
         height: auto;
         max-height: min(60dvh, 36rem);

@@ -1,0 +1,15 @@
+.form-error {
+    margin: 0;
+    color: var(--error-background);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-normal);
+}
+
+.form-control[aria-invalid='true'] {
+    border-color: var(--error-border);
+}
+
+.form-control[aria-invalid='true']:focus-visible {
+    outline-color: var(--error-border);
+}

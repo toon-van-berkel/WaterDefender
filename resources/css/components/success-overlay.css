@@ -1,0 +1,298 @@
+[x-cloak] {
+    display: none;
+}
+
+.auth-success--leaving {
+    transition: opacity 300ms ease-out;
+}
+
+.auth-success--leaving-start {
+    opacity: 1;
+}
+
+.auth-success--leaving-end {
+    opacity: 0;
+}
+
+.auth-success {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-lg);
+    color: var(--brand-dark);
+}
+
+.auth-success__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 30 48 / 28%);
+}
+
+.auth-success__panel {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: min(100%, 24rem);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-sm);
+    background: var(--surface-light);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    animation: auth-success-expand 700ms ease-out both;
+}
+
+.auth-success__check-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    margin-bottom: var(--spacing-sm);
+    animation: auth-success-check-rise 700ms ease-out both;
+}
+
+.auth-success__check {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--brand-light);
+    color: var(--brand-dark);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+.auth-success__pulse {
+    position: absolute;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 2px solid var(--brand-light);
+    border-radius: 50%;
+    opacity: 0;
+    animation: auth-success-pulse 1200ms 100ms ease-out both;
+}
+
+.auth-success__confetti {
+    position: absolute;
+    inset: 0;
+}
+
+.auth-success__confetti i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.25rem;
+    height: 0.65rem;
+    border-radius: 999px;
+    background: var(--brand);
+    opacity: 0;
+    animation: auth-success-confetti 950ms 180ms ease-out both;
+}
+
+.auth-success__confetti i:nth-child(2n) {
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--brand-light);
+}
+
+.auth-success__confetti i:nth-child(1) {
+    --confetti-x: -2.1rem;
+    --confetti-y: -1.6rem;
+    --confetti-r: -35deg;
+}
+.auth-success__confetti i:nth-child(2) {
+    --confetti-x: -1.2rem;
+    --confetti-y: -2.2rem;
+    --confetti-r: 25deg;
+}
+.auth-success__confetti i:nth-child(3) {
+    --confetti-x: 0.1rem;
+    --confetti-y: -2.35rem;
+    --confetti-r: 80deg;
+}
+.auth-success__confetti i:nth-child(4) {
+    --confetti-x: 1.35rem;
+    --confetti-y: -1.9rem;
+    --confetti-r: 135deg;
+}
+.auth-success__confetti i:nth-child(5) {
+    --confetti-x: 2.15rem;
+    --confetti-y: -0.75rem;
+    --confetti-r: 165deg;
+}
+.auth-success__confetti i:nth-child(6) {
+    --confetti-x: -2.2rem;
+    --confetti-y: -0.5rem;
+    --confetti-r: -70deg;
+}
+.auth-success__confetti i:nth-child(7) {
+    --confetti-x: 1.8rem;
+    --confetti-y: 0.15rem;
+    --confetti-r: 65deg;
+}
+.auth-success__confetti i:nth-child(8) {
+    --confetti-x: -1.55rem;
+    --confetti-y: 0.3rem;
+    --confetti-r: -120deg;
+}
+.auth-success__confetti i:nth-child(9) {
+    --confetti-x: -2.7rem;
+    --confetti-y: -2.25rem;
+    --confetti-r: -55deg;
+}
+.auth-success__confetti i:nth-child(10) {
+    --confetti-x: -0.55rem;
+    --confetti-y: -2.9rem;
+    --confetti-r: 10deg;
+}
+.auth-success__confetti i:nth-child(11) {
+    --confetti-x: 0.85rem;
+    --confetti-y: -2.8rem;
+    --confetti-r: 95deg;
+}
+.auth-success__confetti i:nth-child(12) {
+    --confetti-x: 2.65rem;
+    --confetti-y: -2.1rem;
+    --confetti-r: 155deg;
+}
+.auth-success__confetti i:nth-child(13) {
+    --confetti-x: 2.9rem;
+    --confetti-y: -0.25rem;
+    --confetti-r: 80deg;
+}
+.auth-success__confetti i:nth-child(14) {
+    --confetti-x: -2.85rem;
+    --confetti-y: 0.15rem;
+    --confetti-r: -80deg;
+}
+.auth-success__confetti i:nth-child(15) {
+    --confetti-x: 2.45rem;
+    --confetti-y: 0.8rem;
+    --confetti-r: 35deg;
+}
+.auth-success__confetti i:nth-child(16) {
+    --confetti-x: -2.35rem;
+    --confetti-y: 0.95rem;
+    --confetti-r: -145deg;
+}
+
+.auth-success__content {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-sm);
+    width: 100%;
+    animation: auth-success-content-enter 500ms 250ms ease-out both;
+}
+
+.auth-success__content h2,
+.auth-success__content p {
+    margin: 0;
+}
+
+.auth-success__content h2 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+}
+
+.auth-success__content p {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--line-height-normal);
+}
+
+.auth-success__content .auth-success__countdown {
+    margin-top: var(--spacing-sm);
+    color: var(--secondary-dark);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--line-height-normal);
+}
+
+.auth-success__continue {
+    width: 100%;
+    margin-top: 0;
+}
+
+@keyframes auth-success-expand {
+    from {
+        clip-path: circle(2.2rem at 50% 30%);
+        opacity: 0;
+    }
+
+    to {
+        clip-path: inset(0 round var(--radius-sm));
+        opacity: 1;
+    }
+}
+
+@keyframes auth-success-check-rise {
+    from {
+        transform: translateY(2.5rem);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes auth-success-pulse {
+    from {
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.7);
+    }
+}
+
+@keyframes auth-success-confetti {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(0) scale(0.5);
+    }
+
+    30% {
+        opacity: 0.9;
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--confetti-x)), calc(-50% + var(--confetti-y))) rotate(var(--confetti-r))
+            scale(1);
+    }
+}
+
+@keyframes auth-success-content-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-success__panel,
+    .auth-success__check-wrap,
+    .auth-success__pulse,
+    .auth-success__confetti,
+    .auth-success__content {
+        animation: none;
+    }
+
+    .auth-success--leaving {
+        transition: none;
+    }
+}
