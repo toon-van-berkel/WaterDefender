@@ -9,13 +9,32 @@ use App\Livewire\Pages\Profile\ShowProfile;
 use App\Livewire\Pages\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', ShowLanding::class)->name('home');
-Route::get('/about', ShowAbout::class)->name('about');
-Route::get('/profile', ShowProfile::class)->name('profile');
-Route::get('/dashboard', ShowDashboard::class)->name('dashboard');
-Route::get('/donate', CreateDonation::class)->name('donations.create');
+// Global routes
+Route::get('/', ShowLanding::class)
+    ->name('home');
 
-// Profile routes
+Route::get('/about', ShowAbout::class)
+    ->name('about');
+
+Route::get('/profile', ShowProfile::class)
+    ->name('profile');
+
+Route::get('/dashboard', ShowDashboard::class)
+    ->name('dashboard');
+
+Route::get('/donate', CreateDonation::class)
+    ->name('donations.create');
+
+Route::view('/privacy-policy', 'pages.information', ['title' => 'Privacy Policy'])
+    ->name('privacy-policy');
+
+Route::view('/donation-terms', 'pages.information', ['title' => 'Donation Terms'])
+    ->name('donation-terms');
+
+Route::view('/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
+    ->name('monthly-donations');
+
+// Guest routes
 Route::livewire('/register', ShowRegister::class)
     ->middleware('guest')
     ->name('register.show');
@@ -23,6 +42,8 @@ Route::livewire('/register', ShowRegister::class)
 Route::livewire('/login', ShowLogin::class)
     ->middleware('guest')
     ->name('login.show');
+
+// Auth routes
 Route::view('/logout', 'pages.user.logout')
     ->middleware('auth')
     ->name('logout.show');
