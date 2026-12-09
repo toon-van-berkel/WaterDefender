@@ -1,5 +1,5 @@
 <div class="w-full text-blue-950">
-    <h1 class="mb-10">Search supporter</h1>
+    <h1 class="mb-10 font-bold">Search supporter</h1>
     <div class="w-full flex flex-row gap-3">
         <input class="border border-blue-950 rounded-lg p-3 w-4/6" type="text" wire:model.live.debounce.300ms="search" placeholder="search supporter by email or name"
                value="{{$search ?? ''}}">
