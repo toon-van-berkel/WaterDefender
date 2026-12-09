@@ -28,7 +28,10 @@
             <livewire:components.layout.navbar />
         </div>
 
-        <main class="site-main" id="main-content">{{ $slot }}</main>
+        <main class="site-main" id="main-content">
+            {{ $slot }}
+            <livewire:components.layout.supportChat />
+        </main>
 
         <livewire:components.layout.footer />
     </div>

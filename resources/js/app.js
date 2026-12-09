@@ -1,6 +1,7 @@
 import './components/navbar.js';
 import './components/playground/main.js';
 import './components/wave-link.js';
+import './echo.js';
 
 import { updateSidebarHeight } from './components/sidebar';
 
@@ -24,3 +25,9 @@ window.addEventListener('scroll', update, { passive: true });
 window.addEventListener('resize', update, { passive: true });
 
 update();
+
+/**
+ * Echo exposes an expressive API for subscribing to channels and listening
+ * for events that are broadcast by Laravel. Echo and event broadcasting
+ * allow your team to quickly build robust real-time web applications.
+ */
