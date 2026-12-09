@@ -14,10 +14,10 @@
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net" />
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
 
     <!-- Assets -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/app.scss', 'resources/js/app.js'])
 
     @livewireStyles
 </head>
@@ -32,6 +32,10 @@
             {{ $slot }}
             <livewire:components.layout.supportChat />
         </main>
+
+        @persist('auth-success-overlay')
+            <x-auth.success-overlay />
+        @endpersist
 
         <livewire:components.layout.footer />
     </div>

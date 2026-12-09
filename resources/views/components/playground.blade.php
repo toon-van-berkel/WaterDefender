@@ -17,12 +17,7 @@
         wire:ignore
     ></div>
 
-    <button
-        class="button button--primary playground-play"
-        type="button"
-        data-playground-start
-        aria-controls="playground"
-    >
+    <button class="main-button playground-play" type="button" data-playground-start aria-controls="playground">
         <span class="playground-play__icon" aria-hidden="true">&#9654;</span>
         <span>Click to play</span>
     </button>

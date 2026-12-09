@@ -1,67 +1,61 @@
-<style>
-    body {
-        color: #003755;
-    }
-    section {
-        corner-shape: squircle;
-        border-radius: 80px;
-    }
-    ::view-transition-group(auth-card) {
-        animation-duration: 1200ms;
-        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-</style>
-<div
-    class="flex h-screen items-center justify-start bg-[url('/public/background-profile.jpg')] bg-cover bg-no-repeat"
-    wire:transition.navigate
->
-    <section class="m-4 h-2/3 w-2/5 bg-white p-11 shadow-lg" wire:transition.navigate="auth-card">
-        <h1 class="text-5xl font-bold">Make Account</h1>
-        <p class="mb-10">Create your account and get started</p>
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-8">
-            @csrf
-            <div class="flex flex-col gap-2">
-                <label class="font-bold" for="email">E-mail</label>
+<x-layouts.wave-split image-side="right" data-auth-transition="true">
+    <section class="wave-split__content auth-page">
+        <h1 class="auth-page__title">Make Account</h1>
+        <p class="auth-page__subtitle">Create your account and get started</p>
+        <form x-data="{ email: '', password: '' }" wire:submit="register" class="auth-form" novalidate>
+            <div class="auth-form__field">
+                <label class="auth-form__label" for="email">E-mail</label>
                 <input
-                    class="rounded-lg border p-3"
+                    class="auth-form__input form-control"
                     type="email"
                     id="email"
                     name="email"
+                    autocomplete="email"
                     placeholder="name@example.com"
-                    value="{{ old('email') }}"
+                    wire:model="email"
+                    x-model="email"
+                    aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                    @if ($errors->has('email')) aria-describedby="email-error" @endif
                     required
                 />
+                @if ($errors->has('email'))
+                    <p class="form-error" id="email-error">{{ $errors->first('email') }}</p>
+                @endif
             </div>
-            <div class="flex flex-col gap-2">
-                <label class="font-bold" for="password">Password</label>
+            <div class="auth-form__field">
+                <label class="auth-form__label" for="password">Password</label>
                 <input
-                    class="rounded-lg border p-3"
+                    class="auth-form__input form-control"
                     type="password"
                     id="password"
                     name="password"
+                    autocomplete="new-password"
                     placeholder="Create a password"
+                    wire:model="password"
+                    x-model="password"
+                    aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                    @if ($errors->has('password')) aria-describedby="password-error" @endif
                     required
                 />
+                @if ($errors->has('password'))
+                    <p class="form-error" id="password-error">{{ $errors->first('password') }}</p>
+                @endif
             </div>
-            <div class="flex flex-col gap-2">
-                <label class="font-bold" for="password_confirmation">Confirm Password</label>
-                <input
-                    class="rounded-lg border p-3"
-                    type="password"
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    placeholder="Confirm your password"
-                    required
-                />
-            </div>
-            <div class="flex w-full flex-col gap-4">
-                <button class="w-full rounded-lg bg-cyan-500 p-4 font-bold text-white hover:bg-cyan-600" type="submit">
-                    Register
+            <div class="auth-form__actions">
+                <button
+                    class="main-button auth-form__submit"
+                    type="submit"
+                    x-bind:disabled="!email.trim() || !password"
+                    wire:loading.attr="disabled"
+                    wire:target="register"
+                >
+                    <span wire:loading.remove wire:target="register">Register</span>
+                    <span wire:loading wire:target="register">Registering...</span>
                 </button>
-                <a href="{{ route('login.show') }}" class="text-blue-950 hover:underline" wire:navigate>
-                    Already have an account? <span class="font-semibold text-cyan-500">Log in</span></a
+                <a href="{{ route('login.show') }}" class="auth-link" wire:navigate.hover>
+                    Already have an account? <span class="auth-link--brand">Log in</span></a
                 >
             </div>
         </form>
     </section>
-</div>
+</x-layouts.wave-split>

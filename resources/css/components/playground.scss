@@ -1,9 +1,8 @@
+@use '../mixins' as mixins;
+
 .playground-wrapper {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-sm);
-    width: var(--playground-width, 100%);
+    @include mixins.stack($gap: var(--gap-sm), $width: var(--playground-width, 100%));
     max-width: var(--playground-max-width, 700px);
     margin: 20px auto;
 }
@@ -13,7 +12,6 @@
     width: 100%;
     height: var(--playground-height, clamp(300px, 60dvh, 700px));
     overflow: hidden;
-
     background: var(--background-secondary);
     border: var(--border-width-sm) solid var(--border);
     border-radius: var(--radius-lg);
@@ -46,7 +44,6 @@
 .playground-hint {
     margin: 0;
     padding: var(--spacing-xs) var(--spacing-sm);
-
     color: var(--text-dark);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-normal);
@@ -54,20 +51,17 @@
 }
 
 .playground-fallback {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-sm);
+    @include mixins.stack($gap: var(--gap-sm));
     padding: var(--spacing-xl);
-
     background: var(--background-secondary);
     color: var(--text-dark);
     border: var(--border-width-sm) solid var(--border);
     border-radius: var(--radius-lg);
     text-align: center;
-}
 
-.playground-fallback p {
-    margin: 0;
+    p {
+        margin: 0;
+    }
 }
 
 @media (scripting: none) {

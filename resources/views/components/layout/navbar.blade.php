@@ -4,7 +4,11 @@
 >
     @if ($showWave)
         <div class="navbar__background" aria-hidden="true">
-            <x-svg.wave class="layout-wave navbar__wave" />
+            <x-svg.wave
+                class="layout-wave navbar__wave"
+                view-box="0 0 1440 32"
+                path="M0 0 H1440 V16 Q1260 -4 1080 16 T720 16 T360 16 T0 16 Z"
+            />
         </div>
     @endif
     <div class="navbar__container">
@@ -42,7 +46,7 @@
 
         <ul class="navbar__actions">
             <li>
-                <a class="button button--primary" href="{{ route('donations.create') }}"> Donate now </a>
+                <a class="cta-button" href="{{ route('donations.create') }}"> Donate now </a>
             </li>
 
             <li>

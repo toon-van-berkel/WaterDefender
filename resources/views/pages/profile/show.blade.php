@@ -68,16 +68,12 @@
                     <div>
                         <dt class="text-caption text-prussian-blue font-semibold">Username</dt>
                         <dd class="mt-1">{{ $username }}</dd>
-                        <a href="#" class="text-caption text-dark-turquoise mt-2 inline-block hover:underline"
-                            >Change username</a
-                        >
+                        <a href="#" class="text-caption text-dark-turquoise mt-2 inline-block">Change username</a>
                     </div>
                     <div>
                         <dt class="text-caption text-prussian-blue font-semibold">Email</dt>
                         <dd class="mt-1">{{ $email }}</dd>
-                        <a href="#" class="text-caption text-dark-turquoise mt-2 inline-block hover:underline"
-                            >Change email</a
-                        >
+                        <a href="#" class="text-caption text-dark-turquoise mt-2 inline-block">Change email</a>
                     </div>
                 </dl>
             </section>

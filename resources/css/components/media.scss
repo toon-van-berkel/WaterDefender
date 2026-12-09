@@ -1,0 +1,45 @@
+.image-gallery {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+
+    &__separator {
+        fill: none;
+        stroke: var(--gallery-wave-color);
+        stroke-width: var(--gallery-wave-width);
+        pointer-events: none;
+    }
+}
+
+.wave-section {
+    position: relative;
+}
+
+.layout-wave {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: calc(clamp(1.75rem, 4vw, 3rem) + 2px);
+    pointer-events: none;
+}
+
+.wave-section {
+    &__wave {
+        display: block;
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: calc(clamp(1.75rem, 4vw, 3rem) + 2px);
+        color: var(--wave-color, currentColor);
+        transform: translateY(-100%);
+        pointer-events: none;
+    }
+
+    > .container {
+        position: relative;
+        z-index: 2;
+    }
+}

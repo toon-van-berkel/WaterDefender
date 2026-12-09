@@ -1,0 +1,25 @@
+@use '../mixins' as mixins;
+
+.form-control {
+    @include mixins.form-control($min-width: 0);
+
+    &:focus-visible {
+        @include mixins.focus-ring($color: var(--brand-dark), $width: var(--border-width-md), $offset: 2px);
+    }
+
+    &[aria-invalid='true'] {
+        border-color: var(--error-border);
+
+        &:focus-visible {
+            outline-color: var(--error-border);
+        }
+    }
+}
+
+.form-error {
+    margin: 0;
+    color: var(--error-background);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-normal);
+}

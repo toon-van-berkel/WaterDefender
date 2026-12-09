@@ -1,0 +1,240 @@
+@use '../mixins' as mixins;
+
+[x-cloak] {
+    display: none;
+}
+
+.auth-success {
+    &--leaving {
+        transition: opacity 300ms ease-out;
+    }
+
+    &--leaving-start {
+        opacity: 1;
+    }
+
+    &--leaving-end {
+        opacity: 0;
+    }
+}
+
+.auth-success {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    @include mixins.grid($place: center);
+    padding: var(--spacing-lg);
+    color: var(--brand-dark);
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgb(0 30 48 / 28%);
+    }
+
+    &__panel {
+        position: relative;
+        @include mixins.grid($width: min(100%, 24rem), $justify-items: center);
+        padding: var(--spacing-lg);
+        border-radius: var(--radius-sm);
+        background: var(--surface-light);
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+        animation: auth-success-expand 700ms ease-out both;
+    }
+
+    &__check-wrap {
+        position: relative;
+        @include mixins.grid($place: center);
+        @include mixins.square(4.25rem);
+        margin-bottom: var(--spacing-sm);
+        animation: auth-success-check-rise 700ms ease-out both;
+    }
+
+    &__check {
+        position: relative;
+        z-index: 1;
+        @include mixins.grid($place: center);
+        @include mixins.square(3.25rem);
+        border-radius: 50%;
+        background: var(--brand-light);
+        color: var(--brand-dark);
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__pulse {
+        position: absolute;
+        @include mixins.square(3.25rem);
+        border: 2px solid var(--brand-light);
+        border-radius: 50%;
+        opacity: 0;
+        animation: auth-success-pulse 1200ms 100ms ease-out both;
+    }
+
+    &__confetti {
+        position: absolute;
+        inset: 0;
+    }
+
+    &__confetti i {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0.25rem;
+        height: 0.65rem;
+        border-radius: 999px;
+        background: var(--brand);
+        opacity: 0;
+        animation: auth-success-confetti 950ms 180ms ease-out both;
+    }
+
+    &__confetti i:nth-child(2n) {
+        @include mixins.square(0.35rem);
+        border-radius: 50%;
+        background: var(--brand-light);
+    }
+
+    @each $index, $x, $y,
+        $rotation
+            in (
+                (1, -2.1rem, -1.6rem, -35deg),
+                (2, -1.2rem, -2.2rem, 25deg),
+                (3, 0.1rem, -2.35rem, 80deg),
+                (4, 1.35rem, -1.9rem, 135deg),
+                (5, 2.15rem, -0.75rem, 165deg),
+                (6, -2.2rem, -0.5rem, -70deg),
+                (7, 1.8rem, 0.15rem, 65deg),
+                (8, -1.55rem, 0.3rem, -120deg),
+                (9, -2.7rem, -2.25rem, -55deg),
+                (10, -0.55rem, -2.9rem, 10deg),
+                (11, 0.85rem, -2.8rem, 95deg),
+                (12, 2.65rem, -2.1rem, 155deg),
+                (13, 2.9rem, -0.25rem, 80deg),
+                (14, -2.85rem, 0.15rem, -80deg),
+                (15, 2.45rem, 0.8rem, 35deg),
+                (16, -2.35rem, 0.95rem, -145deg)
+            )
+    {
+        &__confetti i:nth-child(#{$index}) {
+            --confetti-x: #{$x};
+            --confetti-y: #{$y};
+            --confetti-r: #{$rotation};
+        }
+    }
+
+    &__content {
+        @include mixins.grid($gap: var(--spacing-sm), $width: 100%);
+        justify-items: center;
+        animation: auth-success-content-enter 500ms 250ms ease-out both;
+    }
+}
+
+.auth-success__content h2,
+.auth-success__content p {
+    margin: 0;
+}
+
+.auth-success {
+    &__content h2 {
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-bold);
+        line-height: var(--line-height-tight);
+    }
+
+    &__content p {
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-normal);
+        line-height: var(--line-height-normal);
+    }
+
+    &__content .auth-success__countdown {
+        margin-top: var(--spacing-sm);
+        color: var(--secondary-dark);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-normal);
+        line-height: var(--line-height-normal);
+    }
+
+    &__continue {
+        width: 100%;
+        margin-top: 0;
+    }
+}
+
+@keyframes auth-success-expand {
+    from {
+        clip-path: circle(2.2rem at 50% 30%);
+        opacity: 0;
+    }
+
+    to {
+        clip-path: inset(0 round var(--radius-sm));
+        opacity: 1;
+    }
+}
+
+@keyframes auth-success-check-rise {
+    from {
+        transform: translateY(2.5rem);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes auth-success-pulse {
+    from {
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.7);
+    }
+}
+
+@keyframes auth-success-confetti {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(0) scale(0.5);
+    }
+
+    30% {
+        opacity: 0.9;
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--confetti-x)), calc(-50% + var(--confetti-y))) rotate(var(--confetti-r))
+            scale(1);
+    }
+}
+
+@keyframes auth-success-content-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-success__panel,
+    .auth-success__check-wrap,
+    .auth-success__pulse,
+    .auth-success__confetti,
+    .auth-success__content {
+        animation: none;
+    }
+
+    .auth-success--leaving {
+        transition: none;
+    }
+}

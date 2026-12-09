@@ -1,0 +1,48 @@
+@mixin flex($direction: null, $align: null, $justify: null, $gap: null, $width: null, $display: flex) {
+    display: $display;
+    flex-direction: $direction;
+    align-items: $align;
+    justify-content: $justify;
+    gap: $gap;
+    width: $width;
+}
+
+@mixin grid($columns: null, $gap: null, $align: null, $width: null, $place: null, $justify-items: null) {
+    display: grid;
+    grid-template-columns: $columns;
+    gap: $gap;
+    align-items: $align;
+    width: $width;
+    place-items: $place;
+    justify-items: $justify-items;
+}
+
+@mixin stack($gap: var(--gap-md), $width: null, $align: null) {
+    @include flex($direction: column, $gap: $gap, $width: $width, $align: $align);
+}
+
+@mixin center($gap: null) {
+    @include flex($align: center, $justify: center, $gap: $gap);
+}
+
+@mixin equal-grid($columns: 2, $gap: var(--gap-md), $width: null) {
+    @include grid($columns: repeat($columns, minmax(0, 1fr)), $gap: $gap, $width: $width);
+}
+
+@mixin container($padding: var(--container-padding)) {
+    width: 100%;
+    max-width: var(--container-width);
+    margin-inline: auto;
+    padding-inline: $padding;
+}
+
+@mixin reset-list($padding: 0) {
+    margin: 0;
+    padding: $padding;
+    list-style: none;
+}
+
+@mixin square($size) {
+    width: $size;
+    height: $size;
+}
