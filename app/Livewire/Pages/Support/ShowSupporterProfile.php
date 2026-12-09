@@ -2,11 +2,11 @@
 
 namespace App\Livewire\Pages\Support;
 
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use App\Models\User;
 
 #[Layout('layouts.dashboard'), Title('Supporter Profile')]
 class ShowSupporterProfile extends Component

@@ -19,7 +19,6 @@ Route::get('/donate', CreateDonation::class)->name('donations.create');
 Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
 Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
 
-
 // Profile routes
 Route::livewire('/register', ShowRegister::class)
     ->middleware('guest')
