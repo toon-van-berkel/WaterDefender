@@ -49,6 +49,9 @@
                         <a href="{{ route('home') }}#choices-title">Supporter platform</a>
                     </li>
                     <li>
+                        <a href="{{ route('pages.support.faq') }}">FAQ</a>
+                    </li>
+                    <li>
                         @auth
                             <a href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}">Log in</a>
                         @else
