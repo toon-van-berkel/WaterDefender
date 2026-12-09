@@ -1,35 +1,32 @@
 const root = document.documentElement;
-const getPanel = () =>
-    document.querySelector('[data-auth-transition] .wave-split__panel-shell');
+const panel = () => document.querySelector('[data-auth-transition] .wave-split__panel-shell');
+const reducedMotion = matchMedia('(max-width: 700px), (prefers-reduced-motion: reduce)');
+
+const reset = () => delete root.dataset.authNavigation;
 
 const animate = async (state) => {
     root.dataset.authNavigation = state;
 
     await Promise.allSettled(
-        (getPanel()?.getAnimations() ?? []).map(a => a.finished)
+        (panel()?.getAnimations() ?? []).map(animation => animation.finished)
     );
 };
 
-const reset = () => delete root.dataset.authNavigation;
-
-document.addEventListener('livewire:navigate', async (event) => {
+document.addEventListener('livewire:navigate', async event => {
     const { url, history } = event.detail;
     const state = root.dataset.authNavigation;
 
     if (history) return reset();
-    if (state === 'entering') return;
 
-    if (state === 'exiting') {
-        event.preventDefault();
-        return;
-    }
+    if (state === 'exiting') return event.preventDefault();
 
     if (
+        state === 'entering' ||
         event.defaultPrevented ||
-        !getPanel() ||
+        !panel() ||
+        reducedMotion.matches ||
         url.origin !== location.origin ||
-        url.pathname === location.pathname ||
-        matchMedia('(max-width: 700px), (prefers-reduced-motion: reduce)').matches
+        url.pathname === location.pathname
     ) return;
 
     event.preventDefault();
@@ -43,8 +40,8 @@ document.addEventListener('livewire:navigate', async (event) => {
 });
 
 document.addEventListener('livewire:navigated', async () => {
-    if (root.dataset.authNavigation === 'entering') {
-        await animate('entering');
-        reset();
-    }
+    if (root.dataset.authNavigation !== 'entering') return;
+
+    await animate('entering');
+    reset();
 });

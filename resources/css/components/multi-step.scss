@@ -1,0 +1,53 @@
+.multi-step {
+    &__viewport {
+        --multi-step-viewport-height: calc(100dvh - var(--navbar-height) - var(--spacing-3xl) - var(--spacing-3xl));
+
+        max-height: var(--multi-step-viewport-height);
+        height: min(var(--multi-step-slide-height, auto), var(--multi-step-viewport-height));
+        width: 100%;
+        overflow-x: hidden;
+        overflow-y: hidden;
+        scrollbar-gutter: stable;
+
+        &[data-scrollable='true'] {
+            overflow-y: auto;
+        }
+    }
+
+    &__track {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+        min-width: 0;
+        gap: 0;
+        padding: 0;
+        transition: transform var(--transition-normal);
+        will-change: transform;
+    }
+
+    &__slide {
+        display: flex;
+        flex: 0 0 100%;
+        width: 100%;
+        flex-direction: column;
+        gap: var(--spacing-md);
+        min-width: 0;
+        padding: var(--spacing-sm);
+        box-sizing: border-box;
+
+        &[aria-hidden='true'] {
+            pointer-events: none;
+            user-select: none;
+        }
+    }
+
+    @media (max-width: 700px) {
+        &__viewport {
+            height: auto;
+            max-height: none;
+            overflow-x: hidden;
+            overflow-y: visible;
+            scrollbar-gutter: auto;
+        }
+    }
+}

@@ -1,221 +1,297 @@
-<x-layouts.wave-split :image="asset('donate-background.jpg')">
-    <section class="h-fit w-full max-w-lg rounded-xl bg-white p-4 text-[#003755] sm:p-8 lg:p-10">
-        <h1 class="mb-6 text-5xl font-bold">Donate</h1>
+@php
+    $authenticated = auth()->check();
+    $visibleSteps = $authenticated ? [1, 3] : [1, 2, 3];
+    $activeIndex = array_search($step, $visibleSteps, true);
+    $activeIndex = $activeIndex === false ? 0 : $activeIndex;
+@endphp
 
-        <div class="flex">
-            <button
-                type="button"
-                wire:click="selectFrequency('one_time')"
-                aria-pressed="{{ $frequency === 'one_time' ? 'true' : 'false' }}"
-                class="flex-1 cursor-pointer p-4 text-xl sm:text-2xl font-bold
-                {{ $frequency === 'one_time' ? 'bg-[#B3C3CB]' : 'bg-white' }}"
+<x-layouts.wave-split :image="asset('donate-background.jpg')" class="wave-split--donation">
+    <section class="donation-widget" aria-labelledby="donation-title">
+        <header class="donation-widget__header">
+            <h1 id="donation-title">Donate</h1>
+            <x-forms.step-progress :steps="$visibleSteps" :current="$step" />
+        </header>
+        <x-forms.multi-step :active-index="$activeIndex">
+            <section
+                class="multi-step__slide"
+                aria-labelledby="donation-step-title"
+                aria-hidden="{{ $step === 1 ? 'false' : 'true' }}"
+                @if ($step !== 1) inert @endif
             >
-                One-time
-            </button>
-
-            <button
-                type="button"
-                wire:click="selectFrequency('monthly')"
-                aria-pressed="{{ $frequency === 'monthly' ? 'true' : 'false' }}"
-                class="flex-1 cursor-pointer p-4 text-xl sm:text-2xl font-bold
-                {{ $frequency === 'monthly' ? 'bg-[#B3C3CB]' : 'bg-white' }}"
-            >
-                Monthly
-            </button>
-        </div>
-
-        <form wire:submit="donate" novalidate class="flex flex-col gap-6 bg-[#B3C3CB] p-6">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div class="flex flex-col gap-2">
-                    <label for="firstName" class="text-sm font-bold"> First name </label>
-
-                    <input
-                        id="firstName"
-                        name="firstName"
-                        type="text"
-                        wire:model="firstName"
-                        autocomplete="given-name"
-                        placeholder="Enter your first name"
-                        required
-                        aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
-                        @if ($errors->has('firstName'))
-                            aria-describedby="firstName-error"
-                        @endif
-                        class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
+                <h2 id="donation-step-title">Choose your donation</h2>
+                <fieldset class="donation-widget__field">
+                    <legend class="sr-only">Donation frequency</legend>
+                    <x-forms.segmented-control
+                        name="frequency"
+                        legend="Donation frequency"
+                        :options="['one_time' => 'One-time', 'monthly' => 'Monthly']"
+                        wire:model.live="frequency"
                     />
-
-                    @error('firstName')
-                        <p id="firstName-error" role="alert" class="text-sm font-medium text-[#000000]">
-                            {{ $message }}
-                        </p>
-                    @enderror
+                </fieldset>
+                <div class="donation-widget__presets">
+                    @foreach ([10, 25, 50] as $option)
+                        <x-button
+                            variant="alt"
+                            wire:click="selectAmount({{ $option }})"
+                            aria-pressed="{{ $amount == $option ? 'true' : 'false' }}"
+                        >
+                            €{{ $option }}
+                        </x-button>
+                    @endforeach
                 </div>
-
-                <div class="flex flex-col gap-2">
-                    <label for="lastName" class="text-sm font-bold"> Last name </label>
-
-                    <input
-                        id="lastName"
-                        name="lastName"
-                        type="text"
-                        wire:model="lastName"
-                        autocomplete="family-name"
-                        placeholder="Enter your last name"
-                        required
-                        aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
-                        @if ($errors->has('lastName'))
-                            aria-describedby="lastName-error"
-                        @endif
-                        class="w-full min-w-0 rounded border border-[#003755] bg-[#FFFFFF] p-3"
-                    />
-
-                    @error('lastName')
-                        <p id="lastName-error" role="alert" class="text-sm font-medium text-[#000000]">
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-2">
-                <label for="email" class="text-sm font-bold"> Email address </label>
-
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    wire:model="email"
-                    autocomplete="email"
-                    placeholder="Enter your email"
+                <x-forms.amount-input
+                    id="amount"
+                    label="Donation amount"
+                    wire:model.live="amount"
+                    min="1"
+                    aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
+                    aria-describedby="amount-error"
                     required
-                    aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                    @if ($errors->has('email'))
-                        aria-describedby="email-error"
-                    @endif
-                    class="w-full rounded border border-[#003755] bg-[#FFFFFF] p-3"
-                />
-
-                @error('email')
-                    <p id="email-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="flex flex-col gap-2">
-                <label for="country" class="text-sm font-bold"> Place of residence </label>
-
-                <select
-                    id="country"
-                    name="country"
-                    wire:model="country"
-                    required
-                    aria-invalid="{{ $errors->has('country') ? 'true' : 'false' }}"
-                    @if ($errors->has('country'))
-                        aria-describedby="country-error"
-                    @endif
-                    class="w-full cursor-pointer rounded border border-[#003755] bg-[#FFFFFF] p-3"
                 >
-                    <option value="" disabled>Select your country</option>
-                    <option value="NL">Netherlands</option>
-                    <option value="BE">Belgium</option>
-                    <option value="DE">Germany</option>
-                    <option value="FR">France</option>
-                    <option value="GB">United Kingdom</option>
-                    <option value="ES">Spain</option>
-                    <option value="US">United States</option>
-                    <option value="other">Other</option>
-                </select>
-
-                @error('country')
-                    <p id="country-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="grid grid-cols-3 gap-3">
-                @foreach ([10, 25, 50] as $option)
-                    <button
-                        type="button"
-                        wire:click="selectAmount({{ $option }})"
-                        aria-pressed="{{ $amount == $option ? 'true' : 'false' }}"
-                        class="cursor-pointer border
-                               border-[#718b95] px-2 py-4
-                               text-sm transition-colors
-                               {{
-$amount == $option
-                                   ? 'bg-[#003b50] text-white'
-                                   : 'bg-white text-[#003b50]'
-}}"
-                    >
-                        {{ $option }} EURO
-                    </button>
-
-                @endforeach
-            </div>
-
-            <div class="flex flex-col gap-2">
-                <label for="amount" class="text-sm font-bold"> Donation amount </label>
-
-                <div
-                    class="flex items-center rounded border border-[#718b95] bg-white focus-within:ring-2 focus-within:ring-[#003b50]"
-                >
-                    <span class="pl-4 text-sm font-medium"> EURO </span>
-
-                    <input
-                        id="amount"
-                        name="amount"
-                        type="number"
-                        wire:model.live.debounce.300ms="amount"
-                        placeholder="Enter amount"
-                        min="1"
-                        step="0.01"
-                        class="w-full min-w-0 bg-transparent p-4 outline-none"
-                        required
-                        aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
-                        @if ($errors->has('amount'))
-                            aria-describedby="amount-error"
-                        @endif
-                    />
-                </div>
-                @error('amount')
-                    <p id="amount-error" role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                @foreach ([
-                        'ideal' => 'iDEAL',
-                        'paypal' => 'PayPal',
-                        'maestro' => 'Maestro'
-                    ]
-                    as $method => $label)
-                    <button
-                        type="button"
-                        wire:click="selectPaymentMethod('{{ $method }}')"
-                        aria-pressed="{{ $paymentMethod === $method ? 'true' : 'false' }}"
-                        class="flex h-20 min-w-0 cursor-pointer
-                               items-center justify-center
-                               border p-2 transition-colors
-                               {{
-$paymentMethod === $method
-                                   ? 'border-[#003b50] bg-cyan-100 ring-1 ring-[#003b50]'
-                                   : 'border-[#718b95] bg-white'
-}}"
-                    >
-                        <img
-                            src="{{ asset($method . '.png') }}"
-                            alt="{{ $label }}"
-                            class="h-12 w-full object-contain"
+                    <x-slot:currency>
+                        <x-dropdown
+                            name="currency"
+                            label="Currency"
+                            :options="['EUR' => 'EUR']"
+                            wire:model="currency"
                         />
-                    </button>
-
-                @endforeach
-
-                <button type="button" class="off-button" disabled>+3 more</button>
-            </div>
-            @error('paymentMethod')
-                <p role="alert" class="text-sm font-medium text-[#000000]">{{ $message }}</p>
-            @enderror
-
-            <button type="submit" class="cta-button button-full-width">Donate now</button>
-        </form>
+                    </x-slot:currency>
+                    @error('amount')
+                        <p id="amount-error" class="form-error" role="alert">{{ $message }}</p>
+                    @enderror
+                </x-forms.amount-input>
+                <x-button variant="cta" :full-width="true" wire:click="nextStep">Continue</x-button>
+            </section>
+            @if (!$authenticated)
+                <section
+                    class="multi-step__slide"
+                    aria-labelledby="details-step-title"
+                    aria-hidden="{{ $step === 2 ? 'false' : 'true' }}"
+                    @if ($step !== 2) inert @endif
+                >
+                    <h2 id="details-step-title">Your details</h2>
+                    <fieldset class="donation-widget__field">
+                        <legend class="sr-only">Donor type</legend>
+                        <x-forms.segmented-control
+                            name="donor_type"
+                            legend="Donor type"
+                            :options="['personal' => 'Personal', 'business' => 'Business']"
+                            wire:model.live="donorType"
+                        />
+                    </fieldset>
+                    @if ($donorType === 'business')
+                        <div class="donation-widget__field">
+                            <label for="companyName">Company name</label
+                            ><input
+                                id="companyName"
+                                class="form-control"
+                                wire:model="companyName"
+                                type="text"
+                                autocomplete="organization"
+                            />
+                        </div>
+                    @endif
+                    <div class="donation-widget__pair">
+                        <div class="donation-widget__field">
+                            <label for="firstName">First name</label
+                            ><input
+                                id="firstName"
+                                class="form-control"
+                                wire:model="firstName"
+                                type="text"
+                                autocomplete="given-name"
+                                aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
+                            />
+                            @error('firstName')
+                                <p class="form-error" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="donation-widget__field">
+                            <label for="lastName">Last name</label
+                            ><input
+                                id="lastName"
+                                class="form-control"
+                                wire:model="lastName"
+                                type="text"
+                                autocomplete="family-name"
+                                aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
+                            />
+                            @error('lastName')
+                                <p class="form-error" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                    <div class="donation-widget__field">
+                        <label for="email">Email address</label
+                        ><input
+                            id="email"
+                            class="form-control"
+                            wire:model="email"
+                            type="email"
+                            autocomplete="email"
+                            aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                        />
+                        @error('email')
+                            <p class="form-error" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="donation-widget__field">
+                        <label for="country">Country</label
+                        ><x-dropdown
+                            name="country"
+                            label="Country"
+                            placeholder="Select your country"
+                            :options="['NL' => 'Netherlands']"
+                            wire:model="country"
+                        />
+                        @error('country')
+                            <p class="form-error" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="donation-widget__optional">
+                        <x-forms.collapsible-section
+                            title="Add billing address"
+                            :expanded="$billingAddressOpen"
+                            wire:click="$toggle('billingAddressOpen')"
+                        >
+                            <div class="donation-widget__optional">
+                                <div class="donation-widget__field">
+                                    <label for="address">Address</label
+                                    ><input
+                                        id="address"
+                                        class="form-control"
+                                        wire:model="address"
+                                        type="text"
+                                        autocomplete="street-address"
+                                    />
+                                </div>
+                                <div class="donation-widget__pair">
+                                    <div class="donation-widget__field">
+                                        <label for="postalCode">Postal code</label
+                                        ><input
+                                            id="postalCode"
+                                            class="form-control"
+                                            wire:model="postalCode"
+                                            type="text"
+                                            autocomplete="postal-code"
+                                        />
+                                    </div>
+                                    <div class="donation-widget__field">
+                                        <label for="city">City</label
+                                        ><input
+                                            id="city"
+                                            class="form-control"
+                                            wire:model="city"
+                                            type="text"
+                                            autocomplete="address-level2"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </x-forms.collapsible-section>
+                        <x-forms.collapsible-section
+                            title="Add a message"
+                            :expanded="$messageOpen"
+                            wire:click="$toggle('messageOpen')"
+                        >
+                            <div class="donation-widget__field">
+                                <label for="message"
+                                    >Message
+                                    <span class="donation-widget__muted"
+                                        >Private · {{ mb_strlen($message) }}/500</span
+                                    ></label
+                                ><textarea
+                                    id="message"
+                                    class="form-control"
+                                    wire:model.live="message"
+                                    maxlength="500"
+                                    rows="4"
+                                ></textarea>
+                            </div>
+                        </x-forms.collapsible-section>
+                        <label class="donation-widget__checkbox"
+                            ><input type="checkbox" wire:model.live="createAccount" /><span
+                                >Create an account using these details.<span class="donation-widget__muted"
+                                    >Save your details and manage future donations easily.</span
+                                ></span
+                            ></label
+                        >
+                        <p>Read our <a class="auth-link" href="{{ route('privacy-policy') }}">Privacy Policy</a>.</p>
+                    </div>
+                    <div class="donation-widget__actions">
+                        <button type="button" class="alt-button" wire:click="previousStep">Back</button
+                        ><button type="button" class="cta-button" wire:click="nextStep">Continue</button>
+                    </div>
+                </section>
+            @endif
+            <section
+                class="multi-step__slide"
+                aria-labelledby="overview-step-title"
+                aria-hidden="{{ $step === 3 ? 'false' : 'true' }}"
+                @if ($step !== 3) inert @endif
+            >
+                <h2 id="overview-step-title">Overview and payment</h2>
+                <dl class="donation-widget__summary">
+                    <div>
+                        <dt>Donation</dt>
+                        <dd>
+                            €{{ number_format((float) $amount, 2) }} {{ $currency }} · {{ $frequency === 'monthly' ? 'Monthly' : 'One-time' }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Donor</dt>
+                        <dd>{{ $firstName }} {{ $lastName }}</dd>
+                    </div>
+                    @if ($companyName)
+                        <div>
+                            <dt>Company</dt>
+                            <dd>{{ $companyName }}</dd>
+                        </div>
+                    @endif
+                    @if ($address || $postalCode || $city)
+                        <div>
+                            <dt>Billing address</dt>
+                            <dd>{{ $address }}, {{ $postalCode }} {{ $city }}</dd>
+                        </div>
+                    @endif
+                    @if ($message)
+                        <div>
+                            <dt>Message</dt>
+                            <dd>{{ $message }}</dd>
+                        </div>
+                    @endif
+                </dl>
+                @if ($authenticated)
+                    <p>Using your existing account information.</p>
+                @else
+                    <p>Continuing as a guest.</p>
+                    <label class="donation-widget__checkbox"
+                        ><input type="checkbox" wire:model.live="createAccount" /><span
+                            >Create an account anyway.<span class="donation-widget__muted"
+                                >Save your details and manage future donations easily.</span
+                            ></span
+                        ></label
+                    >
+                @endif
+                @if ($frequency === 'monthly')
+                    <p class="donation-widget__muted">Monthly donations recur until cancelled. <a class="auth-link" href="{{ route('monthly-donations') }}">Learn more about monthly donations</a>.</p>
+                @endif
+                <fieldset class="donation-widget__payment">
+                    <legend>Payment method</legend>
+                    <label
+                        ><input type="radio" wire:model="paymentMethod" value="ideal" />
+                        <span>Wero / iDEAL</span></label
+                    >
+                </fieldset>
+                @error('paymentMethod')
+                    <p class="form-error" role="alert">{{ $message }}</p>
+                @enderror
+                <p class="donation-widget__muted">By donating, you agree to the <a class="auth-link" href="{{ route('donation-terms') }}">Donation Terms</a>.</p>
+                <div class="donation-widget__actions">
+                    <button type="button" class="alt-button" wire:click="previousStep">Back</button
+                    ><button type="button" class="cta-button" wire:click="donate">Donate</button>
+                </div>
+            </section>
+        </x-forms.multi-step>
     </section>
 </x-layouts.wave-split>
