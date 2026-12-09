@@ -14,6 +14,7 @@
     <section class="donation-widget" aria-labelledby="donation-title">
         <header class="donation-widget__header">
             <h1 id="donation-title">Donate</h1>
+            <p class="form-required-note">Fields marked with <span aria-hidden="true">*</span> are required.</p>
             <x-forms.step-progress :steps="$visibleSteps" :current="$step" :labels="$stepLabels" />
         </header>
         <x-forms.multi-step :active-index="$activeIndex">
@@ -31,7 +32,7 @@
                         name="frequency"
                         legend="Donation frequency"
                         :options="['one_time' => 'One-time', 'monthly' => 'Monthly']"
-                        wire:model="frequency"
+                        wire:model.live.debounce.500ms="frequency"
                     />
                 </fieldset>
                 <div class="donation-widget__presets">
@@ -49,7 +50,7 @@
                 <x-forms.amount-input
                     id="amount"
                     label="Donation amount"
-                    wire:model="amount"
+                    wire:model.live.debounce.750ms="amount"
                     min="1"
                     aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
                     aria-describedby="amount-error"
@@ -60,7 +61,7 @@
                             name="currency"
                             label="Currency"
                             :options="['EUR' => 'EUR']"
-                            wire:model="currency"
+                            wire:model.live.debounce.500ms="currency"
                         />
                     </x-slot:currency>
                     @error('amount')
@@ -83,7 +84,7 @@
                             name="donor_type"
                             legend="Donor type"
                             :options="['personal' => 'Personal', 'business' => 'Business']"
-                        wire:model="donorType"
+                        wire:model.live.debounce.500ms="donorType"
                         />
                     </fieldset>
                     <div
@@ -98,9 +99,10 @@
                                 ><input
                                     id="companyName"
                                     class="form-control"
-                                    wire:model="companyName"
+                                    wire:model.live.debounce.750ms="companyName"
                                     type="text"
                                     autocomplete="organization"
+                                    @if ($donorType === 'business') required @endif
                                 />
                             </div>
                         </div>
@@ -111,9 +113,10 @@
                             ><input
                                 id="firstName"
                                 class="form-control"
-                                wire:model="firstName"
+                                wire:model.live.debounce.750ms="firstName"
                                 type="text"
                                 autocomplete="given-name"
+                                required
                                 aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
                             />
                             @error('firstName')
@@ -125,9 +128,10 @@
                             ><input
                                 id="lastName"
                                 class="form-control"
-                                wire:model="lastName"
+                                wire:model.live.debounce.750ms="lastName"
                                 type="text"
                                 autocomplete="family-name"
+                                required
                                 aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
                             />
                             @error('lastName')
@@ -140,9 +144,10 @@
                         ><input
                             id="email"
                             class="form-control"
-                            wire:model="email"
+                            wire:model.live.debounce.750ms="email"
                             type="email"
                             autocomplete="email"
+                            required
                             aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
                         />
                         @error('email')
@@ -156,7 +161,8 @@
                             label="Country"
                             placeholder="Select your country"
                             :options="['NL' => 'Netherlands']"
-                            wire:model="country"
+                            wire:model.live.debounce.500ms="country"
+                            required
                         />
                         @error('country')
                             <p class="form-error" role="alert">{{ $message }}</p>
@@ -164,7 +170,7 @@
                     </div>
                     <div class="donation-widget__optional">
                         <label class="donation-widget__checkbox"
-                            ><input type="checkbox" wire:model="createAccount" /><span
+                            ><input type="checkbox" wire:model.live.debounce.500ms="createAccount" /><span
                                 >Create an account using these details.<span class="donation-widget__muted"
                                     >Save your details and manage future donations easily.</span
                                 ></span
@@ -181,7 +187,7 @@
                                     ><input
                                         id="address"
                                         class="form-control"
-                                        wire:model="address"
+                                        wire:model.live.debounce.750ms="address"
                                         type="text"
                                         autocomplete="street-address"
                                     />
@@ -192,7 +198,7 @@
                                         ><input
                                             id="postalCode"
                                             class="form-control"
-                                            wire:model="postalCode"
+                                            wire:model.live.debounce.750ms="postalCode"
                                             type="text"
                                             autocomplete="postal-code"
                                         />
@@ -202,7 +208,7 @@
                                         ><input
                                             id="city"
                                             class="form-control"
-                                            wire:model="city"
+                                            wire:model.live.debounce.750ms="city"
                                             type="text"
                                             autocomplete="address-level2"
                                         />
@@ -224,7 +230,7 @@
                                 ><textarea
                                     id="message"
                                     class="form-control"
-                                    wire:model.live="message"
+                                    wire:model.live.debounce.750ms="message"
                                     maxlength="500"
                                     rows="4"
                                 ></textarea>
@@ -280,7 +286,7 @@
                 @else
                     <p>Continuing as a guest.</p>
                     <label class="donation-widget__checkbox"
-                        ><input type="checkbox" wire:model.live="createAccount" /><span
+                        ><input type="checkbox" wire:model.live.debounce.500ms="createAccount" /><span
                             >Create an account anyway.<span class="donation-widget__muted"
                                 >Save your details and manage future donations easily.</span
                             ></span
@@ -293,7 +299,7 @@
                 <fieldset class="donation-widget__payment">
                     <legend>Payment method</legend>
                     <label
-                        ><input type="radio" wire:model="paymentMethod" value="ideal" />
+                        ><input type="radio" wire:model.live.debounce.500ms="paymentMethod" value="ideal" />
                         <span>Wero / iDEAL</span></label
                     >
                 </fieldset>
