@@ -10,8 +10,6 @@ use App\Livewire\Pages\Profile\ShowProfile;
 use App\Livewire\Pages\Profile\ShowRegister;
 use App\Models\Message;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Broadcast;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLanding::class)->name('home');
@@ -27,7 +25,6 @@ Route::livewire('/register', ShowRegister::class)
 Route::livewire('/login', ShowLogin::class)
     ->middleware('guest')
     ->name('login.show');
-
 Route::view('/logout', 'pages.user.logout')
     ->middleware('auth')
     ->name('logout.show');
@@ -36,6 +33,7 @@ Route::view('/logout', 'pages.user.logout')
 Route::middleware('auth')->group(function () {
     Route::get('/chat', function () {
         $messages = Message::with('user')->latest()->take(50)->get()->reverse();
+
         return view('chat', compact('messages'));
     })->name('chat');
 
