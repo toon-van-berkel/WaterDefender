@@ -13,11 +13,19 @@ export default defineConfig({
                     weights: [400, 500, 600],
                 }),
             ],
+            detectTls: 'waterdefender.test',
         }),
         tailwindcss(),
     ]),
     server: {
+        host: '127.0.0.1',
+        port: 5173,
+        strictPort: true,
         cors: true,
+        hmr: {
+            host: 'waterdefender.test',
+            protocol: 'wss',
+        },
         watch: {
             ignored: [
                 '**/.agents/**',
