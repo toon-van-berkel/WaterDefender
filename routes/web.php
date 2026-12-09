@@ -9,8 +9,8 @@ use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\Pages\Profile\ShowProfile;
 use App\Livewire\Pages\Profile\ShowRegister;
 use App\Livewire\Pages\Support\SearchSupporter;
-use App\Livewire\Pages\Support\ShowSupporterProfile;
 use App\Livewire\Pages\Support\ShowFaq;
+use App\Livewire\Pages\Support\ShowSupporterProfile;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLanding::class)->name('home');
