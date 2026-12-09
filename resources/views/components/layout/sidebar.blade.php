@@ -1,11 +1,11 @@
 @php
     $sections = [
         'General' => [['Overview', 'overview', 'dashboard'], ['Profile', 'person', 'dashboard.profile']],
-        'Support' => [
-            ['Search donation', 'hand-heart', 'support.donations'],
-            ['Search supporter', 'person', 'support.supporters'],
-        ],
-        'Admin' => [['Donations', 'hand-heart', 'admin.donations'], ['Users', 'person', 'admin.users']],
+        // 'Support' => [
+        //     ['Search donation', 'hand-heart', 'support.donations'],
+        //     ['Search supporter', 'person', 'support.supporters'],
+        // ],
+        // 'Admin' => [['Donations', 'hand-heart', 'admin.donations'], ['Users', 'person', 'admin.users']],
     ];
 @endphp
 
