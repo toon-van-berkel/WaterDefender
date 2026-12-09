@@ -3,6 +3,7 @@
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
+use App\Livewire\Pages\Donate\DonationsOverview;
 use App\Livewire\Pages\Landing\ShowLanding;
 use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\Pages\Profile\ShowProfile;
@@ -19,6 +20,7 @@ Route::get('/donate', CreateDonation::class)->name('donations.create');
 Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
 Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
 
+Route::get('/donations', DonationsOverview::class)->middleware('auth')->name('donations.show');
 
 // Profile routes
 Route::livewire('/register', ShowRegister::class)
