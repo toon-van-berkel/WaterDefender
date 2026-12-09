@@ -22,8 +22,8 @@
                     <td class="p-4">{{ $supporter->name }}</td>
                     <td class="p-4">{{ $supporter->email }}</td>
                     <td class="p-4">
-                        <a href=""
-                           class="text-blue-950 hover:underline">
+                        <a href="{{ route('supporter.profile', ['supporter' => $supporter->id]) }}"
+                           class="text-cyan-500 hover:underline">
                             View profile
                         </a>
                     </td>

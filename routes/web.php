@@ -8,6 +8,7 @@ use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\Pages\Profile\ShowProfile;
 use App\Livewire\Pages\Profile\ShowRegister;
 use App\Livewire\Pages\Support\SearchSupporter;
+use App\Livewire\Pages\Support\ShowSupporterProfile;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLanding::class)->name('home');
@@ -16,6 +17,7 @@ Route::get('/profile', ShowProfile::class)->name('profile');
 Route::get('/dashboard', ShowDashboard::class)->name('dashboard');
 Route::get('/donate', CreateDonation::class)->name('donations.create');
 Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
+Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
 
 
 // Profile routes
