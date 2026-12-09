@@ -30,7 +30,7 @@ Route::get('/faq', ShowFaq::class)->name('pages.support.faq');
 // Global routes
 Route::get('/', ShowLanding::class)
     ->name('home');
-    
+
 Route::get('/about', ShowAbout::class)
     ->name('about');
 

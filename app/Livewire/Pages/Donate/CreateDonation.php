@@ -50,7 +50,7 @@ class CreateDonation extends Component
     {
         if (auth()->check()) {
             $name = explode(' ', trim((string) auth()->user()->name), 2);
-            $this->firstName = $name[0] ?? '';
+            $this->firstName = $name[0];
             $this->lastName = $name[1] ?? '';
             $this->email = (string) auth()->user()->email;
         }
