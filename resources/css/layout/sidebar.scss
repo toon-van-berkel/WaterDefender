@@ -25,19 +25,11 @@
     }
 
     :is(a, button):focus-visible {
-        @include mixins.focus-ring(
-            $color: var(--brand-light),
-            $width: var(--border-width-md),
-            $offset: 3px
-        );
+        @include mixins.focus-ring($color: var(--brand-light), $width: var(--border-width-md), $offset: 3px);
     }
 
     &-header {
-        @include mixins.flex(
-            $align: center,
-            $justify: space-between,
-            $gap: var(--gap-md)
-        );
+        @include mixins.flex($align: center, $justify: space-between, $gap: var(--gap-md));
 
         flex-shrink: 0;
         padding: var(--spacing-md) var(--spacing-lg);

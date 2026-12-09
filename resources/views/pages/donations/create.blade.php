@@ -238,7 +238,7 @@
                                 ></textarea>
                             </div>
                         </x-forms.collapsible-section>
-                        <p>Read our <a class="auth-link" href="{{ route('privacy-policy') }}">Privacy Policy</a>.</p>
+                        <p>Read our <a class="auth-link" href="{{ route('privacy-policy') }}" wire:navigate>Privacy Policy</a>.</p>
                     </div>
                     <div class="donation-widget__actions">
                         <button type="button" class="alt-button" wire:click="previousStep">Back</button
@@ -296,7 +296,7 @@
                     >
                 @endif
                 @if ($frequency === 'monthly')
-                    <p class="donation-widget__muted">Monthly donations recur until cancelled. <a class="auth-link" href="{{ route('monthly-donations') }}">Learn more about monthly donations</a>.</p>
+                    <p class="donation-widget__muted">Monthly donations recur until cancelled. <a class="auth-link" href="{{ route('monthly-donations') }}" wire:navigate>Learn more about monthly donations</a>.</p>
                 @endif
                 <fieldset class="donation-widget__payment">
                     <legend>Payment method</legend>
@@ -308,7 +308,7 @@
                 @error('paymentMethod')
                     <p class="form-error" role="alert">{{ $message }}</p>
                 @enderror
-                <p class="donation-widget__muted">By donating, you agree to the <a class="auth-link" href="{{ route('donation-terms') }}">Donation Terms</a>.</p>
+                <p class="donation-widget__muted">By donating, you agree to the <a class="auth-link" href="{{ route('donation-terms') }}" wire:navigate>Donation Terms</a>.</p>
                 <div class="donation-widget__actions">
                     <button type="button" class="alt-button" wire:click="previousStep">Back</button
                     ><button type="button" class="cta-button" wire:click="donate">Donate</button>

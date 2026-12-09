@@ -12,7 +12,7 @@
         </div>
     @endif
     <div class="navbar__container">
-        <a class="navbar__brand" href="{{ route('home') }}" aria-label="Water Defender home">
+        <a class="navbar__brand" href="{{ route('home') }}" wire:navigate aria-label="Water Defender home">
             <x-svg.full-logo class="navbar__logo" aria-hidden="true" focusable="false" />
         </a>
 
@@ -21,6 +21,7 @@
                 <a
                     class="navbar__link"
                     href="{{ route('about') }}"
+                    wire:navigate
                     @if (request()->routeIs('about'))
                         aria-current="page"
                     @endif
@@ -34,6 +35,7 @@
                     <a
                         class="navbar__link"
                         href="{{ route('help') }}"
+                        wire:navigate
                         @if (request()->routeIs('help'))
                             aria-current="page"
                         @endif
@@ -46,14 +48,14 @@
 
         <ul class="navbar__actions">
             <li>
-                <a class="cta-button" href="{{ route('donations.create') }}"> Donate now </a>
+                <a class="cta-button" href="{{ route('donations.create') }}" wire:navigate.hover> Donate now </a>
             </li>
 
             <li>
                 @auth
-                    <a class="navbar__link" href="{{ route('dashboard') }}"> My account </a>
+                    <a class="navbar__link" href="{{ route('dashboard') }}" wire:navigate.hover> My account </a>
                 @else
-                    <a class="navbar__link" href="{{ route('login.show') }}"> Log in </a>
+                    <a class="navbar__link" href="{{ route('login.show') }}" wire:navigate.hover> Log in </a>
                 @endauth
             </li>
         </ul>

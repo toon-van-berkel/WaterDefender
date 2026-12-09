@@ -46,6 +46,7 @@
                                 @if ($exists)
                                     <a
                                         href="{{ route($route) }}"
+                                        wire:navigate
                                         title="{{ $label }}"
                                         @if (request()->routeIs($route))
                                             aria-current="page"

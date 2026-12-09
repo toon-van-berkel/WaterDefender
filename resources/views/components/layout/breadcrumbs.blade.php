@@ -7,6 +7,7 @@
         <a
             class="{{ array_key_last($paths) === $key ? 'text-primary-light font-bold' : '' }}"
             href="@for ($i = 0; $i <= $key; $i++){{ '/' . $paths[$i] }}@endfor"
+            wire:navigate
         >
             {{ ucfirst($path) }}
         </a>
