@@ -60,6 +60,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(Message::class);
     }
+
     /**
      * @return HasMany<Donation, $this>
      */
