@@ -55,6 +55,12 @@ class User extends Authenticatable
             : $initials;
     }
 
+    /** @return HasMany<Message, $this> */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
+    }
+
     /**
      * @return HasMany<Donation, $this>
      */

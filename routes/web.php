@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\MessageSent;
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
@@ -11,6 +12,8 @@ use App\Livewire\Pages\Profile\ShowRegister;
 use App\Livewire\Pages\Support\SearchSupporter;
 use App\Livewire\Pages\Support\ShowFaq;
 use App\Livewire\Pages\Support\ShowSupporterProfile;
+use App\Models\Message;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLanding::class)->name('home');
@@ -61,3 +64,24 @@ Route::livewire('/login', ShowLogin::class)
 Route::view('/logout', 'pages.user.logout')
     ->middleware('auth')
     ->name('logout.show');
+
+// Live Chat routes
+Route::middleware('auth')->group(function () {
+    Route::get('/chat', function () {
+        $messages = Message::with('user')->latest()->take(50)->get()->reverse();
+
+        return view('chat', compact('messages'));
+    })->name('chat');
+
+    Route::post('/chat', function (Request $request) {
+        $request->validate(['body' => 'required|string|max:1000']);
+
+        $message = $request->user()->messages()->create([
+            'body' => $request->body,
+        ]);
+
+        broadcast(new MessageSent($message))->toOthers();
+
+        return response()->json($message->load('user'));
+    });
+});
