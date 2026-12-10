@@ -11,14 +11,17 @@
   <br />
 
 ![Laravel](https://img.shields.io/badge/Laravel_13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP_8.3+-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP_8.5-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![Livewire](https://img.shields.io/badge/Livewire_4-FB70A9?style=for-the-badge&logo=livewire&logoColor=white)
+![SCSS](https://img.shields.io/badge/SCSS-CC6699?style=for-the-badge&logo=sass&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Vite+](https://img.shields.io/badge/Vite%2B-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Reverb](https://img.shields.io/badge/Laravel_Reverb-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
 
 [Getting Started](#getting-started) ·
 [Development](#development) ·
 [Project Structure](#project-structure) ·
+[Configuration](#configuration) ·
 [Contributing](#contributing)
 
 </div>
@@ -28,21 +31,21 @@
 ## About
 
 WaterDefender is a Laravel-based web application developed as part
-of the TLE2 project, combining reactive interfaces, modern frontend
-tooling and automated code quality checks.
+of the TLE2 project, combining reactive interfaces, real-time
+communication, modern frontend tooling and automated code quality checks.
 
 > [!NOTE]
 > The project is currently under active development.
-> Core WaterDefender functionality has yet to be implemented.
 
 ## Technology Stack
 
 | Layer         | Technologies                              |
 | :------------ | :---------------------------------------- |
-| Backend       | PHP 8.3+, Laravel 13                      |
+| Backend       | PHP 8.5, Laravel 13                       |
 | Frontend      | Blade, Livewire 4, Blaze                  |
-| Styling       | Tailwind CSS 4                            |
+| Styling       | SCSS, Tailwind CSS 4                      |
 | Build tooling | Vite+, Node.js, npm                       |
+| Broadcasting  | Laravel Reverb, Laravel Echo              |
 | Database      | SQLite                                    |
 | Testing       | Pest 5                                    |
 | Code quality  | Larastan, PHPStan, Laravel Pint, Prettier |
@@ -51,7 +54,7 @@ tooling and automated code quality checks.
 
 ### Requirements
 
-- PHP 8.3+
+- PHP 8.5
 - Composer
 - Node.js 26.13.1
 - npm 12.2.3
@@ -69,13 +72,13 @@ composer run setup
 The setup script installs dependencies, configures the environment,
 generates the application key, runs migrations and builds frontend assets.
 
-### Run locally
+Configure Reverb if the required environment variables are missing:
 
 ```bash
-composer run dev
+php artisan reverb:install
 ```
 
-Open [localhost:8000](http://localhost:8000) in your browser.
+Ensure `BROADCAST_CONNECTION=reverb` is set in `.env`.
 
 <details>
 <summary><b>Manual installation</b></summary>
@@ -87,17 +90,114 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan reverb:install
 npm install
 npm run build
 ```
 
-For Windows PowerShell:
+For Windows PowerShell, replace the `cp` command with:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
+If the SQLite database file does not exist, create
+`database/database.sqlite` before running the migrations.
+
 </details>
+
+### Run locally
+
+```bash
+composer run dev
+```
+
+If Reverb is not started by the development script, run it
+in a separate terminal:
+
+```bash
+php artisan reverb:start
+```
+
+Ensure a queue worker is running for queued background jobs
+and broadcasts.
+
+Open [localhost:8000](http://localhost:8000) in your browser.
+
+<details>
+<summary><b>Running with Laravel Herd</b></summary>
+
+<br />
+
+Ensure Herd uses PHP 8.5:
+
+```bash
+herd use 8.5
+herd restart
+```
+
+Secure the `waterdefender.test` domain through Herd and configure
+the following variables in `.env`:
+
+```dotenv
+APP_URL=https://waterdefender.test
+
+BROADCAST_CONNECTION=reverb
+
+REVERB_HOST=waterdefender.test
+REVERB_PORT=8080
+REVERB_SCHEME=https
+```
+
+For secure Vite WebSocket connections, ensure `vite.config.js`
+uses the correct TLS certificate and HMR configuration.
+
+Inside the Laravel Vite plugin:
+
+```javascript
+detectTls: 'waterdefender.test',
+```
+
+Inside the Vite server configuration:
+
+```javascript
+hmr: {
+    host: 'waterdefender.test',
+    protocol: 'wss',
+},
+```
+
+Start the following services in separate terminals:
+
+```bash
+npm run dev
+```
+
+```bash
+php artisan reverb:start --hostname=waterdefender.test
+```
+
+```bash
+php artisan queue:work
+```
+
+Open [waterdefender.test](https://waterdefender.test) in your browser.
+
+</details>
+
+### Updating an existing installation
+
+After pulling changes, synchronize local dependencies and migrations:
+
+```bash
+composer install
+npm install
+php artisan migrate
+php artisan optimize:clear
+```
+
+Check `.env.example` for new environment variables and restart
+the development services when necessary.
 
 ## Development
 
@@ -115,6 +215,9 @@ Copy-Item .env.example .env
 | `npm run dev`              | Start the frontend development server |
 | `npm run build`            | Build production assets               |
 | `npm run format`           | Format frontend code using Prettier   |
+| `php artisan migrate`      | Execute pending migrations            |
+| `php artisan reverb:start` | Start the WebSocket server            |
+| `php artisan queue:work`   | Process background jobs               |
 
 ### Quality Control
 
@@ -176,9 +279,9 @@ WaterDefender/
 │   └── seeders/
 ├── public/              # Public assets
 ├── resources/
-│   ├── css/
-│   ├── js/
-│   └── views/
+│   ├── css/             # SCSS and CSS stylesheets
+│   ├── js/              # JavaScript
+│   └── views/           # Blade and Livewire views
 ├── routes/              # Application routes
 ├── tests/
 │   ├── Feature/
@@ -198,16 +301,40 @@ DB_CONNECTION=sqlite
 SESSION_DRIVER=database
 CACHE_STORE=database
 QUEUE_CONNECTION=database
+
+BROADCAST_CONNECTION=reverb
 ```
+
+Laravel Reverb requires the following environment variables:
+
+```dotenv
+REVERB_APP_ID=
+REVERB_APP_KEY=
+REVERB_APP_SECRET=
+
+REVERB_HOST=localhost
+REVERB_PORT=8080
+REVERB_SCHEME=http
+
+VITE_REVERB_APP_KEY="${REVERB_APP_KEY}"
+VITE_REVERB_HOST="${REVERB_HOST}"
+VITE_REVERB_PORT="${REVERB_PORT}"
+VITE_REVERB_SCHEME="${REVERB_SCHEME}"
+```
+
+Generate the required credentials using `php artisan reverb:install`.
+The credential values must not be empty.
 
 > [!IMPORTANT]
 > Never commit a populated `.env` file or hardcode sensitive credentials.
 
-When changing the database configuration, run:
+After changing the environment configuration, run:
 
 ```bash
-php artisan migrate
+php artisan optimize:clear
 ```
+
+Restart Vite and Reverb when their environment variables change.
 
 ## Contributing
 
@@ -223,21 +350,13 @@ php artisan migrate
 
 <div align="center">
 
-<a href="https://github.com/toon-van-berkel">
-    <img src="https://wsrv.nl/?url=github.com/toon-van-berkel.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Toon van Berkel" />
-</a>
-<a href="https://github.com/Tinus899">
-    <img src="https://wsrv.nl/?url=github.com/Tinus899.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Martijn Swarte" />
-</a>
-<a href="https://github.com/kellseyvdongen">
-    <img src="https://wsrv.nl/?url=github.com/kellseyvdongen.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Kellsey van Dongen" />
-</a>
-<a href="https://github.com/KingPeasant1">
-    <img src="https://wsrv.nl/?url=github.com/KingPeasant1.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Ashwendly Martina" />
-</a>
-<a href="https://github.com/IbsenE10">
-    <img src="https://wsrv.nl/?url=github.com/IbsenE10.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Ibsen Enser" />
-</a>
+  <a href="https://github.com/toon-van-berkel/WaterDefender/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=toon-van-berkel/WaterDefender" alt="Contributor Toon van Berkel" />
+    <img src="https://contrib.rocks/image?repo=Tinus899/WaterDefender"        alt="Contributor Martijn Swarte" />
+    <img src="https://contrib.rocks/image?repo=kellseyvdongen/WaterDefender"  alt="Contributor Kellsey van Dongen" />
+    <img src="https://contrib.rocks/image?repo=KingPeasant1/WaterDefender"    alt="Contributor Ashwendly Martina" />
+    <img src="https://contrib.rocks/image?repo=IbsenE10/WaterDefender"        alt="Contributor Ibsen Enser" />
+  </a>
 
 </div>
 

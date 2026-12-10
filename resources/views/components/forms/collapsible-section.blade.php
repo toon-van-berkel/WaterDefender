@@ -1,0 +1,19 @@
+@props(['title', 'expanded' => false])
+
+<section class="collapsible-section">
+    <button
+        type="button"
+        class="collapsible-section__trigger"
+        aria-expanded="{{ $expanded ? 'true' : 'false' }}"
+        {{ $attributes }}
+    >
+        {{ $title }} <x-icon name="arrow-right" size="18" />
+    </button>
+    <div
+        class="collapsible-section__content{{ $expanded ? ' collapsible-section__content--expanded' : '' }}"
+        aria-hidden="{{ $expanded ? 'false' : 'true' }}"
+        @if (!$expanded) inert @endif
+    >
+        <div class="collapsible-section__content-inner">{{ $slot }}</div>
+    </div>
+</section>

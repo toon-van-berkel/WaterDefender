@@ -1,0 +1,115 @@
+@use '../mixins' as mixins;
+
+html,
+.sidebar-content {
+    scrollbar-color: var(--border-light) var(--background);
+    scrollbar-width: thin;
+}
+
+html::-webkit-scrollbar,
+.sidebar-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+html::-webkit-scrollbar-track,
+.sidebar-content::-webkit-scrollbar-track {
+    background: var(--background);
+}
+
+html::-webkit-scrollbar-thumb,
+.sidebar-content::-webkit-scrollbar-thumb {
+    background-color: var(--border-light);
+    border: 2px solid var(--background);
+    border-radius: var(--radius-full);
+}
+
+.container,
+.navbar__container,
+.footer__container {
+    @include mixins.container;
+}
+
+.section {
+    padding-block: var(--section-padding);
+}
+
+.split {
+    @include mixins.equal-grid($gap: var(--layout-gap));
+}
+
+.grid {
+    @include mixins.grid($gap: var(--grid-gap));
+
+    &--three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+    .grid--three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .grid--three {
+        grid-template-columns: 1fr;
+    }
+}
+
+.site-shell {
+    @include mixins.stack($gap: null);
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    > .site-main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+.site-workspace .site-main {
+    flex: 1;
+    min-width: 0;
+    @include mixins.container($padding: null);
+    padding: var(--spacing-xl) var(--container-padding) var(--spacing-3xl);
+}
+
+.site-workspace {
+    display: flex;
+    flex: 1 0 auto;
+    min-width: 0;
+    min-height: calc(100dvh - var(--navbar-height));
+}
+
+.site-content {
+    @include mixins.stack($gap: null);
+    flex: 1;
+    min-width: 0;
+    min-height: calc(100dvh - var(--navbar-height));
+}
+
+.site-breadcrumbs {
+    @include mixins.container($padding: null);
+    padding: var(--spacing-lg) var(--container-padding) 0;
+}
+
+@media (max-width: 768px) {
+    .site-workspace {
+        display: block;
+        min-height: 0;
+        padding-left: 0;
+    }
+
+    .site-breadcrumbs {
+        padding-top: var(--spacing-md);
+    }
+
+    .site-workspace .site-main {
+        padding-top: var(--spacing-lg);
+    }
+
+    .site-content {
+        min-height: 0;
+    }
+}

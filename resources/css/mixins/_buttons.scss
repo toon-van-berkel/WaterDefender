@@ -1,0 +1,50 @@
+@use 'layout';
+@use 'accessibility';
+
+@mixin button(
+    $background: transparent,
+    $color: inherit,
+    $border: $background,
+    $hover-background: $background,
+    $hover-color: $color,
+    $hover-border: $border,
+    $display: inline-flex
+) {
+    @include layout.flex($align: center, $justify: center, $gap: var(--gap-sm), $display: $display);
+    box-sizing: border-box;
+    min-height: var(--button-min-height);
+    padding: var(--button-padding-block) var(--button-padding-inline);
+    border: var(--border-width-sm) solid $border;
+    border-radius: var(--radius-sm);
+    background-color: $background;
+    color: $color;
+    font-family: inherit;
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    line-height: var(--line-height-normal);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast);
+
+    &:not(:disabled, [aria-disabled='true'], .off-button):hover {
+        background-color: $hover-background;
+        border-color: $hover-border;
+        color: $hover-color;
+    }
+
+    &:is(:disabled, [aria-disabled='true'], .off-button) {
+        background-color: var(--button-off-background);
+        border-color: var(--button-off-border);
+        color: var(--button-off-color);
+        cursor: not-allowed;
+        transition: none;
+    }
+
+    &:focus-visible {
+        @include accessibility.focus-ring;
+    }
+}

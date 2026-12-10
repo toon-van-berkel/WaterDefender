@@ -1,0 +1,149 @@
+@use '../mixins' as mixins;
+
+.card {
+    border: var(--border-width-sm) solid var(--border-light);
+    border-radius: var(--radius-sm);
+    background: var(--surface-light);
+
+    &--dark {
+        border-color: var(--brand-dark);
+        background: var(--brand-dark);
+        color: var(--text);
+    }
+
+    &--interactive {
+        border: 0;
+        background: var(--card-interactive-background);
+        color: inherit;
+        text-decoration: none;
+        transition: background-color var(--transition-normal);
+
+        &:hover {
+            background: var(--card-interactive-hover-background);
+        }
+
+        &:focus-visible {
+            @include mixins.focus-ring($color: var(--brand-dark), $width: 2px, $offset: 4px);
+        }
+    }
+}
+
+.editorial-card {
+    --editorial-image-brightness: 1;
+    --editorial-image-contrast: 1;
+    --editorial-image-position: center center;
+    --editorial-image-position-mobile: center center;
+    @include mixins.stack($gap: null);
+    min-width: 0;
+    overflow: hidden;
+
+    &__image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        object-position: var(--editorial-image-position);
+        filter: brightness(var(--editorial-image-brightness)) contrast(var(--editorial-image-contrast));
+    }
+
+    &__image-wrap {
+        display: block;
+        overflow: hidden;
+    }
+
+    &.card--interactive .editorial-card__image {
+        transition: transform var(--transition-normal);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .editorial-card.card--interactive:hover .editorial-card__image {
+        transform: scale(1.03);
+    }
+}
+
+@media (max-width: 480px) {
+    .editorial-card__image {
+        object-position: var(--editorial-image-position-mobile);
+    }
+}
+
+.editorial-card__content {
+    @include mixins.stack($align: flex-start, $gap: var(--spacing-md));
+    flex: 1;
+    padding: var(--card-padding);
+}
+
+.editorial-card h3,
+.editorial-card__description {
+    margin: 0;
+}
+
+.editorial-card {
+    h3 {
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-bold);
+        line-height: var(--line-height-tight);
+    }
+
+    &__description {
+        line-height: var(--line-height-relaxed);
+    }
+
+    .expanding-action {
+        margin-top: auto;
+    }
+}
+
+.expanding-action {
+    position: relative;
+    z-index: 0;
+    @include mixins.flex($align: center, $gap: var(--spacing-card-action), $display: inline-flex);
+    min-height: 2.5rem;
+    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) var(--spacing-xs);
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    color: var(--brand-dark);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0 auto 0 0;
+        width: 2.5rem;
+        border-radius: inherit;
+        background: var(--brand-dark);
+        content: '';
+        transition: width var(--transition-normal);
+    }
+
+    &__icon {
+        @include mixins.grid($place: center);
+        flex: 0 0 2rem;
+        @include mixins.square(2rem);
+        color: var(--text);
+    }
+}
+
+.card--interactive:hover .expanding-action::before,
+.card--interactive:focus-visible .expanding-action::before {
+    width: 100%;
+}
+
+.card--interactive:hover .expanding-action,
+.card--interactive:focus-visible .expanding-action {
+    color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card--interactive,
+    .expanding-action::before,
+    .editorial-card.card--interactive .editorial-card__image {
+        transition: none;
+    }
+
+    .editorial-card.card--interactive:hover .editorial-card__image {
+        transform: none;
+    }
+}

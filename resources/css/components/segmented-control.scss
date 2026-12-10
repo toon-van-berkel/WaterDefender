@@ -1,0 +1,53 @@
+@use '../mixins' as mixins;
+
+.segmented-control {
+    position: relative;
+    @include mixins.equal-grid($width: 100%, $gap: null);
+    border: var(--border-width-md) solid var(--brand-dark);
+    border-radius: var(--radius-sm);
+
+    &__indicator {
+        position: absolute;
+        z-index: 0;
+        inset-block: 0;
+        left: 0;
+        width: 50%;
+        background: var(--brand-dark);
+        transition: transform var(--transition-normal);
+        inset: 0;
+        pointer-events: none;
+    }
+
+    &:has(&__option:nth-of-type(2) input:checked) &__indicator {
+        transform: translateX(100%);
+    }
+
+    &__option {
+        position: relative;
+        z-index: 1;
+        @include mixins.center;
+        min-width: 0;
+        min-height: var(--button-min-height);
+        padding: var(--spacing-sm);
+        text-align: center;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color var(--transition-normal);
+
+        &:first-of-type {
+            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        }
+
+        &:last-of-type {
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        &:has(input:checked) {
+            color: var(--text);
+        }
+
+        &:has(input:focus-visible) {
+            @include mixins.focus-ring;
+        }
+    }
+}
