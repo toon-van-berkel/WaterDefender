@@ -1,0 +1,69 @@
+@use '../mixins' as mixins;
+
+.form-control {
+    @include mixins.form-control($min-width: 0);
+
+    &:focus-visible {
+        @include mixins.focus-ring($color: var(--brand-dark), $width: var(--border-width-md), $offset: 2px);
+    }
+
+    &[aria-invalid='true'] {
+        border-color: var(--error-border);
+
+        &:focus-visible {
+            outline-color: var(--error-border);
+        }
+    }
+}
+
+label:has(+ input:required)::after,
+label:has(+ textarea:required)::after,
+label:has(+ .amount-input__control input:required)::after,
+label:has(+ .dropdown[data-required='true'])::after {
+    margin-inline-start: var(--spacing-xs);
+    color: var(--error-border);
+    content: '*';
+}
+
+.form-required-note {
+    margin: var(--spacing-xs) 0 0;
+    color: var(--secondary);
+    font-size: var(--font-size-sm);
+}
+
+input:is([type='checkbox'], [type='radio']) {
+    @include mixins.square(1.125rem);
+    accent-color: var(--brand-dark);
+
+    &:checked {
+        animation: selection-pulse 400ms ease-out;
+    }
+}
+
+.form-error {
+    margin: 0;
+    color: var(--error-background);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-normal);
+}
+
+@keyframes selection-pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    input:is([type='checkbox'], [type='radio']):checked {
+        animation: none;
+    }
+}

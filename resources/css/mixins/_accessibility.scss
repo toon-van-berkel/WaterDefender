@@ -1,0 +1,8 @@
+@mixin focus-ring(
+    $color: var(--button-focus-color),
+    $width: var(--button-focus-width),
+    $offset: var(--button-focus-offset)
+) {
+    outline: $width solid $color;
+    outline-offset: $offset;
+}

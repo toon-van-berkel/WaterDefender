@@ -1,0 +1,104 @@
+@use '../mixins' as mixins;
+
+.about {
+    &__hero {
+        min-height: min(620px, 72svh);
+        padding-block: 8rem 5rem;
+        background:
+            linear-gradient(90deg, rgb(0 30 48 / 82%), rgb(0 30 48 / 26%)),
+            var(--site-hero-background) center / cover no-repeat;
+    }
+
+    &__intro {
+        @include mixins.grid($columns: minmax(0, 0.9fr) minmax(0, 1.1fr), $gap: var(--layout-gap), $align: center);
+    }
+
+    &__intro-section {
+        background: var(--surface-light);
+    }
+
+    &__intro-copy {
+        max-width: 590px;
+    }
+}
+
+.about__intro-copy p:not(.home__eyebrow),
+.about__section-heading > p:not(.home__eyebrow) {
+    @include mixins.body-copy;
+}
+
+.about__story {
+    background: var(--surface-highlight);
+}
+
+.about__section-heading,
+.about__principles-heading {
+    max-width: 760px;
+    margin-bottom: var(--heading-spacing);
+}
+
+.about {
+    &__principles {
+        color: var(--text);
+        background: var(--brand-dark);
+    }
+
+    &__principles-heading .home__eyebrow {
+        color: var(--brand-light);
+    }
+
+    &__principles-grid {
+        gap: var(--grid-gap);
+
+        article {
+            padding: var(--card-padding);
+            background: var(--background-secondary);
+        }
+
+        span {
+            color: var(--brand-light);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-bold);
+            letter-spacing: 0.12em;
+        }
+
+        h3 {
+            margin: var(--spacing-sm) 0 var(--spacing-sm);
+            color: var(--text);
+            font-size: var(--font-size-xl);
+        }
+
+        p {
+            margin: 0;
+            color: var(--text-dark);
+            line-height: var(--line-height-relaxed);
+        }
+    }
+
+    &__cta {
+        background: var(--surface-light);
+        text-align: center;
+        margin-bottom: var(--spacing-2xl);
+    }
+
+    &__cta-content {
+        @include mixins.stack($align: center, $gap: null);
+        max-width: 760px;
+
+        p:not(.home__eyebrow) {
+            max-width: 620px;
+            @include mixins.body-copy;
+        }
+    }
+
+    &__cta .home__actions {
+        justify-content: center;
+        margin-top: var(--spacing-lg);
+    }
+}
+
+@media (max-width: 768px) {
+    .about__intro {
+        grid-template-columns: 1fr;
+    }
+}

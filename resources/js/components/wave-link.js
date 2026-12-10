@@ -7,6 +7,9 @@ const DURATION = 1400;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function initializeWaveLink(link) {
+    if (link.dataset.waveLinkInitialized) return;
+
+    link.dataset.waveLinkInitialized = 'true';
     const path = link.querySelector('.link__underline path');
     let frame;
 
@@ -61,4 +64,9 @@ function initializeWaveLink(link) {
     link.addEventListener('focusout', reset);
 }
 
-document.querySelectorAll('.link--wave').forEach(initializeWaveLink);
+function initializeWaveLinks() {
+    document.querySelectorAll('.link--wave').forEach(initializeWaveLink);
+}
+
+document.addEventListener('livewire:navigated', initializeWaveLinks);
+initializeWaveLinks();

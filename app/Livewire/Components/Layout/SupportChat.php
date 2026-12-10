@@ -21,7 +21,7 @@ class SupportChat extends Component
 
     public function mount(): void
     {
-        $this->chatId = session()->remember('chat_uuid', fn () => (string) Str::uuid());
+        $this->chatId = session()->remember('chat_uuid', fn() => (string) Str::uuid());
 
         // If a logged-in user previously chatted under their user_id, optionally resume that thread
         if (Auth::check()) {

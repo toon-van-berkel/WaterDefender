@@ -16,31 +16,55 @@ use App\Livewire\Pages\Support\SupportInbox;
 // use App\Models\Message;
 // use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 Route::get('/', ShowLanding::class)->name('home');
 Route::get('/about', ShowAbout::class)->name('about');
-Route::get('/profile', ShowProfile::class)->name('profile');
-Route::get('/dashboard', ShowDashboard::class)->name('dashboard');
 Route::get('/donate', CreateDonation::class)->name('donations.create');
 Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
 Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
 
-Route::get('/donations', DonationsOverview::class)->middleware('auth')->name('donations.show');
 Route::get('/faq', ShowFaq::class)->name('pages.support.faq');
 
-// Profile routes
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', ShowDashboard::class)
+        ->name('dashboard');
+
+    Route::get('/dashboard/profile', ShowProfile::class)
+        ->name('dashboard.profile');
+
+    Route::get('/dashboard/donations', DonationsOverview::class)
+        ->name('dashboard.donations');
+});
+
+Route::view('/privacy-policy', 'pages.information', ['title' => 'Privacy Policy'])
+    ->name('privacy-policy');
+
+Route::view('/donation-terms', 'pages.information', ['title' => 'Donation Terms'])
+    ->name('donation-terms');
+
+Route::view('/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
+    ->name('monthly-donations');
+
+// Guest routes
 Route::livewire('/register', ShowRegister::class)
     ->middleware('guest')
     ->name('register.show');
 Route::livewire('/login', ShowLogin::class)
     ->middleware('guest')
     ->name('login.show');
+
+// Auth routes
 Route::view('/logout', 'pages.user.logout')
     ->middleware('auth')
     ->name('logout.show');
 
 
 Route::livewire('/dashboard/support/inbox', SupportInbox::class)->name('support.inbox');
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
 // Live Chat routes
 // Route::middleware('auth')->group(function () {
 //     Route::get('/chat', function () {

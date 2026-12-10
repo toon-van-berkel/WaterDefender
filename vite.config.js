@@ -6,26 +6,22 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/css/app.css',
+                'resources/css/app.scss',
+                'resources/js/app.js',
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
             ],
-            detectTls: 'waterdefender.test',
         }),
         tailwindcss(),
     ]),
     server: {
-        host: '127.0.0.1',
-        port: 5173,
-        strictPort: true,
         cors: true,
-        hmr: {
-            host: 'waterdefender.test',
-            protocol: 'wss',
-        },
         watch: {
             ignored: [
                 '**/.agents/**',

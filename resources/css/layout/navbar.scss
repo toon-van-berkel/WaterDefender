@@ -1,0 +1,288 @@
+@use '../mixins' as mixins;
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-shrink: 0;
+
+    &--overlay {
+        height: 0;
+        overflow: visible;
+    }
+}
+
+.navbar {
+    position: relative;
+    width: 100%;
+    color: var(--text);
+    background-color: transparent;
+
+    &--solid {
+        background-color: var(--background);
+    }
+
+    &--mobile-open {
+        background-color: var(--background);
+    }
+
+    &__background {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        height: 100%;
+        transition: opacity var(--transition-normal);
+
+        &::before {
+            position: absolute;
+            inset: 0;
+            content: '';
+            background-color: var(--background);
+        }
+    }
+
+    &__wave {
+        top: calc(100% - 1px);
+        display: block;
+        height: clamp(16px, 1.5vw, 24px);
+        color: var(--background);
+    }
+
+    html.nav-at-top &--home &__background {
+        opacity: 0;
+    }
+
+    &--home {
+        background-color: transparent;
+
+        html.nav-at-top & {
+            background-color: transparent;
+        }
+    }
+
+    &__container {
+        position: relative;
+        z-index: 1;
+        @include mixins.grid($columns: 1fr auto 1fr, $gap: var(--gap-xl), $align: center);
+        min-height: 88px;
+        padding-block: var(--spacing-md);
+    }
+
+    &__menu-button {
+        @include mixins.flex($align: center, $justify: center);
+        @include mixins.square(44px);
+
+        display: none;
+        padding: var(--spacing-xs);
+        color: var(--text);
+        background: transparent;
+        border: 0;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+    }
+
+    &__brand {
+        @include mixins.flex($align: center, $display: inline-flex);
+        justify-self: start;
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    &__logo {
+        display: block;
+        width: auto;
+        height: 52px;
+    }
+
+    &__links {
+        @include mixins.flex($align: center, $justify: center, $gap: var(--gap-lg));
+        @include mixins.reset-list;
+    }
+
+    &__actions {
+        @include mixins.flex($align: center, $justify: flex-end, $gap: var(--gap-lg));
+        @include mixins.reset-list;
+    }
+
+    &__link {
+        @include mixins.flex($align: center, $display: inline-flex);
+        --link-underline-offset: calc((100% - 1lh) / 2 - 2px);
+        min-height: 44px;
+        color: var(--text);
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-medium);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color var(--transition-fast);
+
+        &:hover,
+        &[aria-current='page'] {
+            color: var(--brand-light);
+        }
+    }
+
+    &__mobile-menu {
+        display: none;
+    }
+
+    a:focus-visible {
+        @include mixins.focus-ring($color: var(--text), $width: 2px, $offset: 4px);
+    }
+
+    @media (max-width: 768px) {
+        &__container {
+            @include mixins.flex($justify: space-between, $gap: var(--gap-sm) var(--gap-md));
+            flex-wrap: wrap;
+            padding: var(--spacing-sm) var(--spacing-md);
+        }
+
+        &__container {
+            flex-wrap: nowrap;
+        }
+        &__brand {
+            order: 1;
+        }
+        &__menu-button {
+            display: flex;
+            order: 2;
+            margin-left: auto;
+            font-size: var(--font-size-xl);
+        }
+
+        &__logo {
+            height: 42px;
+        }
+
+        &__links,
+        &__actions {
+            display: none;
+        }
+
+        &__mobile-menu {
+            position: fixed;
+            z-index: 2;
+            inset: var(--navbar-height, 88px) 0 0;
+            display: block;
+            overflow-y: auto;
+            padding: var(--spacing-lg) var(--spacing-md) var(--spacing-xl);
+            background: var(--background);
+            color: var(--text);
+
+            &.x-enter,
+            &.x-leave {
+                transition:
+                    opacity var(--transition-normal),
+                    transform var(--transition-normal);
+            }
+            &.x-enter-start,
+            &.x-leave-end {
+                opacity: 0;
+                transform: translateY(-1rem);
+            }
+            &.x-enter-end,
+            &.x-leave-start {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            nav {
+                @include mixins.stack($gap: var(--spacing-lg));
+                min-height: 100%;
+            }
+            ul {
+                @include mixins.reset-list;
+            }
+            a,
+            button {
+                @include mixins.flex($align: center, $gap: var(--gap-md));
+                min-height: 48px;
+                padding: var(--spacing-sm) 0;
+                color: var(--text);
+                border: 0;
+                border-radius: var(--radius-sm);
+                font-weight: var(--font-weight-semibold);
+                text-decoration: none;
+            }
+            svg {
+                @include mixins.square(24px);
+                flex-shrink: 0;
+            }
+            a:hover,
+            a[aria-current='page'],
+            button:hover {
+                color: var(--brand-light);
+            }
+            a[aria-current='page'] {
+                background: var(--text);
+                color: var(--background);
+                padding-inline: var(--spacing-md);
+            }
+            .navbar__mobile-links {
+                @include mixins.stack($gap: var(--gap-xs));
+            }
+            .navbar__mobile-navigation > p,
+            .navbar__mobile-dashboard > p,
+            .navbar__mobile-account > p {
+                margin: 0 0 var(--spacing-xs);
+                color: var(--text-dark);
+                font-size: var(--font-size-sm);
+                font-weight: var(--font-weight-semibold);
+            }
+            .navbar__mobile-dashboard,
+            .navbar__mobile-account {
+                margin-top: var(--spacing-lg);
+                padding-top: var(--spacing-lg);
+                border-top: var(--border-width-sm) solid var(--border-dark);
+            }
+            .navbar__mobile-account section {
+                @include mixins.stack($gap: var(--gap-xs));
+            }
+            .navbar__mobile-account section ul {
+                @include mixins.stack($gap: var(--gap-xs));
+            }
+            .navbar__mobile-dashboard section {
+                @include mixins.stack($gap: var(--gap-xs));
+            }
+            .navbar__mobile-dashboard section h3 {
+                display: none;
+            }
+            .navbar__mobile-dashboard section ul {
+                @include mixins.stack($gap: var(--gap-xs));
+            }
+            .navbar__mobile-actions {
+                @include mixins.stack($gap: var(--spacing-sm));
+                margin-top: auto;
+            }
+            .navbar__mobile-cta,
+            .navbar__mobile-actions form,
+            .navbar__mobile-actions form button {
+                width: 100%;
+            }
+            .navbar__mobile-cta {
+                justify-content: center;
+                color: var(--brand-dark);
+            }
+            .navbar__mobile-actions .main-button {
+                justify-content: center;
+                width: 100%;
+                background-color: transparent;
+                border-color: var(--border-light);
+                color: var(--text);
+
+                &:hover {
+                    background-color: var(--brand);
+                    border-color: var(--brand);
+                    color: var(--background);
+                }
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &__link,
+        &__mobile-menu {
+            transition: none;
+        }
+    }
+}

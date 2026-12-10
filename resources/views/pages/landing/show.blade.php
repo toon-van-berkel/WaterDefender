@@ -1,22 +1,17 @@
-<div class="home" style="--home-background: url('{{ asset('main-backgound.webp') }}')">
-    <section class="home__hero" aria-labelledby="home-title">
-        <div class="container">
-            <div class="home__hero-content">
-                <h1 id="home-title">Cleaner rivers.<br />Healthier oceans.</h1>
-
-                <p>Water Defender brings people together to protect the rivers, lakes and oceans that connect us.</p>
-                <p>We support practical work for cleaner waterways and make it clear how everyone can contribute.</p>
-
-                <div class="home__actions">
-                    <a class="button button--primary" href="{{ route('donations.create') }}"> Donate now </a>
-
-                    <a class="button button--outline" href="#our-mission"> Our mission </a>
-                </div>
-            </div>
-        </div>
-
-        <x-svg.wave class="home__hero-wave" style="color: var(--surface-light)" aria-hidden="true" />
-    </section>
+<div class="home">
+    <x-site-hero class="home__hero" background="{{ asset('main-backgound.webp') }}" title-id="home-title">
+        <x-slot:title>
+            Cleaner rivers.<br />Healthier oceans.
+        </x-slot:title>
+        <x-slot:description>
+            <p>Water Defender brings people together to protect the rivers, lakes and oceans that connect us.</p>
+            <p>We support practical work for cleaner waterways and make it clear how everyone can contribute.</p>
+        </x-slot:description>
+        <x-slot:actions>
+            <a class="cta-button" href="{{ route('donations.create') }}" wire:navigate.hover>Donate now</a>
+            <a class="main-button" href="#our-mission">Our mission</a>
+        </x-slot:actions>
+    </x-site-hero>
 
     <section class="section home__mission" id="our-mission" aria-labelledby="mission-title">
         <div class="mission-layout container">
@@ -25,7 +20,7 @@
                 <h2 id="mission-title">Working towards cleaner waterways.</h2>
                 <p>Healthy waterways are essential to communities, wildlife and the future we share. Yet pollution and waste continue to put them under pressure.</p>
                 <p>Water Defender helps turn concern into action by connecting supporters with work that cleans and protects our oceans and lakes. Every contribution helps make that work possible, and every supporter can choose how to be involved.</p>
-                <a class="text-link link--wave" href="{{ route('about') }}">
+                <a class="text-link link--wave" href="{{ route('about') }}" wire:navigate>
                     <span>More about Water Defender</span>
                     <span class="link__arrow" aria-hidden="true">&rarr;</span>
                     <svg class="link__underline" viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -129,7 +124,7 @@
                 <h2 id="impact-title">Understand the difference you make.</h2>
                 <p>Support should come with clarity. We want supporters to understand where their involvement fits into the wider effort to protect waterways.</p>
                 <p>As project data becomes available, this overview will show the environmental results made possible by the Water Defender community.</p>
-                <a class="button button--outline" href="{{ route('donations.create') }}">Support the mission</a>
+                <a class="cta-button" href="{{ route('donations.create') }}" wire:navigate.hover>Support the mission</a>
             </div>
             <x-statistics-list
                 class="scroll-reveal"
@@ -204,15 +199,18 @@
             <div class="home__actions">
                 @auth
                     <a
-                        class="button button--primary"
-                        href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}"
+                        class="cta-button"
+                        href="{{ auth()->check() ? route('dashboard') : route('login.show') }}"
+                        wire:navigate.hover
                     >
                         My account
                     </a>
                 @else
-                    <a class="button button--primary" href="{{ route('register.show') }}"> Create an account </a>
+                    <a class="blank-button" href="{{ route('register.show') }}" wire:navigate.hover
+                        >Create an account</a
+                    >
 
-                    <a class="button button--outline" href="{{ route('login.show') }}"> Log in </a>
+                    <a class="cta-button" href="{{ route('login.show') }}" wire:navigate.hover>Log in</a>
                 @endauth
             </div>
         </div>
