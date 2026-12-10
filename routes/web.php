@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\MessageSent;
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
@@ -8,25 +9,76 @@ use App\Livewire\Pages\Landing\ShowLanding;
 use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\Pages\Profile\ShowProfile;
 use App\Livewire\Pages\Profile\ShowRegister;
+use App\Livewire\Pages\Support\SearchSupporter;
 use App\Livewire\Pages\Support\ShowFaq;
+use App\Livewire\Pages\Support\ShowSupporterProfile;
+use App\Models\Message;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 Route::get('/', ShowLanding::class)->name('home');
 Route::get('/about', ShowAbout::class)->name('about');
-Route::get('/profile', ShowProfile::class)->name('profile');
-Route::get('/dashboard', ShowDashboard::class)->name('dashboard');
 Route::get('/donate', CreateDonation::class)->name('donations.create');
-Route::get('/donations', DonationsOverview::class)->middleware('auth')->name('donations.show');
+Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
+Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
+
 Route::get('/faq', ShowFaq::class)->name('pages.support.faq');
 
-// Profile routes
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', ShowDashboard::class)
+        ->name('dashboard');
+
+    Route::get('/dashboard/profile', ShowProfile::class)
+        ->name('dashboard.profile');
+
+    Route::get('/dashboard/donations', DonationsOverview::class)
+        ->name('dashboard.donations');
+});
+
+Route::view('/privacy-policy', 'pages.information', ['title' => 'Privacy Policy'])
+    ->name('privacy-policy');
+
+Route::view('/donation-terms', 'pages.information', ['title' => 'Donation Terms'])
+    ->name('donation-terms');
+
+Route::view('/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
+    ->name('monthly-donations');
+
+// Guest routes
 Route::livewire('/register', ShowRegister::class)
     ->middleware('guest')
     ->name('register.show');
-
 Route::livewire('/login', ShowLogin::class)
     ->middleware('guest')
     ->name('login.show');
+
+// Auth routes
 Route::view('/logout', 'pages.user.logout')
     ->middleware('auth')
     ->name('logout.show');
+
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
+// Live Chat routes
+Route::middleware('auth')->group(function () {
+    Route::get('/chat', function () {
+        $messages = Message::with('user')->latest()->take(50)->get()->reverse();
+
+        return view('chat', compact('messages'));
+    })->name('chat');
+
+    Route::post('/chat', function (Request $request) {
+        $request->validate(['body' => 'required|string|max:1000']);
+
+        $message = $request->user()->messages()->create([
+            'body' => $request->body,
+        ]);
+
+        broadcast(new MessageSent($message))->toOthers();
+
+        return response()->json($message->load('user'));
+    });
+});

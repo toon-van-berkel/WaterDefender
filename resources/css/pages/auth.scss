@@ -1,0 +1,133 @@
+@use '../mixins' as mixins;
+
+[data-auth-transition] {
+    --auth-direction: 1;
+}
+
+[data-auth-transition].wave-split--image-right {
+    --auth-direction: -1;
+}
+
+[data-auth-transition] .wave-split__panel-shell {
+    transition: none;
+}
+
+@keyframes auth-panel-enter {
+    from {
+        transform: translateX(calc(var(--auth-direction) * 100vw));
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes auth-panel-exit {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(calc(var(--auth-direction) * 100vw));
+    }
+}
+
+html:not([data-auth-navigation]) [data-auth-transition] .wave-split__panel-shell,
+html[data-auth-navigation='entering'] [data-auth-transition] .wave-split__panel-shell {
+    animation: auth-panel-enter 1000ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+html[data-auth-navigation='exiting'] [data-auth-transition] .wave-split__panel-shell {
+    animation: auth-panel-exit 800ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+html[data-auth-navigation] #nprogress {
+    display: none !important;
+}
+
+.auth-page {
+    width: min(100%, 36rem);
+
+    &__title {
+        @include mixins.form-title;
+    }
+
+    &__subtitle {
+        margin: 0 0 var(--spacing-xl);
+    }
+}
+
+.auth-form {
+    @include mixins.stack($gap: var(--spacing-lg));
+
+    &__field {
+        @include mixins.stack($gap: var(--spacing-sm));
+    }
+
+    &__error--general {
+        @include mixins.flex($align: flex-start, $gap: var(--spacing-sm));
+        margin-bottom: var(--spacing-lg);
+        padding: var(--spacing-sm) var(--spacing-md);
+        border: var(--border-width-sm) solid var(--error-border);
+        border-radius: var(--radius-sm);
+    }
+
+    &__label {
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__label-row {
+        @include mixins.flex($align: center, $justify: space-between);
+    }
+
+    &__input {
+        @include mixins.form-control;
+
+        &:focus-visible {
+            border-color: var(--brand-dark);
+            @include mixins.focus-ring($color: var(--brand-dark), $width: 2px, $offset: 2px);
+        }
+    }
+
+    &__remember {
+        display: flex;
+    }
+
+    &__checkbox {
+        @include mixins.flex($align: center, $gap: var(--spacing-sm));
+        font-weight: var(--font-weight-normal);
+    }
+}
+
+.auth-form {
+    &__actions {
+        @include mixins.stack($gap: var(--spacing-md), $width: 100%);
+    }
+
+    &__submit {
+        width: 100%;
+    }
+}
+
+.auth-link {
+    color: var(--brand-dark);
+    text-decoration: none;
+
+    &--brand {
+        color: var(--brand-dark);
+        font-weight: var(--font-weight-semibold);
+    }
+}
+
+.auth-form__actions > .auth-link {
+    align-self: center;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-auth-transition] .wave-split__panel-shell {
+        transform: none !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}

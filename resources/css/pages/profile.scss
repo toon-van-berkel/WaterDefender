@@ -1,0 +1,137 @@
+@use '../mixins' as mixins;
+
+.profile-page {
+    width: min(100%, 64rem);
+    margin-inline: auto;
+    color: var(--brand-dark);
+
+    &__header {
+        margin-bottom: var(--spacing-xl);
+
+        h1,
+        p {
+            margin: 0;
+        }
+        h1 {
+            margin-top: var(--spacing-xs);
+            font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
+            line-height: var(--line-height-tight);
+        }
+        > p:last-child {
+            margin-top: var(--spacing-sm);
+            color: var(--secondary);
+        }
+    }
+
+    &__section {
+        padding-block: var(--spacing-xl);
+        border-top: var(--border-width-sm) solid var(--border);
+
+        &:last-child {
+            border-bottom: var(--border-width-sm) solid var(--border);
+        }
+        > h2 {
+            margin: 0 0 var(--spacing-lg);
+            font-size: var(--font-size-xl);
+            line-height: var(--line-height-tight);
+        }
+        h3 {
+            margin: 0;
+            font-size: var(--font-size-lg);
+            line-height: var(--line-height-tight);
+        }
+    }
+
+    &__personal {
+        @include mixins.grid($columns: minmax(0, 0.9fr) minmax(0, 1.1fr), $gap: var(--spacing-xl));
+        align-items: center;
+    }
+    &__summary {
+        @include mixins.flex($align: center, $gap: var(--spacing-md));
+    }
+    &__summary p {
+        margin: var(--spacing-xs) 0 0;
+        color: var(--secondary);
+        overflow-wrap: anywhere;
+    }
+
+    &__avatar {
+        @include mixins.center;
+        @include mixins.square(5.5rem);
+        flex-shrink: 0;
+        border-radius: var(--radius-full);
+        background: var(--brand-dark);
+        color: var(--text);
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__details {
+        @include mixins.grid($columns: repeat(2, minmax(0, 1fr)), $gap: var(--spacing-lg));
+        margin: 0;
+    }
+    &__details--additional {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    &__details div {
+        min-width: 0;
+    }
+    &__details dt {
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+    }
+    &__details dd {
+        margin: var(--spacing-xs) 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__privacy {
+        @include mixins.flex($align: center, $justify: space-between, $gap: var(--spacing-md));
+    }
+    &__muted {
+        margin: var(--spacing-xs) 0 0;
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+        line-height: var(--line-height-relaxed);
+    }
+    &__toggle {
+        @include mixins.flex($align: flex-start, $gap: var(--spacing-sm));
+        cursor: pointer;
+    }
+    &__toggle-title {
+        display: block;
+        font-weight: var(--font-weight-semibold);
+    }
+    &__toggle input {
+        margin: 0;
+    }
+    &__status {
+        margin: var(--spacing-md) 0 0;
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+    }
+    &__security {
+        margin-top: var(--spacing-xl);
+        padding-top: var(--spacing-xl);
+        border-top: var(--border-width-sm) solid var(--border);
+    }
+
+    @media (max-width: 700px) {
+        &__personal,
+        &__details--additional {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        &__section {
+            padding-block: var(--spacing-lg);
+        }
+        &__personal,
+        &__details,
+        &__details--additional {
+            grid-template-columns: 1fr;
+        }
+    }
+}

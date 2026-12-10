@@ -1,0 +1,29 @@
+@use 'layout';
+
+@mixin hero($background) {
+    position: relative;
+    @include layout.flex($align: center);
+    min-height: min(680px, 78svh);
+    padding-block: 9rem 5rem;
+    color: var(--text);
+    background:
+        linear-gradient(90deg, rgb(0 30 48 / 78%), rgb(0 30 48 / 18%)),
+        $background center / cover no-repeat;
+}
+
+@mixin hero-content {
+    position: relative;
+    z-index: 2;
+    @include layout.stack($align: flex-start, $gap: var(--spacing-lg));
+    max-width: 680px;
+}
+
+@mixin hero-wave {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: var(--wave-height);
+    pointer-events: none;
+}
