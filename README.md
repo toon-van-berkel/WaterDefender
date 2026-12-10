@@ -223,13 +223,21 @@ php artisan migrate
 
 <div align="center">
 
-  <a href="https://github.com/toon-van-berkel/WaterDefender/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=toon-van-berkel/WaterDefender" alt="Contributor Toon van Berkel" /> 
-    <img src="https://contrib.rocks/image?repo=Tinus899/WaterDefender"        alt="Contributor Martijn Swarte" /> 
-    <img src="https://contrib.rocks/image?repo=kellseyvdongen/WaterDefender"  alt="Contributor Kellsey van Dongen" /> 
-    <img src="https://contrib.rocks/image?repo=KingPeasant1/WaterDefender"    alt="Contributor Ashwendly Martina" /> 
-    <img src="https://contrib.rocks/image?repo=IbsenE10/WaterDefender"        alt="Contributor Ibsen Enser" /> 
-  </a>
+<a href="https://github.com/toon-van-berkel">
+    <img src="https://github.com/toon-van-berkel.png" width="64" alt="Toon van Berkel" />
+</a>
+<a href="https://github.com/Tinus899">
+    <img src="https://github.com/Tinus899.png" width="64" alt="Martijn Swarte" />
+</a>
+<a href="https://github.com/kellseyvdongen">
+    <img src="https://github.com/kellseyvdongen.png" width="64" alt="Kellsey van Dongen" />
+</a>
+<a href="https://github.com/KingPeasant1">
+    <img src="https://github.com/KingPeasant1.png" width="64" alt="Ashwendly Martina" />
+</a>
+<a href="https://github.com/IbsenE10">
+    <img src="https://github.com/IbsenE10.png" width="64" alt="Ibsen Enser" />
+</a>
 
 </div>
 
