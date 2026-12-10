@@ -49,7 +49,8 @@
         </div>
 
         <main class="site-main" id="main-content" :inert="mobileNavigationOpen">
-            {{ $slot }}
+            {{ $slot ?? '' }}
+            @yield('content')
             <livewire:components.layout.supportChat />
         </main>
 

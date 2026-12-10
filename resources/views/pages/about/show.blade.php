@@ -39,7 +39,7 @@
             </div>
             <div class="editorial-grid grid--three scroll-reveal grid">
                 <x-editorial-card
-                    href="#"
+                    href="#how-we-work"
                     image="{{ asset('images/on-the-water-sailing-new-25.webp') }}"
                     image-alt="Water Defender team working from a rescue boat"
                     title="On the water"
@@ -48,7 +48,7 @@
                     action.</x-editorial-card
                 >
                 <x-editorial-card
-                    href="#"
+                    href="#principles-title"
                     image="{{ asset('images/on-the-water-sailing-25.webp') }}"
                     image-alt="A group of young sailors working together on open water"
                     title="Our community"
@@ -56,7 +56,7 @@
                     >Supporters, volunteers and people on the water make the shared effort possible.</x-editorial-card
                 >
                 <x-editorial-card
-                    href="#"
+                    href="#why-title"
                     image="{{ asset('images/why-it-matters-waterfront-25.webp') }}"
                     image-alt="Open water seen from above with a boat in the distance"
                     title="Why it matters"

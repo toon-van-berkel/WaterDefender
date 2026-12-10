@@ -33,7 +33,7 @@ class ShowProfile extends Component
 
     protected function makeInitials(string $name, string $email): string
     {
-        $parts = preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+        $parts = preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         if (count($parts) >= 2) {
             return mb_strtoupper(mb_substr($parts[0], 0, 1).mb_substr($parts[array_key_last($parts)], 0, 1));
