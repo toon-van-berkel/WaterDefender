@@ -255,7 +255,7 @@
     }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 1025px) {
     .home__mission .image-gallery {
         width: calc(100% + var(--layout-gap));
         max-width: none;
@@ -263,7 +263,7 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .home__hero {
         min-height: 600px;
         padding-block: 8rem 4rem;
