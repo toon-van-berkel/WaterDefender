@@ -23,7 +23,27 @@
 </head>
 
 <body class="font-sans antialiased">
-    <div class="site-shell">
+    <div
+        class="site-shell"
+        x-data="{
+            mobileNavigationOpen: false,
+            mobileNavigationScrollY: 0,
+            openMobileNavigation() {
+                this.mobileNavigationScrollY = window.scrollY;
+                this.mobileNavigationOpen = true;
+                document.body.style.overflow = 'hidden';
+            },
+            closeMobileNavigation() {
+                if (!this.mobileNavigationOpen) return;
+                this.mobileNavigationOpen = false;
+                document.body.style.overflow = '';
+                window.scrollTo(0, this.mobileNavigationScrollY);
+                $nextTick(() => $refs.mobileNavigationTrigger?.focus());
+            },
+        }"
+        x-on:keydown.escape.window="closeMobileNavigation()"
+        x-on:livewire:navigated.window="closeMobileNavigation()"
+    >
         <header class="site-header {{ request()->routeIs('home') ? 'site-header--overlay' : '' }}">
             <livewire:components.layout.navbar />
         </header>
@@ -31,7 +51,7 @@
         <div class="site-workspace">
             <livewire:components.layout.sidebar />
 
-            <div class="site-content">
+            <div class="site-content" :inert="mobileNavigationOpen">
                 <div class="site-breadcrumbs">
                     <livewire:components.layout.breadcrumbs />
                 </div>
@@ -39,7 +59,9 @@
             </div>
             <livewire:components.layout.supportChat />
         </div>
-        <livewire:components.layout.footer />
+        <div :inert="mobileNavigationOpen">
+            <livewire:components.layout.footer />
+        </div>
     </div>
 
     @livewireScripts

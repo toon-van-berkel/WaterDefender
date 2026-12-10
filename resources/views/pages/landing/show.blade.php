@@ -198,7 +198,11 @@
 
             <div class="home__actions">
                 @auth
-                    <a class="cta-button" href="{{ auth()->check() ? route('dashboard') : route('login.show') }}">
+                    <a
+                        class="cta-button"
+                        href="{{ auth()->check() ? route('dashboard') : route('login.show') }}"
+                        wire:navigate.hover
+                    >
                         My account
                     </a>
                 @else

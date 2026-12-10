@@ -28,6 +28,7 @@
                         <td class="p-4">
                             <a
                                 href="{{ route('supporter.profile', ['supporter' => $supporter->id]) }}"
+                                wire:navigate
                                 class="text-cyan-500 hover:underline"
                             >
                                 View profile
