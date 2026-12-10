@@ -40,3 +40,4 @@ yarn-error.log
 /opencode.jsonc
 /notes
 getByName(logout))
+vite.config.local.js

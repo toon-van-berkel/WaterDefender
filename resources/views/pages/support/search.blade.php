@@ -29,7 +29,6 @@
                             <a
                                 href="{{ route('supporter.profile', ['supporter' => $supporter->id]) }}"
                                 wire:navigate
-                                wire:navigate
                                 class="text-cyan-500 hover:underline"
                             >
                                 View profile
