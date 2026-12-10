@@ -23,12 +23,6 @@
         }
     }
 
-    &__eyebrow {
-        color: var(--secondary);
-        font-size: var(--font-size-sm);
-        font-weight: var(--font-weight-semibold);
-    }
-
     &__section {
         padding-block: var(--spacing-xl);
         border-top: var(--border-width-sm) solid var(--border);
