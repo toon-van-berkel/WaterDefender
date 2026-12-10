@@ -39,7 +39,7 @@
             </div>
             <div class="editorial-grid grid--three scroll-reveal grid">
                 <x-editorial-card
-                    href="#"
+                    href="#how-we-work"
                     image="{{ asset('images/on-the-water-sailing-new-25.webp') }}"
                     image-alt="Water Defender team working from a rescue boat"
                     title="On the water"
@@ -48,7 +48,7 @@
                     action.</x-editorial-card
                 >
                 <x-editorial-card
-                    href="#"
+                    href="#principles-title"
                     image="{{ asset('images/on-the-water-sailing-25.webp') }}"
                     image-alt="A group of young sailors working together on open water"
                     title="Our community"
@@ -56,7 +56,7 @@
                     >Supporters, volunteers and people on the water make the shared effort possible.</x-editorial-card
                 >
                 <x-editorial-card
-                    href="#"
+                    href="#why-title"
                     image="{{ asset('images/why-it-matters-waterfront-25.webp') }}"
                     image-alt="Open water seen from above with a boat in the distance"
                     title="Why it matters"
@@ -99,8 +99,8 @@
             <h2 id="join-title">Everyone is welcome on board.</h2>
             <p>You do not need to donate to be part of Water Defender. Choose how you want to get involved.</p>
             <div class="home__actions">
-                <a class="cta-button" href="{{ route('donations.create') }}">Support the mission</a
-                ><a class="main-button" href="{{ route('register.show') }}">Create an account</a>
+                <a class="cta-button" href="{{ route('donations.create') }}" wire:navigate.hover>Support the mission</a
+                ><a class="main-button" href="{{ route('register.show') }}" wire:navigate.hover>Create an account</a>
             </div>
         </div>
     </section>

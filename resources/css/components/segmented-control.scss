@@ -3,6 +3,7 @@
 .segmented-control {
     position: relative;
     @include mixins.equal-grid($width: 100%, $gap: null);
+    border: var(--border-width-md) solid var(--brand-dark);
     border-radius: var(--radius-sm);
 
     &__indicator {
@@ -11,9 +12,9 @@
         inset-block: 0;
         left: 0;
         width: 50%;
-        border-radius: var(--radius-sm);
         background: var(--brand-dark);
         transition: transform var(--transition-normal);
+        inset: 0;
         pointer-events: none;
     }
 
@@ -43,10 +44,6 @@
 
         &:has(input:checked) {
             color: var(--text);
-        }
-
-        &:not(input:checked) {
-            border: var(--border-width-sm) solid var(--brand-dark);
         }
 
         &:has(input:focus-visible) {

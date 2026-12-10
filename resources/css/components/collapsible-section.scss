@@ -1,11 +1,9 @@
 @use '../mixins' as mixins;
 
 .collapsible-section {
-    @include mixins.grid($gap: var(--gap-md));
-
     &__trigger {
         @include mixins.flex($align: center, $justify: space-between, $width: 100%);
-        padding-block: var(--spacing-sm);
+        padding-block: var(--spacing-md);
         border-top: var(--border-width-sm) solid var(--text-dark);
         text-align: left;
         font-weight: var(--font-weight-medium);
@@ -17,10 +15,43 @@
     }
 
     &__content {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition:
+            max-height var(--transition-normal),
+            opacity var(--transition-fast);
+
+        &--expanded {
+            max-height: 50rem;
+            opacity: 1;
+
+            .collapsible-section__content-inner {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    }
+
+    &__content-inner {
         @include mixins.grid($gap: var(--gap-md));
+        padding-block: var(--spacing-xs) var(--spacing-md);
+        opacity: 0;
+        transform: translateY(-0.75rem);
+        transition:
+            opacity var(--transition-normal),
+            transform var(--transition-normal);
     }
 
     &:has(&__trigger[aria-expanded='true']) &__trigger svg {
         transform: rotate(-90deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__content,
+        &__content-inner,
+        &__trigger svg {
+            transition: none;
+        }
     }
 }

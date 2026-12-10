@@ -61,6 +61,11 @@ html::-webkit-scrollbar-thumb,
     @include mixins.stack($gap: null);
     min-height: 100vh;
     min-height: 100dvh;
+
+    > .site-main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
 }
 
 .site-workspace .site-main {

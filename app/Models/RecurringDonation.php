@@ -17,6 +17,8 @@ class RecurringDonation extends Model
 {
     use SoftDeletes;
 
+    protected $table = 'recurring_donation';
+
     /**
      * @return BelongsTo<User, $this>
      */

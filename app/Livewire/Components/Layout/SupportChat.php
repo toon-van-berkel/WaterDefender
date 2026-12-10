@@ -13,7 +13,13 @@ class SupportChat extends Component
 
     public function boot(): void
     {
-        $this->messages = Message::with('user')->latest()->take(50)->get()->reverse()->values()->all();
+        $this->messages = Message::with('user')
+            ->latest()
+            ->take(50)
+            ->get()
+            ->reverse()
+            ->values()
+            ->all();
     }
 
     public function render(): View

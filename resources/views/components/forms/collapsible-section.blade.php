@@ -9,7 +9,11 @@
     >
         {{ $title }} <x-icon name="arrow-right" size="18" />
     </button>
-    @if ($expanded)
-        <div class="collapsible-section__content">{{ $slot }}</div>
-    @endif
+    <div
+        class="collapsible-section__content{{ $expanded ? ' collapsible-section__content--expanded' : '' }}"
+        aria-hidden="{{ $expanded ? 'false' : 'true' }}"
+        @if (!$expanded) inert @endif
+    >
+        <div class="collapsible-section__content-inner">{{ $slot }}</div>
+    </div>
 </section>

@@ -23,13 +23,34 @@
 </head>
 
 <body class="font-sans antialiased">
-    <div class="site-shell">
+    <div
+        class="site-shell"
+        x-data="{
+            mobileNavigationOpen: false,
+            mobileNavigationScrollY: 0,
+            openMobileNavigation() {
+                this.mobileNavigationScrollY = window.scrollY;
+                this.mobileNavigationOpen = true;
+                document.body.style.overflow = 'hidden';
+            },
+            closeMobileNavigation() {
+                if (!this.mobileNavigationOpen) return;
+                this.mobileNavigationOpen = false;
+                document.body.style.overflow = '';
+                window.scrollTo(0, this.mobileNavigationScrollY);
+                $nextTick(() => $refs.mobileNavigationTrigger?.focus());
+            },
+        }"
+        x-on:keydown.escape.window="closeMobileNavigation()"
+        x-on:livewire:navigated.window="closeMobileNavigation()"
+    >
         <div class="site-header {{ request()->routeIs('home') ? 'site-header--overlay' : '' }}">
             <livewire:components.layout.navbar />
         </div>
 
-        <main class="site-main" id="main-content">
-            {{ $slot }}
+        <main class="site-main" id="main-content" :inert="mobileNavigationOpen">
+            {{ $slot ?? '' }}
+            @yield('content')
             <livewire:components.layout.supportChat />
         </main>
 
@@ -37,7 +58,9 @@
             <x-auth.success-overlay />
         @endpersist
 
-        <livewire:components.layout.footer />
+        <div :inert="mobileNavigationOpen">
+            <livewire:components.layout.footer />
+        </div>
     </div>
 
     @livewireScripts
