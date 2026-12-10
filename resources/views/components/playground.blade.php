@@ -39,23 +39,10 @@
         data-donated-amount="{{ $donatedAmount }}"
         wire:ignore
     ></div>
-
-    <button class="main-button playground-play" type="button" data-playground-start aria-controls="playground">
-        <span class="playground-play__icon" aria-hidden="true">&#9654;</span>
-        <span>Click to play</span>
-    </button>
-
-        <button
-            class="button button--primary playground-play"
-            type="button"
-            data-playground-start
-            aria-controls="playground"
-        >
+        <button class="main-button playground-play" type="button" data-playground-start aria-controls="playground">
             <span class="playground-play__icon" aria-hidden="true">&#9654;</span>
             <span>Click to play</span>
         </button>
-
-        {{-- <p class="playground-hint" hidden>Grab a bottle using your cursor.</p> --}}
 
         <noscript>
             <div class="playground-fallback">
