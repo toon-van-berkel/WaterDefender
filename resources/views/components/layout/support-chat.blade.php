@@ -1,4 +1,11 @@
-<div class="z-10">
+<div
+    class="z-10"
+    x-data
+    x-init="$nextTick(() => ($refs.messages.scrollTop = $refs.messages.scrollHeight))"
+    x-on:support-chat-message-received.window="
+        $nextTick(() => ($refs.messages.scrollTop = $refs.messages.scrollHeight))
+    "
+>
     <button
         id="open-support-chat-button"
         command="show-support-chat"
@@ -13,72 +20,76 @@
         popover
         id="support-chat-dialog"
         closedby="any"
-        class="fixed top-auto right-4 bottom-4 left-auto h-2/3 w-2/3 rounded-2xl bg-orange-300 p-2 shadow"
+        x-on:toggle="$nextTick(() => ($refs.messages.scrollTop = $refs.messages.scrollHeight))"
+        class="fixed top-auto right-4 bottom-4 left-auto h-2/3 w-[calc(100%-2rem)] rounded-2xl bg-orange-300 p-2 shadow md:w-2/3 lg:w-lg"
     >
         <div class="flex size-full min-h-0 flex-col gap-2">
-            <div class="flex justify-between rounded-md bg-orange-400 px-4 py-2">
+            <div class="grid grid-cols-[1fr_auto_1fr] justify-between rounded-md bg-orange-400 px-4 py-2">
                 <div></div>
                 <h3 class="font-bold">Support</h3>
-                <button type="button" popovertarget="support-chat-dialog" popovertargetaction="hide">Close</button>
+                <button
+                    class="flex items-center justify-end"
+                    type="button"
+                    popovertarget="support-chat-dialog"
+                    popovertargetaction="hide"
+                >
+                    Close
+                </button>
             </div>
             <div class="flex min-h-0 flex-1 flex-col rounded-md bg-white p-2">
-                <div id="messages" class="mb-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
+                <div x-ref="messages" class="mb-4 h-full space-y-2 overflow-y-auto">
                     @foreach ($messages as $msg)
-                        <div><strong>{{ $msg->user->email }}:</strong> {{ $msg->body }}</div>
+                        <div class="{{ $msg['is_staff'] ? 'text-left' : 'text-right' }}">
+                            <span class="block text-xs text-gray-500">{{ $msg['sender_name'] }}</span>
+                            <span
+                                class="inline-block px-3 py-1 rounded-lg {{ $msg['is_staff'] ? 'bg-gray-200' : 'bg-blue-600 text-white' }}"
+                            >
+                                {{ $msg['body'] }}
+                            </span>
+                        </div>
                     @endforeach
                 </div>
-                <form id="chat-form" class="flex shrink-0 gap-2">
+                <form wire:submit="sendMessage" class="flex gap-2">
                     <input
                         type="text"
-                        id="message-input"
-                        class="flex-1 rounded border p-2"
+                        wire:model="newMessage"
                         placeholder="Type a message..."
-                        required
+                        class="flex-1 rounded border px-3 py-1"
                     />
-                    <button type="submit" class="rounded bg-blue-600 px-4 py-2 text-white">Send</button>
+                    <button type="submit" class="rounded bg-blue-600 px-4 py-1 text-white">Send</button>
                 </form>
             </div>
         </div>
     </dialog>
-
-    <script type="module">
-        const messagesBox = document.getElementById('messages');
-        const form = document.getElementById('chat-form');
-        const input = document.getElementById('message-input');
-
-        const appendMessage = (user, body) => {
-            console.log('APPEND MESSAGE');
-            const div = document.createElement('div');
-            div.innerHTML = `<strong>${user}:</strong> ${body}`;
-            messagesBox.appendChild(div);
-            messagesBox.scrollTop = messagesBox.scrollHeight;
-        };
-
-        // Listen for broadcasts from Reverb
-        window.Echo.channel('chat').listen('MessageSent', (e) => {
-            console.log('WEBSOCKET DATA');
-            appendMessage(e.message.user.email, e.message.body);
-        });
-
-        // Send message
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const body = input.value;
-            input.value = '';
-
-            console.log('FORM DATA: ' + JSON.stringify({ body }));
-            const res = await fetch('/chat', {
-                method: 'POST',
-                headers: {
-                    'X-Socket-ID': Echo.socketId(),
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                },
-                body: JSON.stringify({ body }),
-            });
-
-            const data = await res.json();
-            appendMessage(data.user.email, data.body);
-        });
-    </script>
 </div>
+
+<style>
+    #support-chat-dialog {
+        opacity: 0;
+        transform: scale(0.85);
+        transform-origin: bottom right;
+        transition:
+            opacity 180ms ease,
+            transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+            overlay 180ms allow-discrete,
+            display 180ms allow-discrete;
+    }
+
+    #support-chat-dialog:popover-open {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    @starting-style {
+        #support-chat-dialog:popover-open {
+            opacity: 0;
+            transform: scale(0.85);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #support-chat-dialog {
+            transition: none;
+        }
+    }
+</style>

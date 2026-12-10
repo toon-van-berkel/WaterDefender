@@ -6,9 +6,16 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'body'])]
+#[Fillable(['chat_uuid', 'user_id', 'sender_name', 'body', 'is_staff'])]
 class Message extends Model
 {
+    protected function casts(): array
+    {
+        return [
+            'is_staff' => 'boolean',
+        ];
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

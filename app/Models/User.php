@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'roles'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -51,7 +51,7 @@ class User extends Authenticatable
         $initials = Str::initials($this->name, true);
 
         return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
+            ? Str::substr($initials, 0, 1) . Str::substr($initials, -1)
             : $initials;
     }
 
@@ -75,5 +75,10 @@ class User extends Authenticatable
     public function recurringDonations(): HasMany
     {
         return $this->hasMany(RecurringDonation::class);
+    }
+
+    public function hasRole(int $roleId): bool
+    {
+        return (int) $this->roles === $roleId;
     }
 }
