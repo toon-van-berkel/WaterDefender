@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'amount',
     'type',
     'payment_method',
+    'stripe_checkout_session_id',
+    'stripe_payment_intent_id',
+    'confirmation_sent_at',
 ])]
 class Donation extends Model
 {
@@ -32,5 +35,12 @@ class Donation extends Model
     public function recurringDonation(): BelongsTo
     {
         return $this->belongsTo(RecurringDonation::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'confirmation_sent_at' => 'datetime',
+        ];
     }
 }
