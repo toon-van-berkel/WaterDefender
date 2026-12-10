@@ -1,6 +1,5 @@
 <main class="profile-page" aria-labelledby="profile-title">
     <header class="profile-page__header">
-        <p class="profile-page__eyebrow">Account</p>
         <h1 id="profile-title">Profile</h1>
         <p>Manage your personal information, privacy and account security.</p>
     </header>
