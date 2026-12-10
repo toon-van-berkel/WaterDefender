@@ -22,7 +22,6 @@ Route::get('/donate', CreateDonation::class)->name('donations.create');
 Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
 Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
 
-Route::get('/donations', DonationsOverview::class)->middleware('auth')->name('donations.show');
 Route::get('/faq', ShowFaq::class)->name('pages.support.faq');
 
 Route::middleware('auth')->group(function () {
@@ -31,6 +30,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard/profile', ShowProfile::class)
         ->name('dashboard.profile');
+
+    Route::get('/dashboard/donations', DonationsOverview::class)
+        ->name('dashboard.donations');
 });
 
 Route::view('/privacy-policy', 'pages.information', ['title' => 'Privacy Policy'])

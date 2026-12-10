@@ -9,7 +9,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layouts.app'), Title('My Donations')]
+#[Layout('layouts.dashboard'), Title('My Donations')]
 class DonationsOverview extends Component
 {
     public float $monthlyAmount = 0;

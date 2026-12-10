@@ -1,6 +1,10 @@
 @php
     $sections = [
-        'General' => [['Overview', 'overview', 'dashboard'], ['Profile', 'person', 'dashboard.profile']],
+        'General' => [
+            ['Overview', 'overview', 'dashboard'],
+            ['Profile', 'person', 'dashboard.profile'],
+            ['Donations', 'hand-heart', 'dashboard.donations'],
+        ],
     ];
 @endphp
 
