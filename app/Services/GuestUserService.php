@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use Illuminate\Support\Str;
+
+class GuestUserService
+{
+    public function findOrCreate(
+        string $email,
+        string $firstName,
+        string $lastName,
+    ): User {
+        $email = Str::lower(trim($email));
+
+        $existingUser = User::query()
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->first();
+
+        if ($existingUser !== null) {
+            return $existingUser;
+        }
+
+        return User::firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => trim($firstName.' '.$lastName),
+                'password' => null,
+                'is_guest' => true,
+            ],
+        );
+    }
+}
