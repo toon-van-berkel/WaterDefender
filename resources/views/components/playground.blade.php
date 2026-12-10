@@ -31,7 +31,6 @@
         --playground-height: {{ $height ?? 'clamp(200px, 60dvh, 350px)' }};
     "
 >
-    <span><b>Your impact:</b> {{ $donatedAmount }} plastic bottles</span>
     <div
         id="playground"
         role="region"
