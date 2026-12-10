@@ -1,0 +1,40 @@
+@use '../mixins' as mixins;
+
+.amount-input {
+    @include mixins.grid($gap: var(--gap-sm));
+
+    label {
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__control {
+        @include mixins.grid($columns: max-content minmax(0, 1fr));
+        border: var(--border-width-sm) solid var(--border);
+        border-radius: var(--radius-sm);
+
+        .form-control {
+            min-width: 0;
+            border: 0;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        &:has([aria-invalid='true']) {
+            border-color: var(--error-border);
+        }
+    }
+
+    &__currency {
+        min-width: max-content;
+
+        .dropdown {
+            width: auto;
+        }
+
+        .dropdown__trigger {
+            min-height: 48px;
+            border: 0;
+            border-right: var(--border-width-sm) solid var(--border);
+            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+@mixin form-control($min-width: null) {
+    width: 100%;
+    min-width: $min-width;
+    min-height: 50px;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: var(--border-width-sm) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--brand-dark);
+}

@@ -1,0 +1,72 @@
+@use '../mixins' as mixins;
+
+:root {
+    --button-min-height: 48px;
+    --button-padding-inline: var(--spacing-lg);
+    --button-padding-block: var(--spacing-sm);
+    --button-font-size: var(--font-size-md);
+    --button-font-weight: var(--font-weight-semibold);
+    --button-focus-color: var(--brand-dark);
+    --button-focus-width: 3px;
+    --button-focus-offset: 3px;
+    --button-off-background: #e2e8ec;
+    --button-off-color: var(--secondary);
+    --button-off-border: var(--text-dark);
+}
+
+.main-button {
+    @include mixins.button(
+        var(--brand-dark),
+        var(--text),
+        $hover-background: var(--background-tertiary),
+        $hover-border: var(--background-tertiary)
+    );
+}
+
+.cta-button {
+    @include mixins.button(
+        var(--brand-light),
+        var(--brand-dark),
+        $hover-background: var(--brand),
+        $hover-border: var(--brand)
+    );
+}
+
+.alt-button {
+    @include mixins.button(
+        transparent,
+        var(--brand-dark),
+        $border: var(--brand-dark),
+        $hover-background: var(--surface-highlight)
+    );
+}
+
+.ex-button {
+    @include mixins.button(transparent, var(--brand-dark), $hover-background: var(--surface-highlight));
+}
+
+.blank-button {
+    @include mixins.button;
+}
+
+.off-button {
+    @include mixins.button(var(--button-off-background), var(--button-off-color), var(--button-off-border));
+}
+
+.button-full-width {
+    width: 100%;
+}
+
+.button--size-sm {
+    --button-min-height: 40px;
+    --button-padding-inline: var(--spacing-md);
+    --button-padding-block: var(--spacing-xs);
+    --button-font-size: var(--font-size-sm);
+}
+
+.button--size-lg {
+    --button-min-height: 56px;
+    --button-padding-inline: var(--spacing-xl);
+    --button-padding-block: var(--spacing-md);
+    --button-font-size: var(--font-size-lg);
+}

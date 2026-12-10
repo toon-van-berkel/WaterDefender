@@ -1,0 +1,81 @@
+@use '../mixins' as mixins;
+
+.feature-row {
+    @include mixins.grid($columns: minmax(0, 1.15fr) minmax(0, 0.85fr), $gap: var(--layout-gap), $align: center);
+
+    &--reverse {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+
+        .feature-row__visual {
+            order: 2;
+        }
+
+        .feature-row__content {
+            order: 1;
+        }
+    }
+
+    &__visual {
+        min-width: 0;
+        min-height: 22rem;
+        overflow: hidden;
+        border: var(--border-width-sm) solid var(--border-light);
+        border-radius: var(--radius-sm);
+        background: var(--surface-highlight);
+    }
+
+    &__content {
+        max-width: 34rem;
+    }
+
+    &__label {
+        @include mixins.eyebrow;
+    }
+
+    &__content h3 {
+        margin: 0 0 var(--spacing-md);
+        font-size: var(--font-size-2xl);
+        line-height: var(--line-height-tight);
+    }
+
+    &__content > p:last-child {
+        margin: 0;
+        @include mixins.body-copy;
+    }
+
+    &__visual--playground {
+        @include mixins.grid($place: center);
+        min-height: 0;
+        border: 0;
+        background: transparent;
+
+        .playground-wrapper {
+            max-width: 100%;
+        }
+    }
+
+    &__visual--image {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+}
+
+@media (max-width: 768px) {
+    .feature-row,
+    .feature-row--reverse {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-xl);
+    }
+
+    .feature-row--reverse .feature-row__visual,
+    .feature-row--reverse .feature-row__content {
+        order: initial;
+    }
+}

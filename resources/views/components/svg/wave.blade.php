@@ -1,4 +1,7 @@
-@props(['path' => null])
+@props([
+    'path' => null,
+    'viewBox' => '0 0 1440 100',
+])
 
 @php
     $paths = [
@@ -12,6 +15,12 @@
     $path ??= $paths[array_rand($paths)];
 @endphp
 
-<svg {{ $attributes }} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none" fill="none">
+<svg
+    {{ $attributes }}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="{{ $viewBox }}"
+    preserveAspectRatio="none"
+    fill="none"
+>
     <path d="{{ $path }}" fill="currentColor" />
 </svg>

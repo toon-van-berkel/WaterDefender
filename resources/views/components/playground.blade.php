@@ -30,14 +30,20 @@
         --playground-max-width: {{ $width ?? '700px' }};
         --playground-height: {{ $height ?? 'clamp(200px, 60dvh, 350px)' }};
     "
-    >
-        <div
-            id="playground"
-            role="region"
-            aria-label="Interactive playground that shows your impact"
-            data-donated-amount="{{ $donatedAmount }}"
-            wire:ignore
-        ></div>
+>
+    <span><b>Your impact:</b> {{ $donatedAmount }} plastic bottles</span>
+    <div
+        id="playground"
+        role="region"
+        aria-label="Interactive playground that shows your impact"
+        data-donated-amount="{{ $donatedAmount }}"
+        wire:ignore
+    ></div>
+
+    <button class="main-button playground-play" type="button" data-playground-start aria-controls="playground">
+        <span class="playground-play__icon" aria-hidden="true">&#9654;</span>
+        <span>Click to play</span>
+    </button>
 
         <button
             class="button button--primary playground-play"

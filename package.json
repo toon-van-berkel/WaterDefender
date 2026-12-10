@@ -34,8 +34,11 @@
     "devDependencies": {
         "@prettier/plugin-php": "^0.25.0",
         "fontaine": "^1.0.3",
+        "laravel-echo": "^2.6.3",
         "prettier": "^3.10.1",
         "prettier-plugin-blade": "^3.3.3",
-        "prettier-plugin-tailwindcss": "^0.8.1"
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "sass-embedded": "^1.109.0",
+        "pusher-js": "^8.6.0"
     }
 }
