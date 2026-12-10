@@ -224,19 +224,19 @@ php artisan migrate
 <div align="center">
 
 <a href="https://github.com/toon-van-berkel">
-    <img src="https://github.com/toon-van-berkel.png" width="64" alt="Toon van Berkel" />
+    <img src="https://wsrv.nl/?url=github.com/toon-van-berkel.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Toon van Berkel" />
 </a>
 <a href="https://github.com/Tinus899">
-    <img src="https://github.com/Tinus899.png" width="64" alt="Martijn Swarte" />
+    <img src="https://wsrv.nl/?url=github.com/Tinus899.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Martijn Swarte" />
 </a>
 <a href="https://github.com/kellseyvdongen">
-    <img src="https://github.com/kellseyvdongen.png" width="64" alt="Kellsey van Dongen" />
+    <img src="https://wsrv.nl/?url=github.com/kellseyvdongen.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Kellsey van Dongen" />
 </a>
 <a href="https://github.com/KingPeasant1">
-    <img src="https://github.com/KingPeasant1.png" width="64" alt="Ashwendly Martina" />
+    <img src="https://wsrv.nl/?url=github.com/KingPeasant1.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Ashwendly Martina" />
 </a>
 <a href="https://github.com/IbsenE10">
-    <img src="https://github.com/IbsenE10.png" width="64" alt="Ibsen Enser" />
+    <img src="https://wsrv.nl/?url=github.com/IbsenE10.png&w=128&h=128&fit=cover&mask=circle" width="64" alt="Ibsen Enser" />
 </a>
 
 </div>
