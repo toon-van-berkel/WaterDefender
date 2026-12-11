@@ -2,6 +2,7 @@
 
 use App\Events\MessageSent;
 use App\Http\Controllers\GuestActivationController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
@@ -63,6 +64,9 @@ Route::middleware(['guest', 'signed', 'throttle:10,1'])->group(function () {
     Route::post('/register/activate/{user}/{emailHash}', [GuestActivationController::class, 'store'])
         ->name('guest.activate.store');
 });
+
+Route::post('/stripe/webhook', StripeWebhookController::class)
+    ->name('stripe.webhook');
 
 // Auth routes
 Route::view('/logout', 'pages.user.logout')
