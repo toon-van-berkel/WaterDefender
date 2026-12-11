@@ -2,4 +2,7 @@ vendor/
 node_modules/
 storage/
 public/build/
-public/hot/   
+public/hot
+
+# Laravel Markdown email templates
+resources/views/emails/**/*.blade.php

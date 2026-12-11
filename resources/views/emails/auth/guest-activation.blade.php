@@ -13,6 +13,7 @@ This activation link expires in 30 minutes.
 
 If you did not request account activation, you can safely ignore this email. Your account will remain inactive.
 
-Kind regards,<br>
+Kind regards,
+
 The WaterDefender Team
 </x-mail::message>
