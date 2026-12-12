@@ -6,3 +6,4 @@ public/hot
 
 # Laravel Markdown email templates
 resources/views/emails/**/*.blade.php
+resources/views/vendor/mail/**/*.blade.php
