@@ -2,6 +2,7 @@
 
 use App\Events\MessageSent;
 use App\Livewire\Pages\About\ShowAbout;
+use App\Livewire\Pages\Admin\ShowAdmin;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
 use App\Livewire\Pages\Donate\DonationsOverview;
@@ -82,3 +83,8 @@ Route::middleware('auth')->group(function () {
         return response()->json($message->load('user'));
     });
 });
+
+// Admin routes
+Route::livewire('/admin', ShowAdmin::class)
+    ->middleware(['auth', 'can:manage-support-roles'])
+    ->name('admin.show');
