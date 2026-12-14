@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
@@ -34,6 +35,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Donation extends Model
 {
     use SoftDeletes;
+
+    /** @return MorphMany<ActivityLog, $this> */
+    public function activities(): MorphMany
+    {
+        return $this->morphMany(ActivityLog::class, 'subject');
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
