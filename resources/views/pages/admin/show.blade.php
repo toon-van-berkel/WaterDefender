@@ -4,6 +4,11 @@
         <p>Grant or revoke access to support features.</p>
     </header>
 
+    <section class="admin-stat" aria-labelledby="total-donations-title">
+        <h2 id="total-donations-title" class="admin-stat__label">Total donations received</h2>
+        <p class="admin-stat__value">€{{ number_format($totalDonations, 2) }}</p>
+    </section>
+
     @if (session('status'))
         <p role="status" class="admin-page__status">{{ session('status') }}</p>
     @endif

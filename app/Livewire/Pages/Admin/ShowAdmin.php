@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages\Admin;
 
 use App\Enums\Role;
+use App\Models\Donation;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -41,12 +42,16 @@ class ShowAdmin extends Component
 
     public function render(): View
     {
-
         $users = User::query()
             ->where('roles', '!=', Role::Admin)
             ->orderBy('name')
             ->get();
 
-        return view('pages.admin.show', ['users' => $users]);
+        $totalDonations = (float) Donation::sum('amount');
+
+        return view('pages.admin.show', [
+            'users' => $users,
+            'totalDonations' => $totalDonations,
+        ]);
     }
 }
