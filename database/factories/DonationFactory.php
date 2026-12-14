@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Donation;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<Donation>
