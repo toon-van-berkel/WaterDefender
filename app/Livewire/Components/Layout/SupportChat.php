@@ -17,30 +17,41 @@ class SupportChat extends Component
 
     public string $newMessage = '';
 
+    /** @var array<int, array<string, mixed>> */
     public array $messages = [];
 
     public function mount(): void
     {
-        $this->chatId = session()->remember('chat_uuid', fn() => (string) Str::uuid());
+        $chatId = session()->get('chat_uuid');
 
-        // If a logged-in user previously chatted under their user_id, optionally resume that thread
-        if (Auth::check()) {
+        if (! $chatId && Auth::check()) {
             $existingUuid = Message::where('user_id', Auth::id())
                 ->where('is_staff', false)
                 ->latest()
                 ->value('chat_uuid');
 
             if ($existingUuid) {
-                $this->chatId = $existingUuid;
-                session()->put('chat_uuid', $existingUuid);
+                $chatId = $existingUuid;
             }
         }
+
+        $this->chatId = $chatId ?: (string) Str::uuid();
+        session()->put('chat_uuid', $this->chatId);
 
         // Load full chat history from the database
         $this->messages = Message::where('chat_uuid', $this->chatId)
             ->orderBy('created_at')
             ->get()
-            ->toArray();
+            ->map(fn (Message $message): array => $message->toArray())
+            ->all();
+    }
+
+    public function newChat(): void
+    {
+        $this->chatId = (string) Str::uuid();
+        session()->put('chat_uuid', $this->chatId);
+        $this->reset(['messages', 'newMessage']);
+        $this->dispatch('support-chat-reload');
     }
 
     public function sendMessage(): void
@@ -52,7 +63,7 @@ class SupportChat extends Component
         $message = Message::create([
             'chat_uuid' => $this->chatId,
             'user_id' => Auth::id(), // null if anonymous guest
-            'sender_name' => Auth::check() ? Auth::user()->name : 'Guest',
+            'sender_name' => Auth::check() ? Auth::user()->name : 'Anonymous',
             'body' => $this->newMessage,
             'is_staff' => false,
         ]);
@@ -62,6 +73,7 @@ class SupportChat extends Component
         $this->reset('newMessage');
     }
 
+    /** @return array<string, string> */
     public function getListeners(): array
     {
         return [
@@ -69,9 +81,15 @@ class SupportChat extends Component
         ];
     }
 
+    /** @param array{chatMessage: array{id: int}} $event */
     public function receiveMessage(array $event): void
     {
-        $this->messages[] = $event['chatMessage'];
+        $message = Message::query()
+            ->whereKey($event['chatMessage']['id'])
+            ->where('chat_uuid', $this->chatId)
+            ->firstOrFail();
+
+        $this->messages[] = $message->toArray();
         $this->dispatch('support-chat-message-received');
     }
 

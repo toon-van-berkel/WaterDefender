@@ -1,6 +1,6 @@
 <div
-    class="z-10"
-    x-data
+    class="support-chat"
+    x-on:support-chat-reload.window="window.location.reload()"
     x-init="$nextTick(() => ($refs.messages.scrollTop = $refs.messages.scrollHeight))"
     x-on:support-chat-message-received.window="
         $nextTick(() => ($refs.messages.scrollTop = $refs.messages.scrollHeight))
@@ -11,9 +11,11 @@
         command="show-support-chat"
         popovertarget="support-chat-dialog"
         commandfor="support-chat-dialog"
-        class="fixed right-4 bottom-4 rounded-full bg-orange-300 p-2 shadow-2xl"
+        class="support-chat__launch"
+        aria-label="Open support chat"
+        title="Open support chat"
     >
-        <x-svg.support class="h-8 w-8" />
+        <x-svg.support />
     </button>
 
     <dialog
@@ -21,75 +23,56 @@
         id="support-chat-dialog"
         closedby="any"
         x-on:toggle="$nextTick(() => ($refs.messages.scrollTop = $refs.messages.scrollHeight))"
-        class="fixed top-auto right-4 bottom-4 left-auto h-2/3 w-[calc(100%-2rem)] rounded-2xl bg-orange-300 p-2 shadow md:w-2/3 lg:w-lg"
+        class="support-chat__dialog"
+        aria-labelledby="support-chat-title"
     >
-        <div class="flex size-full min-h-0 flex-col gap-2">
-            <div class="grid grid-cols-[1fr_auto_1fr] justify-between rounded-md bg-orange-400 px-4 py-2">
-                <div></div>
-                <h3 class="font-bold">Support</h3>
+        <div class="support-chat__layout">
+            <div class="support-chat__header">
                 <button
-                    class="flex items-center justify-end"
+                    class="support-chat__button"
+                    wire:click="newChat"
+                    type="button"
+                    aria-label="Make new support chat"
+                >
+                    New
+                </button>
+                <h3 id="support-chat-title" class="support-chat__title">Support</h3>
+                <button
+                    class="support-chat__close"
                     type="button"
                     popovertarget="support-chat-dialog"
                     popovertargetaction="hide"
+                    aria-label="Close support chat"
                 >
                     Close
                 </button>
             </div>
-            <div class="flex min-h-0 flex-1 flex-col rounded-md bg-white p-2">
-                <div x-ref="messages" class="mb-4 h-full space-y-2 overflow-y-auto">
+            <div class="support-chat__panel">
+                <div x-ref="messages" class="support-chat__messages">
                     @foreach ($messages as $msg)
-                        <div class="{{ $msg['is_staff'] ? 'text-left' : 'text-right' }}">
-                            <span class="block text-xs text-gray-500">{{ $msg['sender_name'] }}</span>
+                        <div
+                            class="support-chat__message {{ $msg['is_staff'] ? 'support-chat__message--staff' : 'support-chat__message--visitor' }}"
+                        >
+                            <span class="support-chat__sender">{{ $msg['sender_name'] }}</span>
                             <span
-                                class="inline-block px-3 py-1 rounded-lg {{ $msg['is_staff'] ? 'bg-gray-200' : 'bg-blue-600 text-white' }}"
+                                class="support-chat__bubble {{ $msg['is_staff'] ? 'support-chat__bubble--staff' : 'support-chat__bubble--visitor' }}"
                             >
                                 {{ $msg['body'] }}
                             </span>
                         </div>
                     @endforeach
                 </div>
-                <form wire:submit="sendMessage" class="flex gap-2">
+                <form wire:submit="sendMessage" class="support-chat__form">
                     <input
                         type="text"
                         wire:model="newMessage"
                         placeholder="Type a message..."
-                        class="flex-1 rounded border px-3 py-1"
+                        class="support-chat__input"
+                        aria-label="Chat message"
                     />
-                    <button type="submit" class="rounded bg-blue-600 px-4 py-1 text-white">Send</button>
+                    <button type="submit" class="support-chat__send">Send</button>
                 </form>
             </div>
         </div>
     </dialog>
 </div>
-
-<style>
-    #support-chat-dialog {
-        opacity: 0;
-        transform: scale(0.85);
-        transform-origin: bottom right;
-        transition:
-            opacity 180ms ease,
-            transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-            overlay 180ms allow-discrete,
-            display 180ms allow-discrete;
-    }
-
-    #support-chat-dialog:popover-open {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    @starting-style {
-        #support-chat-dialog:popover-open {
-            opacity: 0;
-            transform: scale(0.85);
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        #support-chat-dialog {
-            transition: none;
-        }
-    }
-</style>
