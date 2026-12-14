@@ -2,11 +2,15 @@
 
 namespace App\Livewire\Pages\Donate;
 
+use App\Services\StripeCheckoutService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Stripe\Exception\ApiErrorException;
 
 #[Layout('layouts.app'), Title('Donate')]
 class CreateDonation extends Component
@@ -100,28 +104,62 @@ class CreateDonation extends Component
         }
     }
 
-    public function donate(): void
+    public function donate(): ?string
     {
+        $this->resetErrorBag('payment');
+
         $this->validateDonation();
 
-        if (! auth()->check()) {
+        $user = auth()->user();
+
+        if ($user === null) {
+            $this->email = Str::lower(trim($this->email));
+
             $this->validateDetails();
         }
 
-        $this->validate([
-            'paymentMethod' => ['required', 'in:ideal'],
-        ]);
+        $rateLimitKey = 'stripe-checkout:'.request()->ip();
 
-        session()->forget($this->draftSessionKey());
+        // Limit Checkout Session creation to prevent Stripe API abuse.
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 10)) {
+            $this->addError('payment', 'Too many attempts. Please try again later.');
 
-        $this->redirectRoute('home');
+            return null;
+        }
+
+        RateLimiter::hit($rateLimitKey, 60);
+
+        $amountInCents = (int) round($this->amount * 100);
+
+        try {
+            $session = app(StripeCheckoutService::class)->create(
+                email: $user->email ?? $this->email,
+                amountInCents: $amountInCents,
+                createAccount: $user === null && $this->createAccount,
+                user: $user,
+            );
+        } catch (ApiErrorException $exception) {
+            report($exception);
+
+            $this->addError('payment', 'Unable to initialize payment. Please try again.');
+
+            return null;
+        }
+
+        return $session->client_secret;
     }
 
     public function validateDonation(): void
     {
         $this->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
-            'frequency' => ['required', 'in:one_time,monthly'],
+            'amount' => [
+                'required',
+                'numeric',
+                'decimal:0,2',
+                'min:'.(StripeCheckoutService::MINIMUM_AMOUNT / 100),
+                'max:999999.99',
+            ],
+            'frequency' => ['required', 'in:one_time'],
             'currency' => ['required', 'in:EUR'],
         ]);
     }

@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Enums\Role;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +31,18 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureGates();
+
+        // Register a custom authentication provider that excludes guest accounts.
+        Auth::provider('registered-users', function ($app, array $config) {
+            return (new EloquentUserProvider(
+                $app['hash'],
+                $config['model'],
+            ))->withQuery(
+                // Guest users can receive donations but cannot authenticate
+                // until they complete the account registration process.
+                fn (Builder $query) => $query->where('is_guest', false)
+            );
+        });
     }
 
     /**

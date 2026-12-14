@@ -17,6 +17,9 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Vite+](https://img.shields.io/badge/Vite%2B-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Reverb](https://img.shields.io/badge/Laravel_Reverb-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Mailpit](https://img.shields.io/badge/Mailpit-22C55E?style=for-the-badge&logo=maildotru&logoColor=white)
 
 [Getting Started](#getting-started) ·
 [Development](#development) ·
@@ -39,16 +42,19 @@ communication, modern frontend tooling and automated code quality checks.
 
 ## Technology Stack
 
-| Layer         | Technologies                              |
-| :------------ | :---------------------------------------- |
-| Backend       | PHP 8.5, Laravel 13                       |
-| Frontend      | Blade, Livewire 4, Blaze                  |
-| Styling       | SCSS, Tailwind CSS 4                      |
-| Build tooling | Vite+, Node.js, npm                       |
-| Broadcasting  | Laravel Reverb, Laravel Echo              |
-| Database      | SQLite                                    |
-| Testing       | Pest 5                                    |
-| Code quality  | Larastan, PHPStan, Laravel Pint, Prettier |
+| Layer         | Technologies                               |
+| :------------ | :----------------------------------------- |
+| Backend       | PHP 8.5, Laravel 13                        |
+| Frontend      | Blade, Livewire 4, Blaze                   |
+| Styling       | SCSS, Tailwind CSS 4                       |
+| Build tooling | Vite+, Node.js, npm                        |
+| Broadcasting  | Laravel Reverb, Laravel Echo               |
+| Database      | SQLite                                     |
+| Testing       | Pest 5                                     |
+| Code quality  | Larastan, PHPStan, Laravel Pint, Prettier  |
+| Payments      | Stripe PHP SDK, Stripe.js, Stripe Elements |
+| Email testing | Mailpit                                    |
+| Containers    | Docker, Docker Compose                     |
 
 ## Getting Started
 
@@ -60,6 +66,12 @@ communication, modern frontend tooling and automated code quality checks.
 - npm 12.2.3
 
 Node.js and npm versions are managed through Volta.
+
+#### Optional development tools
+
+- Docker with Docker Compose — local email testing.
+- Stripe CLI — local payment and webhook testing.
+- Stripe Sandbox account access — payment integration.
 
 ### Installation
 
@@ -199,25 +211,126 @@ php artisan optimize:clear
 Check `.env.example` for new environment variables and restart
 the development services when necessary.
 
+### Local Development Services
+
+Additional services are required when developing or testing
+email delivery and payment functionality.
+
+#### Mailpit — Email Testing
+
+Mailpit provides a local SMTP server and web interface for inspecting
+outgoing emails without sending them to real recipients.
+
+Ensure Docker is running and start the Mailpit container:
+
+```bash
+docker compose up -d mailpit
+```
+
+Configure the following variables in `.env`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=1025
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+MAIL_FROM_ADDRESS="no-reply@waterdefender.eu"
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Ensure `MAIL_URL` does not override the local SMTP configuration.
+
+Open the Mailpit inbox at
+[localhost:8025](http://localhost:8025).
+
+Check the container status:
+
+```bash
+docker compose ps
+```
+
+Stop the container when it is no longer required:
+
+```bash
+docker compose stop mailpit
+```
+
+#### Stripe — Payment Testing
+
+WaterDefender uses Stripe Elements and Checkout Sessions
+to process one-time donations.
+
+Install the [Stripe CLI](https://docs.stripe.com/stripe-cli)
+and authenticate with the appropriate Stripe Sandbox account:
+
+```bash
+stripe login
+```
+
+Configure the Stripe credentials in `.env`:
+
+```dotenv
+STRIPE_KEY=
+STRIPE_SECRET=
+STRIPE_WEBHOOK_SECRET=
+```
+
+Use Sandbox credentials for local development.
+
+Start the Stripe webhook listener in a separate terminal:
+
+```bash
+stripe listen --forward-to http://localhost:8000/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.payment_failed
+```
+
+When using Laravel Herd, use the following command instead:
+
+```bash
+stripe listen --forward-to https://waterdefender.test/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.payment_failed
+```
+
+Copy the webhook signing secret provided by the Stripe CLI
+into `STRIPE_WEBHOOK_SECRET` in `.env`.
+
+If the signing secret changes, update the environment configuration
+and clear the application cache:
+
+```bash
+php artisan optimize:clear
+```
+
+Keep the Stripe listener running while testing payments.
+
+> [!IMPORTANT]
+> Only use Stripe Sandbox credentials and test payments during
+> local development. Never commit API keys or webhook signing secrets.
+
 ## Development
 
 ### Available Commands
 
-| Command                    | Description                           |
-| :------------------------- | :------------------------------------ |
-| `composer run setup`       | Initialize the application            |
-| `composer run dev`         | Start the development environment     |
-| `composer run test`        | Run the complete quality check suite  |
-| `composer run lint`        | Format PHP code                       |
-| `composer run lint:check`  | Validate code formatting              |
-| `composer run types:check` | Run static analysis                   |
-| `composer run ci:check`    | Run CI checks                         |
-| `npm run dev`              | Start the frontend development server |
-| `npm run build`            | Build production assets               |
-| `npm run format`           | Format frontend code using Prettier   |
-| `php artisan migrate`      | Execute pending migrations            |
-| `php artisan reverb:start` | Start the WebSocket server            |
-| `php artisan queue:work`   | Process background jobs               |
+| Command                        | Description                           |
+| :----------------------------- | :------------------------------------ |
+| `composer run setup`           | Initialize the application            |
+| `composer run dev`             | Start the development environment     |
+| `composer run test`            | Run the complete quality check suite  |
+| `composer run lint`            | Format PHP code                       |
+| `composer run lint:check`      | Validate code formatting              |
+| `composer run types:check`     | Run static analysis                   |
+| `composer run ci:check`        | Run CI checks                         |
+| `npm run dev`                  | Start the frontend development server |
+| `npm run build`                | Build production assets               |
+| `npm run format`               | Format frontend code using Prettier   |
+| `php artisan migrate`          | Execute pending migrations            |
+| `php artisan reverb:start`     | Start the WebSocket server            |
+| `php artisan queue:work`       | Process background jobs               |
+| `docker compose up -d mailpit` | Start the local email server          |
+| `docker compose stop mailpit`  | Stop the local email server           |
+| `docker compose ps`            | Check container status                |
+| `stripe login`                 | Authenticate the Stripe CLI           |
+| `stripe listen`                | Listen for Stripe webhook events      |
 
 ### Quality Control
 
