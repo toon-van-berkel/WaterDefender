@@ -278,7 +278,7 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @include mixins.reduced-motion {
         &,
         &__link,
         &__mobile-menu {

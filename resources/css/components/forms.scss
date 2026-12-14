@@ -36,7 +36,7 @@ input:is([type='checkbox'], [type='radio']) {
     accent-color: var(--brand-dark);
 
     &:checked {
-        animation: selection-pulse 400ms ease-out;
+        animation: selection-pulse var(--motion-duration-slow) var(--motion-easing-decelerate);
     }
 }
 
@@ -62,7 +62,7 @@ input:is([type='checkbox'], [type='radio']) {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@include mixins.reduced-motion {
     input:is([type='checkbox'], [type='radio']):checked {
         animation: none;
     }
