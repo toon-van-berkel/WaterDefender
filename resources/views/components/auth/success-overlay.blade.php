@@ -28,7 +28,7 @@
                 <x-icon name="check" size="28" />
             </span>
         </div>
-        <div class="auth-success__content" x-ref="content" x-on:animationend="entranceFinished($event)">
+        <div class="auth-success__content" x-on:animationend.self="beginCountdown()">
             <h2 id="auth-success-heading" x-text="heading"></h2>
             <p id="auth-success-description" x-text="description"></p>
             <p class="auth-success__countdown" aria-live="polite">
@@ -36,7 +36,6 @@
                 <span x-show="navigating">Preparing your page…</span>
             </p>
             <button
-                x-ref="continue"
                 type="button"
                 class="main-button auth-success__continue"
                 x-on:click="continueNavigation()"
