@@ -45,6 +45,10 @@ Route::view('/donation-terms', 'pages.information', ['title' => 'Donation Terms'
 Route::view('/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
     ->name('monthly-donations');
 
+Route::middleware(['auth', 'role:1'])->group(function () {
+    Route::livewire('/dashboard/support/inbox', SupportInbox::class)->name('support.inbox');
+});
+
 // Guest routes
 Route::livewire('/register', ShowRegister::class)
     ->middleware('guest')
@@ -58,7 +62,6 @@ Route::view('/logout', 'pages.user.logout')
     ->middleware('auth')
     ->name('logout.show');
 
-Route::livewire('/dashboard/support/inbox', SupportInbox::class)->name('support.inbox');
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');

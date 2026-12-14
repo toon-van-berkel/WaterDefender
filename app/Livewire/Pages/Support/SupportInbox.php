@@ -5,7 +5,6 @@ namespace App\Livewire\Pages\Support;
 use App\Events\ChatMessageSent;
 use App\Models\Message;
 use App\Models\SupportConversation;
-use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -54,8 +53,6 @@ class SupportInbox extends Component
 
     public function mount(): void
     {
-        $user = Auth::user();
-        abort_unless($user instanceof User && $user->hasRole($this->role), 403);
         $this->syncExistingConversations();
         $this->loadConversations();
     }
