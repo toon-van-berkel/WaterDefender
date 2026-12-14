@@ -20,7 +20,7 @@
                 <th scope="col" class="p-3">Amount</th>
                 <th scope="col" class="p-3">Type</th>
                 <th scope="col" class="p-3">Payment method</th>
-                <th scope="col" class="p-3">Stripe</th>
+
             </tr>
             </thead>
             <tbody>
@@ -32,19 +32,11 @@
                         {{ $donation->type === 'monthly' ? 'Monthly payment' : 'One-time donation' }}
                     </td>
                     <td class="p-3">{{ ucfirst($donation->payment_method) }}</td>
-                    <td class="p-3">
-                        @if ($url = $donation->stripeDashboardUrl())
-                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="underline">
-                                View in Stripe
-                            </a>
-                            @else
-                                &mdash;
-                        @endif
-                    </td>
+
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="p-6 text-center">No donations found.</td>
+                    <td colspan="4" class="p-6 text-center">No donations found.</td>
                 </tr>
             @endforelse
             </tbody>

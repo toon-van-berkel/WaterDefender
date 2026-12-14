@@ -41,22 +41,6 @@ class Donation extends Model
         return $this->belongsTo(RecurringDonation::class);
     }
 
-    /**
-     * Link to this payment in the Stripe dashboard.
-     */
-    public function stripeDashboardUrl(): ?string
-    {
-        if ($this->stripe_payment_intent_id === null) {
-            return null;
-        }
-
-        $testMode = str_starts_with((string) config('services.stripe.secret'), 'sk_test_');
-
-        return 'https://dashboard.stripe.com/'
-            .($testMode ? 'test/' : '')
-            .'payments/'.$this->stripe_payment_intent_id;
-    }
-
     protected function casts(): array
     {
         return [

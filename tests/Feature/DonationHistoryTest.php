@@ -93,29 +93,3 @@ it('still shows donations of a deleted supporter', function (): void {
     expect($supporter->fresh()->trashed())->toBeTrue()
         ->and($supporter->donations()->count())->toBe(2);
 });
-
-// --- Stripe link ---
-
-it('builds a Stripe test-mode link', function (): void {
-    config(['services.stripe.secret' => 'sk_test_fake']);
-
-    $donation = Donation::factory()->make(['stripe_payment_intent_id' => 'pi_123']);
-
-    expect($donation->stripeDashboardUrl())
-        ->toBe('https://dashboard.stripe.com/test/payments/pi_123');
-});
-
-it('builds a Stripe live-mode link', function (): void {
-    config(['services.stripe.secret' => 'sk_live_fake']);
-
-    $donation = Donation::factory()->make(['stripe_payment_intent_id' => 'pi_123']);
-
-    expect($donation->stripeDashboardUrl())
-        ->toBe('https://dashboard.stripe.com/payments/pi_123');
-});
-
-it('has no Stripe link without a payment intent', function (): void {
-    $donation = Donation::factory()->make(['stripe_payment_intent_id' => null]);
-
-    expect($donation->stripeDashboardUrl())->toBeNull();
-});
