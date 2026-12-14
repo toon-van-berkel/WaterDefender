@@ -12,8 +12,6 @@ use App\Livewire\Pages\Support\SearchSupporter;
 use App\Livewire\Pages\Support\ShowFaq;
 use App\Livewire\Pages\Support\ShowSupporterProfile;
 use App\Livewire\Pages\Support\SupportInbox;
-// use App\Models\Message;
-// use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 

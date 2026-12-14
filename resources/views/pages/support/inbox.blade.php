@@ -4,10 +4,6 @@
             <h1>Inbox</h1>
             <p>Manage conversations and get back to the people who need your help.</p>
         </div>
-        {{-- <button type="button" class="support-inbox-page__new" wire:click="openNewConversation">
-            <span aria-hidden="true">+</span>
-            New conversation
-        </button> --}}
     </header>
 
     <div class="support-inbox">

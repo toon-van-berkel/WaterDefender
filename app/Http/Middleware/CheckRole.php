@@ -15,7 +15,6 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, int $role): Response
     {
-        // dd($request->user());
         if (! $request->user() || ! ($request->user()->roles >= $role)) {
             abort(403, 'Unauthorized');
         }
