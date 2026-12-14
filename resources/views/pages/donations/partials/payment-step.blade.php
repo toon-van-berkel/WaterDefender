@@ -11,7 +11,7 @@
     @else
         <p>Continuing as a guest.</p>
     @endif
-    @if ($frequency === 'monthly')
+    @if ($amountForm->frequency === 'monthly')
         <p class="donation-widget__muted">Monthly donations recur until cancelled. <a class="auth-link" href="{{ route('monthly-donations') }}" wire:navigate>Learn more about monthly donations</a>.</p>
     @endif
     @if ($step === 3)

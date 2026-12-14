@@ -1,6 +1,7 @@
 <?php
 
 use App\Events\MessageSent;
+use App\Http\Controllers\DonationResultController;
 use App\Http\Controllers\GuestActivationController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Livewire\Pages\About\ShowAbout;
@@ -21,7 +22,11 @@ use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 Route::get('/', ShowLanding::class)->name('home');
 Route::get('/about', ShowAbout::class)->name('about');
-Route::get('/donate', CreateDonation::class)->name('donations.create');
+Route::get('/donate', CreateDonation::class)
+    ->name('donations.create');
+Route::get('/donate/result', DonationResultController::class)
+    ->middleware('throttle:30,1')
+    ->name('donations.result');
 Route::get('/search/supporter', SearchSupporter::class)->name('supporter.search');
 Route::get('/search/supporter/{supporter}', ShowSupporterProfile::class)->name('supporter.profile');
 

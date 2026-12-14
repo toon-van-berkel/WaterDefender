@@ -12,16 +12,16 @@
             name="frequency"
             legend="Donation frequency"
             :options="['one_time' => 'One-time']"
-            wire:model.live.debounce.500ms="frequency"
+            wire:model.live.debounce.500ms="amountForm.frequency"
         />
     </fieldset>
     <div class="donation-widget__presets">
         @foreach ([10, 25, 50] as $option)
             <x-button
                 variant="alt"
-                x-on:click="$wire.$set('amount', {{ $option }}, false)"
-                x-bind:aria-pressed="$wire.amount == {{ $option }}"
-                x-bind:class="{ 'donation-widget__preset--selected': $wire.amount == {{ $option }} }"
+                x-on:click="$wire.$set('amountForm.amount', {{ $option }}, false)"
+                x-bind:aria-pressed="$wire.amountForm.amount == {{ $option }}"
+                x-bind:class="{ 'donation-widget__preset--selected': $wire.amountForm.amount == {{ $option }} }"
             >
                 €{{ $option }}
             </x-button>
@@ -30,21 +30,21 @@
     <x-forms.amount-input
         id="amount"
         label="Donation amount"
-        wire:model.live.debounce.750ms="amount"
+        wire:model.live.debounce.750ms="amountForm.amount"
         :min="\App\Services\StripeCheckoutService::MINIMUM_AMOUNT / 100"
-        aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}"
+        aria-invalid="{{ $errors->has('amountForm.amount') ? 'true' : 'false' }}"
         aria-describedby="amount-error"
         required
     >
         <x-slot:currency>
             <x-dropdown
-                name="currency"
+                name="amountForm.currency"
                 label="Currency"
                 :options="['EUR' => 'EUR']"
-                wire:model.live.debounce.500ms="currency"
+                wire:model.live.debounce.500ms="amountForm.currency"
             />
         </x-slot:currency>
-        @error('amount')
+        @error('amountForm.amount')
             <p id="amount-error" class="form-error" role="alert">{{ $message }}</p>
         @enderror
     </x-forms.amount-input>

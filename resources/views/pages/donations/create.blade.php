@@ -19,9 +19,7 @@
         <x-forms.multi-step :active-index="$activeIndex">
             @include('pages.donations.partials.amount-step')
 
-            @if ($requiresDetails)
-                @include('pages.donations.partials.details-step')
-            @endif
+            @include('pages.donations.partials.details-step')
 
             @include('pages.donations.partials.payment-step')
         </x-forms.multi-step>

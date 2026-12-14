@@ -5,22 +5,25 @@
     @if ($step !== 2) inert @endif
 >
     <h2 id="details-step-title" tabindex="-1">Your details</h2>
+    @if ($authenticated)
+        <p>Review your details for this donation. Changes will not update your profile unless you choose to save them.</p>
+    @endif
     <fieldset class="donation-widget__field">
         <legend class="sr-only">Donor type</legend>
         <x-forms.segmented-control
             name="donor_type"
             legend="Donor type"
             :options="['personal' => 'Personal', 'business' => 'Business']"
-            wire:model.live.debounce.500ms="donorType"
+            wire:model.live.debounce.500ms="donor.donorType"
         />
     </fieldset>
     <div
         class="donation-widget__business-field-viewport"
         x-bind:class="{
-            'donation-widget__business-field-viewport--expanded': $wire.donorType === 'business',
+            'donation-widget__business-field-viewport--expanded': $wire.donor.donorType === 'business',
         }"
-        x-bind:aria-hidden="($wire.donorType !== 'business').toString()"
-        x-bind:inert="$wire.donorType !== 'business'"
+        x-bind:aria-hidden="($wire.donor.donorType !== 'business').toString()"
+        x-bind:inert="$wire.donor.donorType !== 'business'"
     >
         <div class="donation-widget__business-field">
             <div class="donation-widget__field">
@@ -28,11 +31,14 @@
                 ><input
                     id="companyName"
                     class="form-control"
-                    wire:model.live.debounce.750ms="companyName"
+                    wire:model.live.debounce.750ms="donor.companyName"
                     type="text"
                     autocomplete="organization"
-                    @if ($donorType === 'business') required @endif
+                    @if ($donor->donorType === 'business') required @endif
                 />
+                @error('donor.companyName')
+                    <p class="form-error" role="alert">{{ $message }}</p>
+                @enderror
             </div>
         </div>
     </div>
@@ -42,13 +48,13 @@
             ><input
                 id="firstName"
                 class="form-control"
-                wire:model.live.debounce.750ms="firstName"
+                wire:model.live.debounce.750ms="donor.firstName"
                 type="text"
                 autocomplete="given-name"
                 required
-                aria-invalid="{{ $errors->has('firstName') ? 'true' : 'false' }}"
+                aria-invalid="{{ $errors->has('donor.firstName') ? 'true' : 'false' }}"
             />
-            @error('firstName')
+            @error('donor.firstName')
                 <p class="form-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
@@ -57,13 +63,13 @@
             ><input
                 id="lastName"
                 class="form-control"
-                wire:model.live.debounce.750ms="lastName"
+                wire:model.live.debounce.750ms="donor.lastName"
                 type="text"
                 autocomplete="family-name"
                 required
-                aria-invalid="{{ $errors->has('lastName') ? 'true' : 'false' }}"
+                aria-invalid="{{ $errors->has('donor.lastName') ? 'true' : 'false' }}"
             />
-            @error('lastName')
+            @error('donor.lastName')
                 <p class="form-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
@@ -73,28 +79,28 @@
         ><input
             id="email"
             class="form-control"
-            wire:model.live.debounce.750ms="email"
+            wire:model.live.debounce.750ms="donor.email"
             type="email"
             autocomplete="email"
             @if ($authenticated) readonly @endif
             required
-            aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+            aria-invalid="{{ $errors->has('donor.email') ? 'true' : 'false' }}"
         />
-        @error('email')
+        @error('donor.email')
             <p class="form-error" role="alert">{{ $message }}</p>
         @enderror
     </div>
     <div class="donation-widget__field">
         <label for="country">Country</label
         ><x-dropdown
-            name="country"
+            name="donor.country"
             label="Country"
             placeholder="Select your country"
-            :options="['NL' => 'Netherlands']"
-            wire:model.live.debounce.500ms="country"
+            :options="\App\Support\DonationCountries::options()"
+            wire:model.live.debounce.500ms="donor.country"
             required
         />
-        @error('country')
+        @error('donor.country')
             <p class="form-error" role="alert">{{ $message }}</p>
         @enderror
     </div>
