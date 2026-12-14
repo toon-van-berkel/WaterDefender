@@ -57,10 +57,12 @@
         <p class="activity-page__loading activity-page__loading--idle" role="status" wire:loading.class.remove="activity-page__loading--idle" wire:target="search,typeFilter,clearFilters,gotoPage,nextPage,previousPage">Updating activity…</p>
         <div
             data-activity-results
+            wire:key="activity-results-{{ md5($search . '|' . $typeFilter . '|' . $activities->currentPage()) }}"
+            x-init="$el.classList.add('activity-page__feed--ready', 'activity-page__feed--revealing')"
             @if ($activities->count() > 0) data-has-timeline @endif
             aria-live="polite"
             wire:target="search,typeFilter,clearFilters,gotoPage,nextPage,previousPage"
-            class="activity-page__feed activity-page__feed--observing"
+            class="activity-page__feed"
         >
             @php($activityIndex = 0)
             @forelse ($activityGroups as $date => $items)
@@ -73,6 +75,7 @@
                         class="activity-page__day-title"
                         id="activity-day-{{ $loop->index }}"
                         style="--activity-stagger-index: {{ min($activityIndex, 8) }}"
+                        x-intersect.once="$el.classList.add('activity-page__day-title--revealed')"
                     >
                         @if ($date === 'unknown')
                             Date unavailable
@@ -96,6 +99,7 @@
                                 class="activity-page__item"
                                 wire:key="activity-{{ $activity->id }}"
                                 style="--activity-stagger-index: {{ min($activityIndex++, 8) }}"
+                                x-intersect.once="$el.classList.add('activity-page__item--revealed')"
                             >
                                 <span class="activity-page__icon" aria-hidden="true">
                                     <x-icon :name="$presentation['icon']" size="20" />

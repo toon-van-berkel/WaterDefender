@@ -191,28 +191,27 @@ $activity-node-duration: min(var(--motion-duration-quick), 150ms);
     animation: activity-timeline-draw $activity-timeline-duration var(--motion-easing-emphasized) both;
 }
 
-.activity-page__feed--pending::before {
+.activity-page__feed-wrap--pending .activity-page__feed::before {
     opacity: 0;
     transform: scaleY(0);
+    animation-play-state: paused;
 }
 
-html.activity-feed-animation-ready
-    .activity-page__feed--observing
-    .activity-page__day-title:not(.activity-page__day-title--revealed),
-html.activity-feed-animation-ready
-    .activity-page__feed--observing
-    .activity-page__item:not(.activity-page__item--revealed)
-    .activity-page__entry {
+.activity-page__feed--ready .activity-page__day-title:not(.activity-page__day-title--revealed),
+.activity-page__feed--ready .activity-page__item:not(.activity-page__item--revealed) .activity-page__entry {
     opacity: 0;
     transform: translateX(-14px);
 }
 
-html.activity-feed-animation-ready
-    .activity-page__feed--observing
-    .activity-page__item:not(.activity-page__item--revealed)
-    .activity-page__icon {
+.activity-page__feed--ready .activity-page__item:not(.activity-page__item--revealed) .activity-page__icon {
     opacity: 0;
     transform: scale(0.88);
+}
+
+.activity-page__feed-wrap--pending .activity-page__day-title,
+.activity-page__feed-wrap--pending .activity-page__entry,
+.activity-page__feed-wrap--pending .activity-page__icon {
+    opacity: 0;
 }
 
 .activity-page__item--revealed .activity-page__icon {
@@ -236,13 +235,14 @@ html.activity-feed-animation-ready
     }
 
     .activity-page__feed::before {
+        animation: none;
         opacity: 1;
         transform: none;
     }
 
-    .activity-page__day-title,
-    .activity-page__icon,
-    .activity-page__entry {
+    .activity-page__feed--ready .activity-page__day-title:not(.activity-page__day-title--revealed),
+    .activity-page__feed--ready .activity-page__item:not(.activity-page__item--revealed) .activity-page__entry,
+    .activity-page__feed--ready .activity-page__item:not(.activity-page__item--revealed) .activity-page__icon {
         transition: none;
         opacity: 1;
         transform: none;

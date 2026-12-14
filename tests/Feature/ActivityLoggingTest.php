@@ -141,7 +141,9 @@ it('restricts activity administration, paginates, and renders deleted subjects s
         ->assertSee('wire:key="activity-', false)
         ->assertSee('data-activity-results', false)
         ->assertSee('data-has-timeline', false)
-        ->assertSee('activity-page__feed--observing', false)
+        ->assertSee('x-intersect.once', false)
+        ->assertSee('activity-page__feed--ready', false)
+        ->assertDontSee('IntersectionObserver', false)
         ->assertDontSee('wire:transition', false);
     $activities = Livewire::actingAs($admin)->test(ActivityIndex::class)->instance()->render()->getData()['activities'];
     expect($activities->perPage())->toBe(25)->and($activities->lastPage())->toBe(2);
