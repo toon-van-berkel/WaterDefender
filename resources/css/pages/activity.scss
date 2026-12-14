@@ -1,0 +1,250 @@
+@use '../mixins' as mixins;
+
+$activity-entry-duration: min(var(--motion-duration-standard), 200ms);
+$activity-entry-stagger: 25ms;
+$activity-timeline-duration: 350ms;
+$activity-node-duration: min(var(--motion-duration-quick), 150ms);
+
+.activity-page {
+    @include mixins.stack($gap: var(--spacing-xl));
+
+    width: min(100%, 64rem);
+    margin-inline: auto;
+    color: var(--brand-dark);
+
+    &__header {
+        h1 {
+            margin: 0;
+            font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
+            line-height: var(--line-height-tight);
+            scroll-margin-block-start: calc(var(--navbar-height) + var(--spacing-md));
+        }
+
+        p {
+            margin: var(--spacing-sm) 0 0;
+            color: var(--secondary);
+        }
+    }
+
+    &__filters {
+        @include mixins.flex($align: end, $gap: var(--gap-md));
+
+        flex-wrap: wrap;
+    }
+
+    &__field {
+        @include mixins.stack($gap: var(--gap-xs));
+
+        flex: 1 1 16rem;
+
+        label {
+            font-weight: var(--font-weight-semibold);
+        }
+    }
+
+    &__feed {
+        @include mixins.stack($gap: var(--spacing-xl));
+
+        position: relative;
+        display: grid;
+        grid-template-columns: calc(var(--spacing-lg) * 2) minmax(0, 1fr);
+        column-gap: var(--gap-md);
+
+        &::before {
+            position: absolute;
+            inset-block: calc(var(--font-size-xl) + var(--spacing-md) + var(--spacing-lg)) var(--spacing-lg);
+            inset-inline-start: calc(var(--spacing-lg) - var(--border-width-sm));
+            z-index: 0;
+            width: var(--border-width-md);
+            background: var(--border-light);
+            content: '';
+            opacity: 1;
+            transform: scaleY(1);
+            transform-origin: top;
+        }
+
+        &:not([data-has-timeline])::before {
+            content: none;
+        }
+    }
+
+    &__feed-wrap {
+        position: relative;
+    }
+
+    &__day {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: calc(var(--spacing-lg) * 2) minmax(0, 1fr);
+        column-gap: var(--gap-md);
+    }
+
+    &__loading {
+        position: absolute;
+        z-index: 1;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        margin: 0;
+        padding: var(--spacing-xs) var(--spacing-sm);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+        opacity: 1;
+        transition: opacity var(--transition-fast);
+
+        &--idle {
+            visibility: hidden;
+            opacity: 0;
+        }
+    }
+
+    &__day-title {
+        grid-column: 2;
+        margin-bottom: var(--spacing-md);
+        color: var(--brand-dark);
+        font-size: var(--font-size-xl);
+        line-height: var(--line-height-tight);
+    }
+
+    &__list {
+        @include mixins.stack($gap: var(--spacing-sm));
+        @include mixins.reset-list;
+
+        grid-column: 1 / -1;
+    }
+
+    &__item {
+        @include mixins.grid($columns: calc(var(--spacing-lg) * 2) minmax(0, 1fr), $gap: var(--gap-md), $align: start);
+
+        position: relative;
+        min-width: 0;
+    }
+
+    &__entry {
+        @include mixins.grid($columns: minmax(0, 1fr) auto, $gap: var(--gap-md), $align: start);
+
+        grid-column: 2;
+        min-width: 0;
+
+        padding: var(--card-padding);
+    }
+
+    &__icon {
+        @include mixins.grid($columns: 1fr, $place: center);
+        @include mixins.square(var(--button-min-height));
+
+        position: relative;
+        z-index: 1;
+        justify-self: center;
+        overflow: hidden;
+        border-radius: var(--radius-full);
+        background: var(--brand-dark);
+        color: var(--text);
+    }
+
+    &__title {
+        margin: 0 0 var(--spacing-xs);
+        color: var(--brand-dark);
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-tight);
+    }
+
+    &__description {
+        margin: 0;
+        color: var(--secondary);
+        line-height: var(--line-height-normal);
+    }
+
+    &__time {
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+        white-space: nowrap;
+    }
+
+    &__empty {
+        margin: 0;
+        padding: var(--card-padding);
+        color: var(--secondary-dark);
+    }
+
+    @media (max-width: 768px) {
+        &__entry {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__time {
+            grid-column: 1;
+        }
+    }
+}
+
+@keyframes activity-timeline-draw {
+    from {
+        opacity: 0;
+        transform: scaleY(0);
+    }
+}
+
+.activity-page__feed--revealing::before {
+    animation: activity-timeline-draw $activity-timeline-duration var(--motion-easing-emphasized) both;
+}
+
+.activity-page__feed--pending::before {
+    opacity: 0;
+    transform: scaleY(0);
+}
+
+html.activity-feed-animation-ready
+    .activity-page__feed--observing
+    .activity-page__day-title:not(.activity-page__day-title--revealed),
+html.activity-feed-animation-ready
+    .activity-page__feed--observing
+    .activity-page__item:not(.activity-page__item--revealed)
+    .activity-page__entry {
+    opacity: 0;
+    transform: translateX(-14px);
+}
+
+html.activity-feed-animation-ready
+    .activity-page__feed--observing
+    .activity-page__item:not(.activity-page__item--revealed)
+    .activity-page__icon {
+    opacity: 0;
+    transform: scale(0.88);
+}
+
+.activity-page__item--revealed .activity-page__icon {
+    transition:
+        opacity $activity-node-duration var(--motion-easing-emphasized),
+        transform $activity-node-duration var(--motion-easing-emphasized);
+    transition-delay: calc(min(var(--activity-stagger-index, 0), 8) * $activity-entry-stagger);
+}
+
+.activity-page__day-title--revealed,
+.activity-page__item--revealed .activity-page__entry {
+    transition:
+        opacity $activity-entry-duration var(--motion-easing-emphasized),
+        transform $activity-entry-duration var(--motion-easing-emphasized);
+    transition-delay: calc(min(var(--activity-stagger-index, 0), 8) * $activity-entry-stagger);
+}
+
+@include mixins.reduced-motion {
+    .activity-page__loading {
+        transition: none;
+    }
+
+    .activity-page__feed::before {
+        opacity: 1;
+        transform: none;
+    }
+
+    .activity-page__day-title,
+    .activity-page__icon,
+    .activity-page__entry {
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+}
