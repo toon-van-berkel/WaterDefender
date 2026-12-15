@@ -13,17 +13,22 @@ class StripePaymentService
 {
     public function retrieve(string $sessionId): Session
     {
+        $stripe = $this->client();
+
+        return $stripe->checkout->sessions->retrieve($sessionId, [
+            'expand' => ['payment_intent.payment_method', 'subscription', 'customer'],
+        ]);
+    }
+
+    public function client(): StripeClient
+    {
         $secret = config('services.stripe.secret');
 
         if (! is_string($secret) || $secret === '') {
             throw new RuntimeException('Stripe is not configured.');
         }
 
-        $stripe = new StripeClient($secret);
-
-        return $stripe->checkout->sessions->retrieve($sessionId, [
-            'expand' => ['payment_intent.payment_method'],
-        ]);
+        return new StripeClient($secret);
     }
 
     /** @return array{resumeUrl: ?string, canRetry: bool} */
@@ -35,7 +40,7 @@ class StripePaymentService
         if ($checkout->stripe_checkout_session_id !== $session->id
             || ($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
             || ($metadata['pending_checkout_id'] ?? null) !== $checkout->id
-            || $session->mode !== 'payment'
+            || $session->mode !== ($checkout->frequency === 'monthly' ? 'subscription' : 'payment')
             || $session->amount_total !== $checkout->amount_in_cents
             || strtoupper((string) $session->currency) !== $checkout->currency) {
             throw new RuntimeException('Pending checkout does not match the Stripe session.');
@@ -43,6 +48,10 @@ class StripePaymentService
 
         $resumeUrl = null;
         $canRetry = false;
+
+        if ($checkout->frequency === 'monthly') {
+            return ['resumeUrl' => null, 'canRetry' => false];
+        }
         $intent = $session->payment_intent;
         $intentStatus = $intent instanceof PaymentIntent ? $intent->status : null;
         $retryable = $intent === null || in_array($intentStatus, ['requires_payment_method', 'canceled'], true);

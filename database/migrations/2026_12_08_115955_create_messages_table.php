@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->uuid('chat_uuid')->index();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('sender_name');
             $table->text('body');
-
+            $table->boolean('is_staff')->default(false);
             $table->timestamps();
         });
     }

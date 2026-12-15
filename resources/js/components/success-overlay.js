@@ -23,12 +23,6 @@ function successOverlay() {
             }
         },
 
-        entranceFinished(event) {
-            if (event.animationName !== 'auth-success-content-enter') return;
-
-            this.beginCountdown();
-        },
-
         beginCountdown() {
             if (this.navigating || this.timer) return;
 

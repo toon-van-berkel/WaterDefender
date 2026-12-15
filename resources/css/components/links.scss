@@ -47,8 +47,34 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+.link__underline-wave {
+    opacity: 0;
+    transform-box: view-box;
+    transform: translateX(-30.5556%);
+}
+
+.link--wave:is(:hover, :focus-visible) .link__underline-wave {
+    animation: wave-link-sweep 1400ms linear both;
+}
+
+@keyframes wave-link-sweep {
+    from {
+        opacity: 1;
+        transform: translateX(-30.5556%);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(130.5556%);
+    }
+}
+
+@include mixins.reduced-motion {
     .link--wave .link__arrow {
         transition: none;
+    }
+
+    .link__underline-wave {
+        animation: none;
     }
 }

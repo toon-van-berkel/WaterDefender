@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Role;
+use App\Services\ActivityLogger;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -38,28 +39,39 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable([
-    'name',
-    'email',
-    'password',
-    'is_guest',
-    'first_name',
-    'last_name',
-    'country',
-    'donor_type',
-    'company_name',
-    'residential_address',
-    'residential_postal_code',
-    'place_of_residence',
-    'billing_address',
-    'billing_postal_code',
-    'billing_city',
-])]
+#[Fillable(['name', 'email', 'password', 'roles', 'is_guest'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::created(function (User $user): void {
+            try {
+                if ($user->is_guest) {
+                    app(ActivityLogger::class)->log('user.guest_created', null, $user, 'user.guest_created:'.$user->getKey());
+
+                    return;
+                }
+
+                app(ActivityLogger::class)->log('user.created', $user->getKey(), $user, 'user.created:'.$user->getKey());
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_guest' => 'boolean',
+            'roles' => Role::class,
+        ];
+    }
 
     /**
      * Get the user's initials
@@ -96,13 +108,20 @@ class User extends Authenticatable
         return $this->hasMany(RecurringDonation::class);
     }
 
-    protected function casts(): array
+    public function hasRole(int $roleId): bool
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_guest' => 'boolean',
-            'roles' => Role::class,
-        ];
+        return $this->roles->value === $roleId;
+    }
+
+    /** @return HasMany<ActivityLog, $this> */
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class);
+    }
+
+    /** @return HasMany<EmailLog, $this> */
+    public function emailLogs(): HasMany
+    {
+        return $this->hasMany(EmailLog::class);
     }
 }

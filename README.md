@@ -282,13 +282,13 @@ Use Sandbox credentials for local development.
 Start the Stripe webhook listener in a separate terminal:
 
 ```bash
-stripe listen --forward-to http://localhost:8000/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.payment_failed
+stripe listen --forward-to http://localhost:8000/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,invoice_payment.paid,invoice.payment_failed,customer.subscription.updated,customer.subscription.deleted,charge.refunded,refund.created,refund.updated,refund.failed,charge.dispute.created,charge.dispute.updated,charge.dispute.closed
 ```
 
 When using Laravel Herd, use the following command instead:
 
 ```bash
-stripe listen --forward-to https://waterdefender.test/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.payment_failed
+stripe listen --forward-to https://waterdefender.test/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,invoice_payment.paid,invoice.payment_failed,customer.subscription.updated,customer.subscription.deleted,charge.refunded,refund.created,refund.updated,refund.failed,charge.dispute.created,charge.dispute.updated,charge.dispute.closed
 ```
 
 Copy the webhook signing secret provided by the Stripe CLI
@@ -403,6 +403,33 @@ WaterDefender/
 ├── composer.json
 └── package.json
 ```
+
+### Architecture index
+
+Shared interface components
+
+| Component | Purpose |
+| :-------- | :------ |
+| [Confirmation modal](resources/views/components/confirmation-modal.blade.php) | Use `<x-confirmation-modal>` with `title`, `message`, a Livewire `action` and a trigger label as the slot. Optional labels and `variant="destructive"` customize the dialog. |
+| [Button](resources/views/components/button.blade.php) | Use `<x-button>` for consistent controls, including the `danger` variant. |
+
+### Payment details
+
+The dashboard reuses the [Stripe payment step](resources/views/pages/donations/partials/stripe-payment.blade.php)
+and Checkout Elements in setup mode for SEPA mandates. The
+[recurring donation service](app/Services/StripeRecurringDonationService.php)
+verifies the completed setup and updates only the matching subscription.
+The signed `checkout.session.completed` webhook and the return page share
+this verification. A newer setup supersedes older ones, and the previous
+payment method stays in place until verification succeeds.
+
+### Monthly donation product
+
+Set `STRIPE_MONTHLY_DONATION_PRODUCT_ID` to the ID of an active, permanent
+Stripe product in each environment. Keep it active while subscriptions reference
+it. Checkout and amount changes create monthly EUR prices under this product.
+Amount changes disable prorations and retain the billing schedule. Existing
+subscriptions switch to the permanent product on their next amount change.
 
 ## Configuration
 

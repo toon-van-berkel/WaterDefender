@@ -1,6 +1,6 @@
 import { loadStripe } from '@stripe/stripe-js/pure';
 
-const stripeCheckout = (publishableKey) => {
+const stripeCheckout = (publishableKey, setup = false) => {
     let paymentElement = null;
     let actions = null;
     let billingAddress = null;
@@ -24,7 +24,7 @@ const stripeCheckout = (publishableKey) => {
 
                 if (!stripe || destroyed) return;
 
-                const clientSecret = await this.$wire.donate();
+                const clientSecret = setup ? await this.$wire.startPaymentDetails() : await this.$wire.donate();
 
                 if (destroyed) return;
 
@@ -33,27 +33,32 @@ const stripeCheckout = (publishableKey) => {
                     return;
                 }
 
-                const fullName = [this.$wire.donor.firstName, this.$wire.donor.lastName].join(' ').trim();
+                const donor = setup ? null : this.$wire.donor;
+                const fullName = donor ? [donor.firstName, donor.lastName].join(' ').trim() : '';
 
                 billingAddress = fullName
                     ? {
                           name: fullName,
                           address: {
-                              country: this.$wire.donor.country || 'NL',
+                              country: donor.country || 'NL',
                           },
                       }
                     : null;
 
                 const checkout = stripe.initCheckoutElementsSdk({
                     clientSecret,
-                    defaultValues: {
-                        billingAddress: {
-                            name: fullName || null,
-                            address: {
-                                country: this.$wire.donor.country || 'NL',
-                            },
-                        },
-                    },
+                    ...(donor
+                        ? {
+                              defaultValues: {
+                                  billingAddress: {
+                                      name: fullName || null,
+                                      address: {
+                                          country: donor.country || 'NL',
+                                      },
+                                  },
+                              },
+                          }
+                        : {}),
                 });
 
                 paymentElement = checkout.createPaymentElement({
@@ -106,6 +111,8 @@ const stripeCheckout = (publishableKey) => {
                 if (result.type === 'error') {
                     this.error = result.error.message;
                     this.submitting = false;
+                } else if (setup) {
+                    await this.$wire.finishPaymentDetails();
                 }
             } catch (error) {
                 this.error = String(error);
