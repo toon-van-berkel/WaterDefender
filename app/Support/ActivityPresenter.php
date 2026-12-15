@@ -138,7 +138,7 @@ class ActivityPresenter
 
         $name = trim(($subject->donor_first_name ?? '').' '.($subject->donor_last_name ?? ''));
         $person = $name !== '' ? $name : $subject->donor_email;
-        $paymentMethod = $this->paymentMethod((string) $subject->payment_method);
+        $paymentMethod = $subject->paymentMethodLabel();
         $amount = '€'.number_format((float) $subject->amount, 2);
 
         return $person !== null && $person !== ''
@@ -155,15 +155,5 @@ class ActivityPresenter
         $name = trim($user->name);
 
         return $name !== '' ? $name : $user->email;
-    }
-
-    private function paymentMethod(string $paymentMethod): string
-    {
-        return match (strtolower($paymentMethod)) {
-            'ideal' => 'iDEAL',
-            'card' => 'card',
-            'paypal' => 'PayPal',
-            default => ucfirst($paymentMethod),
-        };
     }
 }

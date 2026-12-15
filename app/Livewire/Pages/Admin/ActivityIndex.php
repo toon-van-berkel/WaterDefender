@@ -88,7 +88,7 @@ class ActivityIndex extends Component
                 ? Carbon::parse($item['activity']->created_at)->toDateString()
                 : 'unknown');
 
-        return view('livewire.pages.admin.activity-index', [
+        return view('pages.admin.activity-index', [
             'activities' => $activities,
             'activityGroups' => $activityGroups,
             'activityTypes' => $activityTypes,

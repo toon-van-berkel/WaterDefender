@@ -8,7 +8,7 @@ $activity-node-duration: min(var(--motion-duration-quick), 150ms);
 .activity-page {
     @include mixins.stack($gap: var(--spacing-xl));
 
-    width: min(100%, 64rem);
+    width: min(100%, 70rem);
     margin-inline: auto;
     color: var(--brand-dark);
 
