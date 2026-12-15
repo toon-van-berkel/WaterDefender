@@ -15,7 +15,7 @@ class EnsureAdministrator
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user() !== null && (int) $request->user()->roles > 0, 403);
+        abort_unless($request->user()?->can('access-support'), 403);
 
         return $next($request);
     }
