@@ -100,13 +100,22 @@ class StripeDonationService
 
     private function adjustedDonation(Refund|Dispute $adjustment): ?Donation
     {
-        $intentId = StripePaymentService::resourceId($adjustment->payment_intent ?? null);
-        $chargeId = StripePaymentService::resourceId($adjustment->charge ?? null);
+        $intentId = $this->id($adjustment->payment_intent ?? null);
+        $chargeId = $this->id($adjustment->charge ?? null);
 
         if ($intentId === null && $chargeId !== null) {
-            $intentId = StripePaymentService::resourceId($this->payments->client()->charges->retrieve($chargeId, [])->payment_intent);
+            $intentId = $this->id($this->payments->client()->charges->retrieve($chargeId, [])->payment_intent);
         }
 
         return $intentId === null ? null : Donation::withTrashed()->where('stripe_payment_intent_id', $intentId)->first();
+    }
+
+    private function id(mixed $resource): ?string
+    {
+        if (is_string($resource)) {
+            return $resource;
+        }
+
+        return is_object($resource) && is_string($resource->id ?? null) ? $resource->id : null;
     }
 }

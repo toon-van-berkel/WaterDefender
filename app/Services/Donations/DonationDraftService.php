@@ -6,16 +6,6 @@ use Illuminate\Support\Arr;
 
 class DonationDraftService
 {
-    /**
-     * @param  array<string, mixed>  $draft
-     * @param  list<string>  $edited
-     */
-    public static function hasFieldValue(array $draft, array $edited, string $field): bool
-    {
-        return array_key_exists($field, $draft)
-            && (($draft[$field] ?? '') !== '' || in_array($field, $edited, true));
-    }
-
     private const RETENTION_MINUTES = 30;
 
     // Only persist the intended form state, not arbitrary Livewire properties.
