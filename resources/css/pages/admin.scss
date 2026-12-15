@@ -1,0 +1,183 @@
+.admin-page {
+    width: min(100%, 64rem);
+    margin-inline: auto;
+    color: var(--brand-dark);
+
+    &__header {
+        margin-bottom: var(--spacing-xl);
+
+        h1,
+        h2,
+        p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
+            line-height: var(--line-height-tight);
+        }
+
+        h2 {
+            font-size: var(--font-size-2xl);
+            line-height: var(--line-height-tight);
+        }
+
+        &--section {
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-xl);
+            border-top: var(--border-width-sm) solid var(--text-dark);
+        }
+
+        p {
+            margin-top: var(--spacing-sm);
+            color: var(--secondary);
+        }
+    }
+
+    &__status {
+        margin: 0 0 var(--spacing-lg);
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-left: var(--border-width-lg) solid var(--brand);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface-highlight);
+        font-weight: var(--font-weight-medium);
+    }
+
+    &__table-wrapper {
+        overflow-x: auto;
+    }
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+    text-align: left;
+
+    th,
+    td {
+        padding: var(--spacing-sm) var(--spacing-md);
+        vertical-align: middle;
+    }
+
+    thead th {
+        background-color: var(--brand-dark);
+        color: var(--text);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    tbody tr {
+        border-bottom: var(--border-width-sm) solid var(--text-dark);
+    }
+
+    tbody tr:hover {
+        background-color: var(--surface-highlight);
+    }
+
+    &__name {
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__muted {
+        color: var(--secondary);
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        white-space: nowrap;
+        gap: var(--gap-sm);
+    }
+
+    &__empty {
+        padding: var(--spacing-xl);
+        color: var(--secondary);
+        text-align: center;
+    }
+}
+
+.role-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-full);
+    background-color: var(--site-shell-background);
+    color: var(--secondary-dark);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+
+    &--support {
+        background-color: var(--surface-highlight);
+        color: var(--brand-dark);
+        box-shadow: inset 0 0 0 var(--border-width-sm) var(--brand);
+    }
+}
+
+
+.admin-stat {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-lg) var(--spacing-xl);
+    border-radius: var(--radius-md);
+    background-color: var(--brand-dark);
+    color: var(--text);
+
+    &__label {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+    }
+
+    &__value {
+        margin: 0;
+        font-size: var(--font-size-2xl);
+        font-weight: var(--font-weight-bold);
+        line-height: var(--line-height-tight);
+    }
+}
+
+
+.admin-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (max-width: 48rem) {
+        grid-template-columns: 1fr;
+    }
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+
+    &__table {
+        grid-column: 1 / -1;
+
+        summary {
+            cursor: pointer;
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .admin-table {
+            min-width: 0;
+            margin-top: var(--spacing-md);
+        }
+    }
+}
+
+.admin-chart {
+    margin: 0;
+    padding: var(--spacing-lg);
+    border: var(--border-width-sm) solid var(--text-dark);
+    border-radius: var(--radius-md);
+
+    &__title {
+        margin-bottom: var(--spacing-md);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__canvas {
+        position: relative;
+        height: 24rem;
+    }
+}

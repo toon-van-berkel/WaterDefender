@@ -1,0 +1,358 @@
+@use '../mixins' as mixins;
+
+.donation-management {
+    min-height: 100vh;
+    padding: var(--spacing-3xl) var(--spacing-lg) var(--spacing-xl);
+    background: var(--surface-light);
+    color: var(--brand-dark);
+
+    &__content {
+        @include mixins.stack($gap: var(--spacing-2xl));
+        max-width: 56rem;
+    }
+
+    &__header h1 {
+        @include mixins.form-title;
+    }
+
+    &__eyebrow {
+        color: var(--brand);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__section {
+        @include mixins.stack($gap: var(--spacing-md));
+
+        h2 {
+            font-size: var(--font-size-2xl);
+            line-height: var(--line-height-tight);
+        }
+    }
+
+    &__card {
+        padding: var(--card-padding);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--brand-dark);
+    }
+
+    &__entry,
+    &__status-row,
+    &__actions,
+    &__filters {
+        @include mixins.flex($align: center, $gap: var(--gap-md));
+        flex-wrap: wrap;
+    }
+
+    &__entry {
+        align-items: flex-start;
+        gap: var(--gap-lg);
+    }
+
+    &__icon {
+        @include mixins.center;
+        @include mixins.square(var(--spacing-3xl));
+        border-radius: var(--radius-lg);
+        background: var(--text-dark);
+    }
+
+    &__details {
+        @include mixins.stack($gap: var(--gap-sm));
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__amount {
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__status {
+        padding: var(--spacing-xs) var(--spacing-md);
+        border-radius: var(--radius-full);
+        background: var(--text-dark);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
+
+        &--active {
+            background: var(--brand);
+        }
+    }
+
+    &__actions,
+    &__filters {
+        align-items: flex-end;
+    }
+
+    &__field {
+        @include mixins.stack($gap: var(--gap-xs));
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__table {
+        overflow-x: auto;
+
+        table {
+            width: 100%;
+            min-width: 32rem;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: var(--font-size-sm);
+        }
+
+        th,
+        td {
+            padding: var(--spacing-md);
+            border-bottom: var(--border-width-sm) solid var(--border-light);
+        }
+
+        thead {
+            background: var(--brand-dark);
+            color: var(--text);
+        }
+    }
+
+    &__year {
+        background: var(--surface-highlight);
+    }
+}
+
+.wave-split--donation .wave-split__content {
+    @include mixins.flex($align: flex-start, $justify: center);
+    align-self: stretch;
+    box-sizing: border-box;
+    min-width: 0;
+    padding-block: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl));
+}
+
+@media (max-width: 1024px) {
+    .wave-split--donation {
+        min-height: 0;
+        overflow: visible;
+
+        .wave-split__background {
+            display: none;
+        }
+
+        .wave-split__panel-shell {
+            min-height: 0;
+            filter: none;
+        }
+
+        .wave-split__panel {
+            display: block;
+            min-height: 0;
+            padding: 0;
+            clip-path: none !important;
+        }
+
+        .wave-split__content {
+            grid-column: 1;
+            width: min(100%, 48rem);
+            min-height: 0;
+            margin-inline: auto;
+            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-3xl)) clamp(var(--spacing-md), 5vw, var(--spacing-2xl))
+                calc(var(--spacing-3xl) + var(--spacing-lg));
+        }
+
+        .multi-step,
+        .multi-step__viewport {
+            overflow-x: clip;
+            overflow-y: visible;
+        }
+
+        .multi-step__viewport {
+            height: auto;
+            max-height: none;
+            scrollbar-gutter: auto;
+        }
+
+        .multi-step__slide[aria-hidden='true'] {
+            max-height: 0;
+            overflow: hidden;
+        }
+    }
+}
+
+.donation-widget {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 36rem;
+    min-width: 0;
+    color: var(--brand-dark);
+
+    &__header {
+        padding-inline: clamp(0px, 1vw, var(--spacing-sm));
+
+        h1 {
+            @include mixins.form-title;
+        }
+    }
+
+    .multi-step__slide h2 {
+        margin: 0;
+        font-size: var(--font-size-2xl);
+        line-height: var(--line-height-tight);
+    }
+
+    &__field {
+        @include mixins.grid($gap: var(--gap-sm));
+        min-width: 0;
+
+        label {
+            font-weight: var(--font-weight-semibold);
+        }
+    }
+
+    &__business-field-viewport {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition:
+            max-height var(--transition-normal),
+            opacity var(--transition-fast);
+
+        &--expanded {
+            max-height: 12rem;
+            opacity: 1;
+        }
+    }
+
+    &__business-field {
+        transform: translateY(-100%);
+        transition: transform var(--transition-normal);
+
+        .donation-widget__field {
+            min-width: 0;
+        }
+    }
+
+    &__business-field-viewport--expanded .donation-widget__business-field {
+        transform: translateY(0);
+    }
+
+    &__business-field-viewport:not(&__business-field-viewport--expanded) {
+        .donation-widget__business-field {
+            transform: translateY(-100%);
+        }
+    }
+
+    &__presets {
+        @include mixins.equal-grid(3);
+
+        button {
+            min-width: 0;
+            padding-inline: var(--spacing-xs);
+
+            &.donation-widget__preset--selected,
+            &.donation-widget__preset--selected:hover,
+            &.donation-widget__preset--selected:focus,
+            &.donation-widget__preset--selected:active,
+            &[aria-pressed='true']:hover,
+            &[aria-pressed='true']:focus,
+            &[aria-pressed='true']:active {
+                background-color: var(--brand-dark);
+                border-color: var(--brand-dark);
+                color: var(--text);
+            }
+        }
+    }
+
+    &__pair {
+        @include mixins.equal-grid(2);
+    }
+
+    &__checkbox {
+        @include mixins.flex($align: center, $gap: var(--gap-sm));
+        margin-bottom: var(--spacing-sm);
+        cursor: pointer;
+    }
+
+    &__muted {
+        display: block;
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    &__summary {
+        @include mixins.grid($gap: var(--gap-sm));
+        padding: var(--spacing-md);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: var(--radius-sm);
+
+        div {
+            @include mixins.flex($justify: space-between, $gap: var(--gap-md));
+        }
+
+        dd {
+            min-width: 0;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__payment {
+        @include mixins.grid($gap: var(--gap-sm));
+
+        legend {
+            margin-bottom: var(--spacing-sm);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        label {
+            @include mixins.flex($align: center, $gap: var(--gap-md));
+            min-height: var(--button-min-height);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+
+            &:has(input:checked) {
+                background: var(--surface-highlight);
+                border-color: var(--brand-dark);
+            }
+
+            &:has(input:disabled) {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+        }
+    }
+
+    &__actions {
+        @include mixins.flex($justify: space-between, $gap: var(--gap-md));
+
+        .cta-button {
+            flex: 1;
+        }
+    }
+
+    &__optional {
+        @include mixins.flex($direction: column, $gap: var(--gap-sm));
+    }
+
+    @media (max-width: 420px) {
+        &__pair {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 360px) {
+        &__actions {
+            flex-direction: column-reverse;
+
+            .cta-button,
+            .alt-button {
+                width: 100%;
+            }
+        }
+    }
+
+    @include mixins.reduced-motion {
+        &__business-field-viewport,
+        &__business-field,
+        &__business-field .donation-widget__field {
+            transition: none;
+        }
+    }
+}

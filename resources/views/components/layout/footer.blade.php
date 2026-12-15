@@ -4,7 +4,7 @@
         <div class="footer__content">
             {{-- Branding --}}
             <div class="footer__brand">
-                <a class="footer__logo-link" href="{{ route('home') }}" aria-label="Water Defender home">
+                <a class="footer__logo-link" href="{{ route('home') }}" wire:navigate aria-label="Water Defender home">
                     <x-svg.full-logo class="footer__logo" aria-hidden="true" focusable="false" />
                 </a>
 
@@ -19,16 +19,16 @@
 
                 <ul class="footer__links">
                     <li>
-                        <a href="{{ route('about') }}">About us</a>
+                        <a href="{{ route('about') }}" wire:navigate>About us</a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#our-mission">Our mission</a>
+                        <a href="{{ route('home') }}#our-mission" wire:navigate>Our mission</a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#impact-title">Our impact</a>
+                        <a href="{{ route('home') }}#impact-title" wire:navigate>Our impact</a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#story-title">Our community</a>
+                        <a href="{{ route('home') }}#story-title" wire:navigate>Our community</a>
                     </li>
                 </ul>
             </nav>
@@ -39,23 +39,27 @@
 
                 <ul class="footer__links">
                     <li>
-                        <a href="{{ route('donations.create') }}">Make a donation</a>
+                        <a href="{{ route('donations.create') }}" wire:navigate.hover>Make a donation</a>
                     </li>
 
                     <li>
-                        <a href="{{ route('register.show') }}">Create an account</a>
+                        <a href="{{ route('register.show') }}" wire:navigate.hover>Create an account</a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#choices-title">Supporter platform</a>
+                        <a href="{{ route('home') }}#choices-title" wire:navigate>Supporter platform</a>
                     </li>
                     <li>
-                        <a href="{{ route('pages.support.faq') }}">FAQ</a>
+                        <a href="{{ route('pages.support.faq') }}" wire:navigate>FAQ</a>
                     </li>
                     <li>
                         @auth
-                            <a href="{{ Route::has('dashboard') ? route('dashboard') : route('profile') }}">Log in</a>
+                            <a
+                                href="{{ auth()->check() ? route('dashboard') : route('login.show') }}"
+                                wire:navigate.hover
+                                >Log in</a
+                            >
                         @else
-                            <a href="{{ route('login.show') }}">Log in</a>
+                            <a href="{{ route('login.show') }}" wire:navigate.hover>Log in</a>
                         @endauth
                     </li>
                 </ul>

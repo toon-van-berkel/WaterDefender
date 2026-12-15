@@ -1,74 +1,108 @@
-@props(['monthlyAmount'])
+@props(['monthlyAmount', 'recurringDonations', 'donationActionError' => null])
 
-<section>
-    <p class="text-sm font-bold text-[#01CBE1]">Donation overview</p>
+<section class="donation-management__section">
+    <h2>Your Active Donations</h2>
+    <p>View and manage your active donations. Keep track of your recurring contributions and manage your monthly donation amount.</p>
 
-    <h2 class="text-3xl font-bold">Your Active Donations</h2>
+    <div class="card donation-management__card">
+        <p><strong>Combined monthly donations</strong></p>
+        <p><span class="donation-management__amount">€{{ number_format($monthlyAmount, 2) }}</span> /month</p>
+    </div>
 
-    <p class="mt-2 mb-6 text-sm text-black">View and manage your active donations. Keep track of your recurring contributions and manage your monthly donation amount.</p>
-
-    <!-- Monthly donation card -->
-    <div class="mb-8 rounded-xl border border-[#003755] bg-white p-6 shadow-sm">
-        <div class="flex flex-wrap items-center gap-6">
-            <div class="flex h-16 w-16 items-center justify-center rounded-xl bg-[#B3C3CB]">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-9 w-9"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="2"
-                >
-                    <rect x="3" y="5" width="18" height="16" rx="2" />
-
-                    <path d="M16 3v4M8 3v4M3 10h18" />
-                </svg>
-            </div>
-
-            <div>
-                <p class="text-sm font-bold">Active monthly donation</p>
-
-                <div class="flex flex-wrap items-center gap-4">
-                    <div>
-                        <span class="text-4xl font-bold"> €{{ number_format($monthlyAmount, 2) }} </span>
-
-                        <span class="text-sm"> /month </span>
+    @forelse ($recurringDonations as $donation)
+        <article class="card donation-management__card" wire:key="recurring-donation-{{ $donation['id'] }}">
+            <div class="donation-management__entry">
+                <span class="donation-management__icon"><x-icon name="wallet" size="36" /></span>
+                <div class="donation-management__details">
+                    <h3>Monthly donation</h3>
+                    <div class="donation-management__status-row">
+                        <p><span class="donation-management__amount">€{{ number_format((float) $donation['amount'], 2) }}</span> /month</p>
+                        <span
+                            class="donation-management__status {{ ! $donation['canceled'] && ! $donation['paused'] && $donation['status'] === 'active' ? 'donation-management__status--active' : '' }}"
+                        >
+                            {{
+                                $donation['canceled']
+                                    ? 'Cancelled'
+                                    : ($donation['paused']
+                                        ? 'Paused'
+                                        : str($donation['status'])->replace('_', ' ')->title())
+                            }}
+                        </span>
                     </div>
 
-                    @if ($monthlyAmount > 0)
-                        <span class="rounded-full bg-[#01CBE1] px-3 py-1 text-xs font-bold"> Active </span>
-
-                    @else
-                        <span class="rounded-full bg-[#B3C3CB] px-3 py-1 text-xs font-bold"> Inactive </span>
+                    @if ($donation['manageable'])
+                        <div class="donation-management__actions">
+                            <label class="donation-management__field" for="amount-{{ $donation['id'] }}">
+                                New monthly amount
+                                <input
+                                    id="amount-{{ $donation['id'] }}"
+                                    class="form-control"
+                                    type="number"
+                                    min="1"
+                                    max="999999.99"
+                                    step="0.01"
+                                    required
+                                    wire:model="amountChanges.{{ $donation['id'] }}"
+                                    aria-invalid="{{ $errors->has('amountChanges.' . $donation['id']) ? 'true' : 'false' }}"
+                                />
+                            </label>
+                            @error('amountChanges.' . $donation['id'])
+                                <p role="alert" class="form-error">{{ $message }}</p>
+                            @enderror
+                            <x-button
+                                size="sm"
+                                wire:click="saveAmount({{ $donation['id'] }})"
+                                wire:loading.attr="disabled"
+                                wire:target="saveAmount"
+                                >Change amount</x-button
+                            >
+                            @if ($donation['paused'])
+                                <x-button
+                                    variant="alt"
+                                    size="sm"
+                                    wire:click="resumeDonation({{ $donation['id'] }})"
+                                    wire:loading.attr="disabled"
+                                    wire:target="resumeDonation"
+                                    >Resume</x-button
+                                >
+                            @else
+                                <x-button
+                                    variant="alt"
+                                    size="sm"
+                                    wire:click="pauseDonation({{ $donation['id'] }})"
+                                    wire:loading.attr="disabled"
+                                    wire:target="pauseDonation"
+                                    >Pause</x-button
+                                >
+                            @endif
+                            <x-button
+                                variant="alt"
+                                size="sm"
+                                wire:click="updatePaymentDetails({{ $donation['id'] }})"
+                                wire:loading.attr="disabled"
+                                wire:target="updatePaymentDetails"
+                                >Update payment details</x-button
+                            >
+                            <x-confirmation-modal
+                                title="Cancel monthly donation?"
+                                message="Cancellation takes effect immediately. No future payments will be collected. A payment already submitted to your bank may still complete."
+                                action="cancelDonation({{ $donation['id'] }})"
+                                confirm-label="Cancel donation"
+                                cancel-label="Keep donation"
+                                variant="destructive"
+                                size="sm"
+                                >Cancel immediately</x-confirmation-modal
+                            >
+                        </div>
                     @endif
                 </div>
-
-                <div class="mt-4 flex flex-wrap gap-3">
-                    <button
-                        type="button"
-                        disabled
-                        class="rounded bg-[#003755] px-6 py-2 text-sm text-white disabled:opacity-50"
-                    >
-                        Change amount
-                    </button>
-
-                    <button
-                        type="button"
-                        disabled
-                        class="rounded border border-[#003755] px-6 py-2 text-sm disabled:opacity-50"
-                    >
-                        Pause
-                    </button>
-
-                    <button
-                        type="button"
-                        disabled
-                        class="rounded border border-[#003755] px-6 py-2 text-sm disabled:opacity-50"
-                    >
-                        Cancel
-                    </button>
-                </div>
             </div>
-        </div>
-    </div>
+        </article>
+    @empty
+        <p>You do not have a monthly donation yet.</p>
+    @endforelse
+
+    @if ($donationActionError)
+        <p role="alert" class="form-error">{{ $donationActionError }}</p>
+    @endif
 </section>
