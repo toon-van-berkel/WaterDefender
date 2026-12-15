@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Dashboard;
 
+use App\Models\Donation;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -11,6 +12,7 @@ use Livewire\Component;
 class ShowDashboard extends Component
 {
     public string $path;
+    public int $donationAmount;
 
     public function boot(): void
     {
@@ -19,6 +21,9 @@ class ShowDashboard extends Component
 
     public function render(): View
     {
+        $userId = auth()->user()->id;
+
+        $this->donationAmount = Donation::where('user_id', $userId)->sum('amount');
         return view('pages.dashboard.show');
     }
 }
