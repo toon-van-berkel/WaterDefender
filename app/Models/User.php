@@ -111,6 +111,8 @@ class User extends Authenticatable
     public function hasRole(int $roleId): bool
     {
         return (int) $this->roles === $roleId;
+    }
+
     /** @return HasMany<ActivityLog, $this> */
     public function activityLogs(): HasMany
     {
