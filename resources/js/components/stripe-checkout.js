@@ -33,13 +33,13 @@ const stripeCheckout = (publishableKey) => {
                     return;
                 }
 
-                const fullName = [this.$wire.firstName, this.$wire.lastName].join(' ').trim();
+                const fullName = [this.$wire.donor.firstName, this.$wire.donor.lastName].join(' ').trim();
 
                 billingAddress = fullName
                     ? {
                           name: fullName,
                           address: {
-                              country: this.$wire.country || 'NL',
+                              country: this.$wire.donor.country || 'NL',
                           },
                       }
                     : null;
@@ -50,7 +50,7 @@ const stripeCheckout = (publishableKey) => {
                         billingAddress: {
                             name: fullName || null,
                             address: {
-                                country: this.$wire.country || 'NL',
+                                country: this.$wire.donor.country || 'NL',
                             },
                         },
                     },

@@ -1,0 +1,101 @@
+<?php
+
+use App\Models\PendingCheckout;
+use App\Services\Donations\DonationDraftService;
+use App\Services\Stripe\StripePaymentService;
+use App\Services\StripeDonationService;
+use Stripe\Checkout\Session;
+
+it('only clears the draft associated with the completed checkout', function () {
+    $drafts = app(DonationDraftService::class);
+    $drafts->save(['amount' => 10]);
+    $drafts->rememberCheckout('cs_test_first');
+    $drafts->save(['amount' => 25]);
+    $drafts->rememberCheckout('cs_test_second');
+
+    $drafts->clearCompleted('cs_test_first');
+    expect($drafts->load())->toBe(['amount' => 25]);
+    $drafts->clearCompleted('cs_test_second');
+    expect($drafts->load())->toBe([]);
+});
+
+it('does not expose results without browser session authorization', function () {
+    $this->get(route('donations.result', ['session_id' => 'cs_test_unknown']))->assertNotFound();
+});
+
+it('clears a paid checkout draft without requesting Stripe again', function () {
+    $this->withoutVite();
+    $pending = PendingCheckout::create([
+        'checkout_scope' => app(DonationDraftService::class)->checkoutScope(),
+        'amount_in_cents' => 1000,
+        'currency' => 'EUR',
+        'snapshot' => ['donor_email' => 'test@example.com'],
+        'stripe_checkout_session_id' => 'cs_test_result_paid',
+        'status' => 'paid',
+        'completed_at' => now(),
+    ]);
+
+    $drafts = app(DonationDraftService::class);
+    $drafts->save(['amount' => 10]);
+    $drafts->rememberCheckout('cs_test_result_paid');
+    $this->mock(StripeDonationService::class)->shouldNotReceive('process');
+
+    $this->withCookie((string) config('session.cookie'), session()->getId())
+        ->get(route('donations.result', ['session_id' => 'cs_test_result_paid']))
+        ->assertOk()->assertViewHas('status', 'paid')->assertSessionMissing('donation.draft.guest');
+
+    expect($pending->refresh()->checkout_scope)->toBeNull();
+});
+
+it('retains the draft when the payment is still pending', function () {
+    $this->withoutVite();
+    PendingCheckout::create([
+        'amount_in_cents' => 1000,
+        'currency' => 'EUR',
+        'snapshot' => ['donor_email' => 'test@example.com'],
+        'stripe_checkout_session_id' => 'cs_test_result_pending',
+    ]);
+
+    $drafts = app(DonationDraftService::class);
+    $drafts->save(['amount' => 10]);
+    $drafts->rememberCheckout('cs_test_result_pending');
+    $this->mock(StripeDonationService::class)->shouldReceive('process')->once()->with('cs_test_result_pending')->andReturnNull();
+
+    $this->mock(StripePaymentService::class)->shouldReceive('recoveryOptions')->once()->andReturn(['resumeUrl' => null, 'canRetry' => true]);
+
+    $this->get(route('donations.result', ['session_id' => 'cs_test_result_pending']))
+        ->assertOk()->assertViewHas('status', 'pending')->assertSessionHas('donation.draft.guest.amount', 10);
+});
+
+it('offers the original bank authentication instead of starting another payment', function () {
+    $this->withoutVite();
+    $pending = PendingCheckout::create([
+        'amount_in_cents' => 2500,
+        'currency' => 'EUR',
+        'snapshot' => ['donor_email' => 'test@example.com'],
+        'stripe_checkout_session_id' => 'cs_test_recovery',
+        'status' => 'pending',
+    ]);
+    app(DonationDraftService::class)->rememberCheckout('cs_test_recovery');
+    $this->mock(StripeDonationService::class)->shouldReceive('process')->once()->with('cs_test_recovery')->andReturnNull();
+    $stripe = $this->partialMock(StripePaymentService::class);
+    $stripe->shouldReceive('retrieve')->once()->with('cs_test_recovery')->andReturn(Session::constructFrom([
+        'id' => 'cs_test_recovery',
+        'mode' => 'payment',
+        'amount_total' => 2500,
+        'currency' => 'eur',
+        'status' => 'open',
+        'payment_status' => 'unpaid',
+        'metadata' => ['flow' => 'waterdefender_donation_v1', 'pending_checkout_id' => $pending->id],
+        'payment_intent' => [
+            'object' => 'payment_intent',
+            'status' => 'requires_action',
+            'next_action' => ['type' => 'redirect_to_url', 'redirect_to_url' => ['url' => 'https://example.com/bank']],
+        ],
+    ]));
+
+    $this->get(route('donations.result', ['session_id' => 'cs_test_recovery']))
+        ->assertOk()->assertViewHas('resumeUrl', 'https://example.com/bank')
+        ->assertViewHas('canRetry', false)->assertSee('Continue payment');
+    expect($pending->refresh()->status)->toBe('pending');
+});

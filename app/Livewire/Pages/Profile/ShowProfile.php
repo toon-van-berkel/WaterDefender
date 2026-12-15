@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages\Profile;
 
+use App\Models\User;
+use App\Support\DonationCountries;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -26,7 +28,10 @@ class ShowProfile extends Component
             return;
         }
 
-        $this->name = trim((string) $user->name);
+        $profileName = trim(
+            trim((string) $user->getAttribute('first_name')).' '.trim((string) $user->getAttribute('last_name')),
+        );
+        $this->name = $profileName !== '' ? $profileName : trim((string) $user->name);
         $this->email = trim((string) $user->email);
         $this->initials = $this->makeInitials($this->name, $this->email);
     }
@@ -54,6 +59,20 @@ class ShowProfile extends Component
 
     public function render(): View
     {
-        return view('pages.profile.show');
+        $user = auth()->user();
+        abort_unless($user instanceof User && ! $user->is_guest, 403);
+        $country = (string) $user->getAttribute('country');
+
+        return view('pages.profile.show', [
+            'countryName' => DonationCountries::options()[$country] ?? '',
+            'donorType' => (string) $user->getAttribute('donor_type'),
+            'companyName' => (string) $user->getAttribute('company_name'),
+            'residentialAddress' => (string) $user->getAttribute('residential_address'),
+            'residentialPostalCode' => (string) $user->getAttribute('residential_postal_code'),
+            'residentialCity' => (string) $user->getAttribute('place_of_residence'),
+            'billingAddress' => (string) $user->getAttribute('billing_address'),
+            'billingPostalCode' => (string) $user->getAttribute('billing_postal_code'),
+            'billingCity' => (string) $user->getAttribute('billing_city'),
+        ]);
     }
 }
