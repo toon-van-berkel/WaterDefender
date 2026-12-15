@@ -36,6 +36,14 @@ class Donation extends Model
 {
     use SoftDeletes;
 
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'ideal' => 'iDEAL',
+            default => ucfirst($this->payment_method ?? 'unknown'),
+        };
+    }
+
     /** @return MorphMany<ActivityLog, $this> */
     public function activities(): MorphMany
     {
