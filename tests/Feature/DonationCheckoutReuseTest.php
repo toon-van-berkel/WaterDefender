@@ -7,14 +7,12 @@ use App\Services\Donations\DonationDraftService;
 use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeCheckoutService;
 use Stripe\Checkout\Session;
+use Tests\Support\StripeCheckoutFixtures;
 
 function reuseTestSession(PendingCheckout $pending, string $status = 'open', string $paymentStatus = 'unpaid', ?string $intentStatus = null): Session
 {
-    return Session::constructFrom([
+    return StripeCheckoutFixtures::createStripeCheckoutSession([
         'id' => $pending->stripe_checkout_session_id ?? 'cs_test_'.$pending->id,
-        'object' => 'checkout.session',
-        'mode' => 'payment',
-        'currency' => 'eur',
         'amount_total' => $pending->amount_in_cents,
         'customer_email' => $pending->snapshot['donor_email'],
         'client_secret' => 'test_client_secret',

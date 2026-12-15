@@ -2,7 +2,7 @@
 
 use App\Models\PendingCheckout;
 use App\Services\Stripe\StripeCheckoutStatusService;
-use Stripe\Checkout\Session;
+use Tests\Support\StripeCheckoutFixtures;
 
 it('tracks unpaid checkout states without recording a donation', function (string $sessionStatus, ?string $intentStatus, string $expected) {
     $pending = PendingCheckout::create([
@@ -12,11 +12,8 @@ it('tracks unpaid checkout states without recording a donation', function (strin
         'stripe_checkout_session_id' => 'cs_test_status',
     ]);
 
-    $session = Session::constructFrom([
+    $session = StripeCheckoutFixtures::createStripeCheckoutSession([
         'id' => 'cs_test_status',
-        'object' => 'checkout.session',
-        'mode' => 'payment',
-        'currency' => 'eur',
         'amount_total' => 1000,
         'payment_status' => 'unpaid',
         'status' => $sessionStatus,
@@ -54,11 +51,8 @@ it('does not downgrade a paid checkout', function () {
         'completed_at' => now(),
     ]);
 
-    $session = Session::constructFrom([
+    $session = StripeCheckoutFixtures::createStripeCheckoutSession([
         'id' => 'cs_test_paid',
-        'object' => 'checkout.session',
-        'mode' => 'payment',
-        'currency' => 'eur',
         'amount_total' => 1000,
         'payment_status' => 'unpaid',
         'status' => 'expired',

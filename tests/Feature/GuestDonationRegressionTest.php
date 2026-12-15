@@ -9,14 +9,12 @@ use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeDonationService;
 use Illuminate\Support\Facades\Mail;
 use Stripe\Checkout\Session;
+use Tests\Support\StripeCheckoutFixtures;
 
 function guestPaidSession(PendingCheckout $checkout): Session
 {
-    return Session::constructFrom([
+    return StripeCheckoutFixtures::createStripeCheckoutSession([
         'id' => $checkout->stripe_checkout_session_id,
-        'object' => 'checkout.session',
-        'mode' => 'payment',
-        'currency' => 'eur',
         'amount_total' => 1000,
         'status' => 'complete',
         'payment_status' => 'paid',
