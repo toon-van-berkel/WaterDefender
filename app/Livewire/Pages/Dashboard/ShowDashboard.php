@@ -12,6 +12,7 @@ use Livewire\Component;
 class ShowDashboard extends Component
 {
     public string $path;
+
     public int $donationAmount;
 
     public function boot(): void
@@ -24,6 +25,7 @@ class ShowDashboard extends Component
         $userId = auth()->user()->id;
 
         $this->donationAmount = Donation::where('user_id', $userId)->sum('amount');
+
         return view('pages.dashboard.show');
     }
 }
