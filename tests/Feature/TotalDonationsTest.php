@@ -1,8 +1,8 @@
 <?php
 
+use App\Livewire\Pages\Admin\ShowAdmin;
 use App\Models\Donation;
 use App\Models\User;
-use App\Livewire\Pages\Admin\ShowAdmin;
 use Livewire\Livewire;
 
 //  The total
@@ -69,7 +69,6 @@ it('blocks support users from the total', function (): void {
 it('sends guests to the login page', function (): void {
     $this->get('/admin')->assertRedirect();
 });
-
 
 // --- The charts ---
 
