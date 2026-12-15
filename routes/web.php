@@ -6,6 +6,8 @@ use App\Http\Controllers\GuestActivationController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Admin\ActivityIndex;
+use App\Livewire\Pages\Admin\ShowAdmin;
+use App\Livewire\Pages\Admin\ShowDonationHistory;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
 use App\Livewire\Pages\Donate\DonationsOverview;
@@ -107,3 +109,13 @@ Route::middleware('auth')->group(function () {
         return response()->json($message->load('user'));
     });
 });
+
+// Admin routes
+Route::livewire('/admin', ShowAdmin::class)
+    ->middleware(['auth', 'can:manage-support-roles'])
+    ->name('admin.show');
+
+Route::livewire('/admin/supporters/{supporter}/donations', ShowDonationHistory::class)
+    ->middleware(['auth', 'can:view-donation-history'])
+    ->withTrashed()
+    ->name('admin.supporters.donations');
