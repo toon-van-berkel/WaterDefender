@@ -8,38 +8,30 @@
                 </div>
             </div>
             <div>
-                <h2 class="font-semibold">{{ $supporter->name }}</h2>
+                <h2 class="font-semibold">{{ ucfirst($supporter->first_name) }} {{ ucfirst($supporter->last_name) }}</h2>
                 <p>Supporter since {{ $supporter->created_at->format('F j, Y') }}</p>
             </div>
         </div>
         <div class="flex flex-row gap-14">
             <p><strong>Email:</strong> {{ $supporter->email }}</p>
-            <p><strong>Phone:</strong> {{ $supporter->phone ?? 'N/A' }}</p>
-            <p><strong>Address:</strong> {{ $supporter->address ?? 'N/A' }}</p>
+            <p><strong>Place of residence:</strong> {{ $supporter->place_of_residence ?? 'N/A' }}</p>
+            <p><strong>Donor type:</strong> {{ ucfirst($supporter->donor_type) ?? 'N/A' }}</p>
+
         </div>
     </div>
     <div class="mb-4">
         <div class="mt-4 flex w-full flex-row text-center">
-            {{--            <div>--}}
-            {{--                <p class="text-lg font-bold">${{ number_format($supporter->donations->sum('amount'), 2) }}</p>--}}
-            {{--                <p>Total donated</p>--}}
-            {{--            </div>--}}
-            {{--            <div>--}}
-            {{--                <p class="text-lg font-bold">{{ $supporter->donations->count() }}</p>--}}
-            {{--                <p>Number of donations</p>--}}
-            {{--            </div>--}}
-            {{-- // NOTE: THIS IS DUMMY DATA PLEASE REPLACE THIS WITH REAL DATA WHEN IMPLEMENTED. --}}
             <div class="w-1/3 border-r border-blue-950 p-6">
-                <p class="text-lg font-bold">$125</p>
+                <p class="text-lg font-bold">${{ number_format($supporter->donations->sum('amount'), 2) }}</p>
                 <p>Total donated</p>
             </div>
             <div class="w-1/3 border-r border-blue-950 p-6">
-                <p class="text-lg font-bold">2</p>
+                <p class="text-lg font-bold">{{ $supporter->donations->count() }}</p>
                 <p>Number of donations</p>
             </div>
             <div class="w-1/3 p-6">
-                <p class="text-lg font-bold">$25</p>
-                <p>Monthly</p>
+                <p class="text-lg font-bold">${{ number_format($supporter->donations->avg('amount'), 2) }}</p>
+                <p>Average donation</p>
             </div>
         </div>
     </div>
@@ -55,16 +47,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="border-t border-blue-950">
-                        <td class="p-4">$25</td>
-                        <td class="p-4">Monthly</td>
-                        <td class="p-4">December 6, 2026</td>
-                    </tr>
-                    <tr class="border-t border-blue-950">
-                        <td class="p-4">$100</td>
-                        <td class="p-4">One time</td>
-                        <td class="p-4">December 2, 2026</td>
-                    </tr>
+                    @foreach ($supporter->donations as $donation)
+                        <tr class="border-t border-blue-950">
+                            <td class="p-4">${{ number_format($donation->amount, 2) }}</td>
+                            <td class="p-4">{{ ucfirst($donation->type) }}</td>
+                            <td class="p-4">{{ $donation->created_at->format('F j, Y') }}</td>
+                        </tr>
+                    @endforeach
                 </tbody>
             </table>
         </div>
