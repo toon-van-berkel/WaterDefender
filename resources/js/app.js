@@ -5,6 +5,8 @@ import './components/success-overlay.js';
 import './components/multi-step.js';
 import './components/stripe-checkout.js';
 import './components/activity-feed.js';
+import './components/activity-feed.js';
+import './components/admin-charts.js';
 
 import './transitions/auth-navigation.js';
 
