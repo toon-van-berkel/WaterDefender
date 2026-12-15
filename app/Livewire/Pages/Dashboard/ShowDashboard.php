@@ -13,7 +13,7 @@ class ShowDashboard extends Component
 {
     public string $path;
 
-    public int $donationAmount;
+    public string $donationAmount;
 
     public function boot(): void
     {
