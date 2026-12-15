@@ -17,29 +17,52 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $first_name
+ * @property string|null $last_name
+ * @property string|null $country
+ * @property string|null $donor_type
+ * @property string|null $company_name
+ * @property string|null $residential_address
+ * @property string|null $residential_postal_code
+ * @property string|null $place_of_residence
+ * @property string|null $billing_address
+ * @property string|null $billing_postal_code
+ * @property string|null $billing_city
  * @property Carbon|null $email_verified_at
- * @property string $password
+ * @property string|null $password
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'is_guest',
+    'first_name',
+    'last_name',
+    'country',
+    'donor_type',
+    'company_name',
+    'residential_address',
+    'residential_postal_code',
+    'place_of_residence',
+    'billing_address',
+    'billing_postal_code',
+    'billing_city',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_guest' => 'boolean',
         ];
     }
 

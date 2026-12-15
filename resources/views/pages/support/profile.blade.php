@@ -28,6 +28,7 @@
             {{--                <p class="text-lg font-bold">{{ $supporter->donations->count() }}</p>--}}
             {{--                <p>Number of donations</p>--}}
             {{--            </div>--}}
+            {{-- // NOTE: THIS IS DUMMY DATA PLEASE REPLACE THIS WITH REAL DATA WHEN IMPLEMENTED. --}}
             <div class="w-1/3 border-r border-blue-950 p-6">
                 <p class="text-lg font-bold">$125</p>
                 <p>Total donated</p>
