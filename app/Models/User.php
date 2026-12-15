@@ -39,7 +39,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable(['name', 'email', 'password', 'roles'])]
+#[Fillable(['name', 'email', 'password', 'roles', 'is_guest'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -110,7 +110,7 @@ class User extends Authenticatable
 
     public function hasRole(int $roleId): bool
     {
-        return (int) $this->roles === $roleId;
+        return $this->roles->value === $roleId;
     }
 
     /** @return HasMany<ActivityLog, $this> */

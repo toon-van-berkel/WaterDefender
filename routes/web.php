@@ -122,4 +122,3 @@ Route::livewire('/admin/supporters/{supporter}/donations', ShowDonationHistory::
     ->middleware(['auth', 'can:view-donation-history'])
     ->withTrashed()
     ->name('admin.supporters.donations');
-    
