@@ -1,0 +1,40 @@
+@use '../mixins' as mixins;
+
+.pagination {
+    @include mixins.stack($align: center, $gap: var(--gap-md));
+
+    margin-block: var(--spacing-lg) var(--spacing-2xl);
+    color: var(--brand-dark);
+
+    &__summary {
+        margin: 0;
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+        text-align: center;
+    }
+
+    &__list {
+        @include mixins.flex($align: center, $justify: center, $gap: var(--gap-xs));
+        @include mixins.reset-list;
+
+        flex-wrap: wrap;
+    }
+
+    &__control {
+        min-width: var(--button-min-height);
+    }
+
+    &__ellipsis {
+        padding-inline: var(--spacing-xs);
+        color: var(--secondary);
+    }
+
+    @media (max-width: 480px) {
+        width: 100%;
+
+        &__list {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+}

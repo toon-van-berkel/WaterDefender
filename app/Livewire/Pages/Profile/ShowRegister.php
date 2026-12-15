@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Profile;
 
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,7 @@ use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\InputBag;
 
 #[Layout('layouts.app'), Title('Register')]
 class ShowRegister extends Component
@@ -29,13 +31,14 @@ class ShowRegister extends Component
 
     public function register(): mixed
     {
-        request()->headers->set('Accept', 'application/json');
         $request = Request::createFrom(request());
+        $request->headers->set('Accept', 'application/json');
+        // Do not mutate the original Livewire request's JSON input bag.
+        $request->setJson(new InputBag);
         $request->replace([
-            'email' => $this->email,
+            'email' => Str::lower(trim($this->email)),
             'password' => $this->password,
         ]);
-        $request->headers->set('Accept', 'application/json');
 
         try {
             app(RegisteredUserController::class)->store(
@@ -50,10 +53,17 @@ class ShowRegister extends Component
         }
 
         $this->password = '';
+        $user = Auth::guard('web')->user();
+
+        // The success overlay is only for a genuinely authenticated account.
+        if (! $user instanceof User || $user->is_guest) {
+            $this->addError('email', 'Your account could not be signed in. Please log in to continue.');
+
+            return null;
+        }
+
         $destination = session()->pull('url.intended', Fortify::redirects('register'));
-        $user = Auth::user();
-        $name = trim((string) $user?->name);
-        $firstName = Str::before($name, ' ');
+        $firstName = Str::before(trim((string) $user->name), ' ');
         $heading = $firstName !== '' ? "Welcome, {$firstName}!" : 'Welcome!';
 
         $this->dispatch(

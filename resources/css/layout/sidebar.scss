@@ -227,7 +227,7 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @include mixins.reduced-motion {
         &,
         :is(a, button) {
             transition: none;

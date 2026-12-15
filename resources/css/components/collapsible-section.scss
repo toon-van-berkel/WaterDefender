@@ -47,7 +47,7 @@
         transform: rotate(-90deg);
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @include mixins.reduced-motion {
         &__content,
         &__content-inner,
         &__trigger svg {

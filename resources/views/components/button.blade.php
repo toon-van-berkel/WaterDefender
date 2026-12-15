@@ -11,7 +11,7 @@
 
 @php
     $variantClass = match ($variant) {
-        'main', 'cta', 'alt', 'ex', 'blank', 'off' => $variant . '-button',
+        'main', 'cta', 'alt', 'ex', 'blank', 'off', 'danger' => $variant . '-button',
         default => 'main-button',
     };
     $sizeClass = in_array($size, ['sm', 'lg'], true) ? 'button--size-' . $size : null;

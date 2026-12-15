@@ -1,12 +1,14 @@
 @use '../mixins' as mixins;
 
+$auth-success-entrance-duration: 700ms;
+
 [x-cloak] {
     display: none;
 }
 
 .auth-success {
     &--leaving {
-        transition: opacity 300ms ease-out;
+        transition: opacity 300ms var(--motion-easing-decelerate);
     }
 
     &--leaving-start {
@@ -40,7 +42,7 @@
         background: var(--surface-light);
         box-shadow: var(--shadow-lg);
         text-align: center;
-        animation: auth-success-expand 700ms ease-out both;
+        animation: auth-success-expand $auth-success-entrance-duration var(--motion-easing-decelerate) both;
     }
 
     &__check-wrap {
@@ -48,7 +50,7 @@
         @include mixins.grid($place: center);
         @include mixins.square(4.25rem);
         margin-bottom: var(--spacing-sm);
-        animation: auth-success-check-rise 700ms ease-out both;
+        animation: auth-success-check-rise $auth-success-entrance-duration var(--motion-easing-decelerate) both;
     }
 
     &__check {
@@ -69,7 +71,7 @@
         border: 2px solid var(--brand-light);
         border-radius: 50%;
         opacity: 0;
-        animation: auth-success-pulse 1200ms 100ms ease-out both;
+        animation: auth-success-pulse 1200ms 100ms var(--motion-easing-decelerate) both;
     }
 
     &__confetti {
@@ -86,7 +88,7 @@
         border-radius: 999px;
         background: var(--brand);
         opacity: 0;
-        animation: auth-success-confetti 950ms 180ms ease-out both;
+        animation: auth-success-confetti 950ms 180ms var(--motion-easing-decelerate) both;
     }
 
     &__confetti i:nth-child(2n) {
@@ -126,7 +128,7 @@
     &__content {
         @include mixins.grid($gap: var(--spacing-sm), $width: 100%);
         justify-items: center;
-        animation: auth-success-content-enter 500ms 250ms ease-out both;
+        animation: auth-success-content-enter 500ms 250ms var(--motion-easing-decelerate) both;
     }
 }
 
@@ -225,7 +227,7 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@include mixins.reduced-motion {
     .auth-success__panel,
     .auth-success__check-wrap,
     .auth-success__pulse,

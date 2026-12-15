@@ -2,84 +2,140 @@
 
 namespace App\Livewire\Pages\Donate;
 
+use App\Exceptions\DonationCheckoutBlocked;
+use App\Livewire\Forms\Donations\BillingDetailsForm;
+use App\Livewire\Forms\Donations\DonationAmountForm;
+use App\Livewire\Forms\Donations\DonorDetailsForm;
+use App\Models\User;
+use App\Services\Donations\DonationCheckoutService;
+use App\Services\Donations\DonationDraftService;
+use App\Services\Donations\DonorProfileService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Stripe\Exception\ApiErrorException;
 
 #[Layout('layouts.app'), Title('Donate')]
 class CreateDonation extends Component
 {
+    public DonationAmountForm $amountForm;
+
+    public DonorDetailsForm $donor;
+
+    public BillingDetailsForm $billing;
+
+    #[Locked]
     public int $step = 1;
-
-    public ?float $amount = 10;
-
-    public string $frequency = 'one_time';
-
-    public string $currency = 'EUR';
-
-    public string $paymentMethod = '';
-
-    public string $donorType = 'personal';
-
-    public string $firstName = '';
-
-    public string $lastName = '';
-
-    public string $email = '';
-
-    public string $country = '';
-
-    public string $companyName = '';
 
     public bool $billingAddressOpen = false;
 
-    public string $address = '';
-
-    public string $postalCode = '';
-
-    public string $city = '';
+    public bool $residentialAddressOpen = false;
 
     public bool $messageOpen = false;
 
-    public string $message = '';
+    public bool $saveProfile = false;
 
-    public bool $createAccount = false;
+    /** @var list<string> */
+    #[Locked]
+    public array $draftEdits = [];
 
     public function mount(): void
     {
-        if (auth()->check()) {
-            $user = auth()->user();
-            $name = explode(' ', trim((string) $user->name), 2);
+        $draft = app(DonationDraftService::class)->load();
+        $this->draftEdits = $draft['_edited'] ?? [];
+        $this->fill(Arr::only($draft, ['billingAddressOpen', 'residentialAddressOpen', 'messageOpen']));
 
-            $this->firstName = $name[0];
-            $this->lastName = $name[1] ?? '';
-            $this->email = (string) $user->email;
+        // Keep existing flat draft keys compatible with the new form objects.
+        foreach ([$this->amountForm, $this->donor, $this->billing] as $form) {
+            $form->fill(Arr::only($draft, array_keys($form->all())));
         }
 
-        $this->restoreDraft();
+        $user = $this->authenticatedUser();
+        $this->donor->prefillProfile($user, $draft);
+        $this->billing->prefillProfile($user, $draft);
+
+        if (! array_key_exists('billingAddressOpen', $draft)) {
+            $this->billingAddressOpen = $this->billing->address !== '' || $this->billing->postalCode !== '' || $this->billing->city !== '';
+        }
+        if (! array_key_exists('residentialAddressOpen', $draft)) {
+            $this->residentialAddressOpen = $this->billing->residentialAddress !== '' || $this->billing->residentialPostalCode !== '' || $this->billing->residentialCity !== '';
+        }
+
+        if (! in_array($this->step, [1, 2, 3], true)) {
+            $this->step = 1;
+        }
+
+        if ($this->step === 3) {
+            try {
+                $this->validateCheckout();
+            } catch (ValidationException) {
+                $this->resetValidation();
+                $this->step = 1;
+            }
+        }
     }
 
-    public function updated(): void
+    public function updated(string $property): void
     {
+        $field = match ($property) {
+            'donor.donorType' => 'donorType',
+            'donor.firstName' => 'firstName',
+            'donor.lastName' => 'lastName',
+            'donor.country' => 'country',
+            'donor.companyName' => 'companyName',
+            'billing.address' => 'address',
+            'billing.postalCode' => 'postalCode',
+            'billing.city' => 'city',
+            'billing.residentialAddress' => 'residentialAddress',
+            'billing.residentialPostalCode' => 'residentialPostalCode',
+            'billing.residentialCity' => 'residentialCity',
+            default => null,
+        };
+
+        if ($field !== null) {
+            $this->draftEdits = array_values(array_unique([...$this->draftEdits, $field]));
+        }
+
+        if ($property === 'billing.sameAsResidence' && $this->billing->sameAsResidence) {
+            $this->residentialAddressOpen = true;
+            $this->draftEdits = [...$this->draftEdits, 'address', 'postalCode', 'city'];
+        }
+
         $this->saveDraft();
     }
 
     public function render(): View
     {
-        return view('pages.donations.create');
+        return view('pages.donations.create', ['visibleSteps' => [1, 2, 3]]);
     }
 
     public function nextStep(): void
     {
+        $user = $this->authenticatedUser();
+        $this->donor->syncIdentity($user);
+
         if ($this->step === 1) {
-            $this->validateDonation();
-            $this->step = auth()->check() ? 3 : 2;
-        } elseif ($this->step === 2 && ! auth()->check()) {
-            $this->validateDetails();
-            $this->step = 3;
-        } else {
+            $this->amountForm->validate();
+            $this->step = 2;
+        } elseif ($this->step === 2) {
+            $this->donor->validate();
+            $this->billing->validate();
+
+            if ($user !== null && $this->saveProfile) {
+                app(DonorProfileService::class)->update(
+                    $user,
+                    [...$this->donor->snapshot($user), ...$this->billing->snapshot()],
+                    $this->profileAddressEdits(),
+                );
+            }
+            $this->saveProfile = false;
             $this->step = 3;
         }
 
@@ -88,132 +144,106 @@ class CreateDonation extends Component
 
     public function previousStep(): void
     {
-        $this->step = $this->step === 3 && ! auth()->check() ? 2 : 1;
-
+        $this->step = $this->step === 3 ? 2 : 1;
+        $this->saveProfile = false;
         $this->saveDraft();
     }
 
-    public function selectPaymentMethod(string $method): void
+    public function donate(): ?string
     {
-        if (in_array($method, ['ideal', 'card', 'other'], true)) {
-            $this->paymentMethod = $method;
-        }
-    }
+        $this->resetErrorBag('payment');
 
-    public function donate(): void
-    {
-        $this->validateDonation();
+        abort_unless($this->step === 3, 403);
+        $user = $this->authenticatedUser();
+        $this->donor->syncIdentity($user);
+        $this->validateCheckout();
 
-        if (! auth()->check()) {
-            $this->validateDetails();
-        }
+        $rateLimitKey = 'stripe-checkout:'.request()->ip();
 
-        $this->validate([
-            'paymentMethod' => ['required', 'in:ideal'],
-        ]);
+        // Limit checkout requests to prevent Stripe API abuse.
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 10)) {
+            $this->addError('payment', 'Too many attempts. Please try again later.');
 
-        session()->forget($this->draftSessionKey());
-
-        $this->redirectRoute('home');
-    }
-
-    public function validateDonation(): void
-    {
-        $this->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
-            'frequency' => ['required', 'in:one_time,monthly'],
-            'currency' => ['required', 'in:EUR'],
-        ]);
-    }
-
-    public function validateDetails(): void
-    {
-        $this->validate([
-            'donorType' => ['required', 'in:personal,business'],
-            'firstName' => ['required', 'string', 'max:100'],
-            'lastName' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255'],
-            'country' => ['required', 'in:NL'],
-            'companyName' => [
-                $this->donorType === 'business' ? 'required' : 'nullable',
-                'string',
-                'max:150',
-            ],
-            'message' => ['nullable', 'string', 'max:500'],
-        ]);
-    }
-
-    protected function restoreDraft(): void
-    {
-        $draft = session()->get($this->draftSessionKey());
-
-        if (! is_array($draft)) {
-            return;
+            return null;
         }
 
-        foreach (array_keys($this->draftData()) as $property) {
-            if (array_key_exists($property, $draft)) {
-                $this->{$property} = $draft[$property];
-            }
-        }
+        RateLimiter::hit($rateLimitKey, 60);
 
-        $this->step = max(1, min($this->step, 3));
-
-        if ($this->step < 3) {
-            return;
-        }
+        $this->saveDraft();
+        $drafts = app(DonationDraftService::class);
 
         try {
-            $this->validateDonation();
-
-            if (! auth()->check()) {
-                $this->validateDetails();
+            $session = app(DonationCheckoutService::class)->start(
+                snapshot: [...$this->donor->snapshot($user), ...$this->billing->snapshot()],
+                amountInCents: (int) round($this->amountForm->amount * 100),
+                createAccount: $user === null && $this->donor->createAccount,
+                user: $user,
+                frequency: $this->amountForm->frequency,
+            );
+        } catch (DonationCheckoutBlocked $exception) {
+            if ($exception->sessionId !== null) {
+                $drafts->allowResult($exception->sessionId);
+                $this->redirectRoute('donations.result', ['session_id' => $exception->sessionId]);
+            } else {
+                $this->addError('payment', $exception->getMessage());
             }
-        } catch (ValidationException) {
-            $this->resetValidation();
-            $this->step = 1;
+
+            return null;
+        } catch (LockTimeoutException) {
+            $this->addError('payment', 'A checkout is already being initialized. Please try again.');
+
+            return null;
+        } catch (ApiErrorException $exception) {
+            report($exception);
+            $this->addError('payment', 'Unable to initialize payment. Please try again.');
+
+            return null;
         }
+
+        $drafts->rememberCheckout($session->id);
+
+        return $session->client_secret;
+    }
+
+    protected function validateCheckout(): void
+    {
+        $this->amountForm->validate();
+        $this->donor->validate();
+        $this->billing->validate();
     }
 
     protected function saveDraft(): void
     {
-        session()->put($this->draftSessionKey(), $this->draftData());
-    }
-
-    protected function draftSessionKey(): string
-    {
-        return 'donation.draft.'.(auth()->id() ?? 'guest');
-    }
-
-    /**
-     * @return array<string, bool|float|int|string|null>
-     */
-    protected function draftData(): array
-    {
-        return [
+        app(DonationDraftService::class)->save([
             'step' => $this->step,
-
-            'amount' => $this->amount,
-            'frequency' => $this->frequency,
-            'currency' => $this->currency,
-            'paymentMethod' => $this->paymentMethod,
-
-            'donorType' => $this->donorType,
-            'firstName' => $this->firstName,
-            'lastName' => $this->lastName,
-            'email' => $this->email,
-            'country' => $this->country,
-            'companyName' => $this->companyName,
-
             'billingAddressOpen' => $this->billingAddressOpen,
-            'address' => $this->address,
-            'postalCode' => $this->postalCode,
-            'city' => $this->city,
-
+            'residentialAddressOpen' => $this->residentialAddressOpen,
             'messageOpen' => $this->messageOpen,
-            'message' => $this->message,
+            ...$this->amountForm->all(),
+            ...$this->donor->all(),
+            ...$this->billing->all(),
+        ], $this->draftEdits);
+    }
 
-            'createAccount' => $this->createAccount,
+    /** @return list<string> */
+    private function profileAddressEdits(): array
+    {
+        $mapping = [
+            'residentialAddress' => 'donor_address',
+            'residentialPostalCode' => 'donor_postal_code',
+            'residentialCity' => 'donor_place_of_residence',
+            'address' => 'billing_address',
+            'postalCode' => 'billing_postal_code',
+            'city' => 'billing_city',
         ];
+
+        return array_values(array_intersect_key($mapping, array_flip($this->draftEdits)));
+    }
+
+    private function authenticatedUser(): ?User
+    {
+        $user = Auth::guard('web')->user();
+
+        return $user instanceof User ? $user : null;
     }
 }

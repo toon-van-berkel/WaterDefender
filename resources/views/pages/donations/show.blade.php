@@ -1,9 +1,27 @@
-<div class="min-h-screen bg-white px-6 pt-24 pb-12 text-[#003755] sm:px-12 lg:px-[12%]">
-    <section class="w-full max-w-4xl">
+<div class="donation-management">
+    <section class="donation-management__content">
         <x-donations.donation-header />
 
-        <x-donations.active-donation :monthly-amount="$monthlyAmount" />
+        @if ($paymentDetailsMessage)
+            <p role="status">{{ $paymentDetailsMessage }}</p>
+        @endif
 
-        <x-donations.donation-history :donations="$donations" />
+        @if ($paymentDetailsFor !== null)
+            <section class="donation-management__section">
+                <h2>Update payment details</h2>
+                @if ($donationActionError)
+                    <p role="alert" class="form-error">{{ $donationActionError }}</p>
+                @endif
+                @include('pages.donations.partials.stripe-payment', ['setup' => true])
+            </section>
+        @else
+            <x-donations.active-donation
+                :monthly-amount="$monthlyAmount"
+                :recurring-donations="$recurringDonations"
+                :donation-action-error="$donationActionError"
+            />
+
+            <x-donations.donation-history :donations="$donations" />
+        @endif
     </section>
 </div>

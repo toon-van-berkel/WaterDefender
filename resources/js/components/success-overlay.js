@@ -23,12 +23,6 @@ function successOverlay() {
             }
         },
 
-        entranceFinished(event) {
-            if (event.animationName !== 'auth-success-content-enter') return;
-
-            this.beginCountdown();
-        },
-
         beginCountdown() {
             if (this.navigating || this.timer) return;
 
@@ -48,7 +42,8 @@ function successOverlay() {
 
             this.navigating = true;
             this.clearTimers();
-            window.Livewire.navigate(this.destination);
+            // Revalidate the authenticated session on a fresh page request.
+            window.location.assign(this.destination);
         },
 
         finish() {
