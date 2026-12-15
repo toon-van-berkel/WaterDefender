@@ -12,6 +12,7 @@
     "dependencies": {
         "@stripe/stripe-js": "^10.5.0",
         "@tailwindcss/vite": "^4.3.5",
+        "chart.js": "^4.6.3",
         "concurrently": "^10.0.7",
         "laravel-vite-plugin": "^3.2",
         "matter-js": "^0.20.0",

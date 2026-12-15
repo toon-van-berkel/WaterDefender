@@ -5,7 +5,7 @@ import './components/sidebar.js';
 import './components/success-overlay.js';
 import './components/multi-step.js';
 import './components/stripe-checkout.js';
-
+import './components/admin-charts.js';
 import './transitions/auth-navigation.js';
 
 import './echo.js';

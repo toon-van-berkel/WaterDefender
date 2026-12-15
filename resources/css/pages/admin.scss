@@ -7,6 +7,7 @@
         margin-bottom: var(--spacing-xl);
 
         h1,
+        h2,
         p {
             margin: 0;
         }
@@ -14,6 +15,17 @@
         h1 {
             font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
             line-height: var(--line-height-tight);
+        }
+
+        h2 {
+            font-size: var(--font-size-2xl);
+            line-height: var(--line-height-tight);
+        }
+
+        &--section {
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-xl);
+            border-top: var(--border-width-sm) solid var(--text-dark);
         }
 
         p {
@@ -124,5 +136,48 @@
         font-size: var(--font-size-2xl);
         font-weight: var(--font-weight-bold);
         line-height: var(--line-height-tight);
+    }
+}
+
+
+.admin-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (max-width: 48rem) {
+        grid-template-columns: 1fr;
+    }
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+
+    &__table {
+        grid-column: 1 / -1;
+
+        summary {
+            cursor: pointer;
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .admin-table {
+            min-width: 0;
+            margin-top: var(--spacing-md);
+        }
+    }
+}
+
+.admin-chart {
+    margin: 0;
+    padding: var(--spacing-lg);
+    border: var(--border-width-sm) solid var(--text-dark);
+    border-radius: var(--radius-md);
+
+    &__title {
+        margin-bottom: var(--spacing-md);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__canvas {
+        position: relative;
+        height: 24rem;
     }
 }
