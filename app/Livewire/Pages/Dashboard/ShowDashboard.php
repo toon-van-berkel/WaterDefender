@@ -13,7 +13,7 @@ class ShowDashboard extends Component
 {
     public string $path;
 
-    public string $donationAmount;
+    public int $donationAmount = 0;
 
     public function boot(): void
     {
@@ -24,7 +24,11 @@ class ShowDashboard extends Component
     {
         $userId = auth()->user()->id;
 
-        $this->donationAmount = Donation::where('user_id', $userId)->sum('amount');
+        $temp = Donation::where('user_id', $userId)->sum('amount');
+
+        if ($temp > 0) {
+            $this->donationAmount = (int) $temp;
+        }
 
         return view('pages.dashboard.show');
     }
