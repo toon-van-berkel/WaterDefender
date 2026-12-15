@@ -19,6 +19,8 @@ it('dispatches login success without a livewire redirect', function (): void {
     $component
         ->assertDispatched('auth-success');
 
+    $this->assertAuthenticatedAs($user, 'web');
+
     expect($component->effects)->not->toHaveKey('redirect');
 });
 

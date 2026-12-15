@@ -48,7 +48,8 @@ function successOverlay() {
 
             this.navigating = true;
             this.clearTimers();
-            window.Livewire.navigate(this.destination);
+            // Revalidate the authenticated session on a fresh page request.
+            window.location.assign(this.destination);
         },
 
         finish() {

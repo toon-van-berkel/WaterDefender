@@ -27,31 +27,7 @@
         </div>
     </section>
 
-    <section class="profile-page__section" aria-labelledby="additional-information-title">
-        <h2 id="additional-information-title">Additional information</h2>
-        <dl class="profile-page__details profile-page__details--additional">
-            <div>
-                <dt>Street address</dt>
-                <dd>Not provided</dd>
-            </div>
-            <div>
-                <dt>Postal code</dt>
-                <dd>Not provided</dd>
-            </div>
-            <div>
-                <dt>City</dt>
-                <dd>Not provided</dd>
-            </div>
-            <div>
-                <dt>Country</dt>
-                <dd>Not provided</dd>
-            </div>
-            <div>
-                <dt>Company name</dt>
-                <dd>Not provided</dd>
-            </div>
-        </dl>
-    </section>
+    @include('pages.profile.partials.addresses')
 
     <section class="profile-page__section" aria-labelledby="privacy-security-title">
         <h2 id="privacy-security-title">Privacy and security</h2>
