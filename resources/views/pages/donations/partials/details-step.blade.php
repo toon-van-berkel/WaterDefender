@@ -106,7 +106,7 @@
     </div>
     @include('pages.donations.partials.optional-details')
     <div class="donation-widget__actions">
-        <button type="button" class="alt-button" wire:click="previousStep">Back</button
-        ><button type="button" class="cta-button" wire:click="nextStep">Continue</button>
+        <x-button variant="alt" wire:click="previousStep">Back</x-button>
+        <x-button variant="cta" wire:click="nextStep">Continue</x-button>
     </div>
 </section>

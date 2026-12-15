@@ -11,7 +11,7 @@
         <x-forms.segmented-control
             name="frequency"
             legend="Donation frequency"
-            :options="['one_time' => 'One-time']"
+            :options="['one_time' => 'One-time', 'monthly' => 'Monthly']"
             wire:model.live.debounce.500ms="amountForm.frequency"
         />
     </fieldset>

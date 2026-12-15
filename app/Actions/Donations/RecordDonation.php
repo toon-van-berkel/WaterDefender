@@ -6,7 +6,6 @@ use App\Models\Donation;
 use App\Models\PendingCheckout;
 use App\Services\ActivityLogger;
 use App\Services\Donations\DonorResolutionService;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -15,29 +14,13 @@ use Stripe\PaymentIntent;
 
 class RecordDonation
 {
-    private const SNAPSHOT_FIELDS = [
-        'donor_first_name',
-        'donor_last_name',
-        'donor_email',
-        'donor_place_of_residence',
-        'donor_address',
-        'donor_postal_code',
-        'donor_country',
-        'donor_type',
-        'donor_company_name',
-        'billing_address',
-        'billing_postal_code',
-        'billing_city',
-        'message',
-    ];
-
     public function __construct(private DonorResolutionService $donors) {}
 
     public function execute(Session $session, PaymentIntent $intent, int $amountInCents, string $donorName): Donation
     {
         return DB::transaction(function () use ($session, $intent, $amountInCents, $donorName) {
             $pending = $this->pendingCheckout($session, $amountInCents);
-            $snapshot = $pending === null ? [] : Arr::only($pending->snapshot, self::SNAPSHOT_FIELDS);
+            $snapshot = $pending === null ? [] : $this->donors->snapshot($pending->snapshot);
 
             $existing = Donation::withTrashed()
                 ->where('stripe_checkout_session_id', $session->id)
@@ -53,7 +36,7 @@ class RecordDonation
 
                 // Recover a snapshot from the transition period without replacing historical data.
                 if ($pending !== null && $pending->completed_at === null && ! $existing->trashed()) {
-                    $stored = Arr::only($existing->getAttributes(), self::SNAPSHOT_FIELDS);
+                    $stored = $this->donors->snapshot($existing->getAttributes());
 
                     if (count(array_filter($stored, static fn ($value) => $value !== null)) === 0) {
                         $existing->update($snapshot);
@@ -71,7 +54,7 @@ class RecordDonation
 
             $user = $this->donors->resolve($session, $donorName, $snapshot);
 
-            $donation = Donation::withTrashed()->firstOrCreate(
+            $donation = $this->store(
                 ['stripe_checkout_session_id' => $session->id],
                 [
                     ...$snapshot,
@@ -83,14 +66,25 @@ class RecordDonation
                 ],
             );
 
-            if ($donation->wasRecentlyCreated) {
-                app(ActivityLogger::class)->log('donation.received', $donation->user_id, $donation, 'donation.received:'.$donation->getKey());
-            }
-
             $this->complete($pending);
 
             return $donation;
         }, 3);
+    }
+
+    /**
+     * @param  array<string, string>  $identity
+     * @param  array<string, mixed>  $attributes
+     */
+    public function store(array $identity, array $attributes): Donation
+    {
+        $donation = Donation::withTrashed()->firstOrCreate($identity, $attributes);
+
+        if ($donation->wasRecentlyCreated) {
+            app(ActivityLogger::class)->log('donation.received', $donation->user_id, $donation, 'donation.received:'.$donation->getKey());
+        }
+
+        return $donation;
     }
 
     private function pendingCheckout(Session $session, int $amountInCents): ?PendingCheckout

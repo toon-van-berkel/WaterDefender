@@ -86,7 +86,8 @@ it('expires the old session before replacing changed checkout data', function (i
     $this->assertDatabaseCount('pending_checkouts', 2);
 })->with([[2500, ''], [1000, 'A new message']]);
 
-it('blocks replacement when payment has started or already completed', function (string $status, string $paymentStatus, string $intentStatus) {
+it('blocks replacement when payment has started or already completed', 
+function (string $status, string $paymentStatus, string $intentStatus) {
     $pending = reuseTestPending();
     $stripe = $this->mock(StripeCheckoutService::class);
     $stripe->shouldNotReceive('create');

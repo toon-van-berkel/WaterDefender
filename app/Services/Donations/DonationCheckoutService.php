@@ -4,6 +4,7 @@ namespace App\Services\Donations;
 
 use App\Exceptions\DonationCheckoutBlocked;
 use App\Models\PendingCheckout;
+use App\Models\RecurringDonation;
 use App\Models\User;
 use App\Services\Stripe\StripeCheckoutStatusService;
 use App\Services\Stripe\StripePaymentService;
@@ -23,8 +24,11 @@ class DonationCheckoutService
     ) {}
 
     /** @param array<string, string|null> $snapshot */
-    public function start(array $snapshot, int $amountInCents, bool $createAccount, ?User $user): Session
+    public function start(array $snapshot, int $amountInCents, bool $createAccount, ?User $user, string $frequency = 'one_time'): Session
     {
+        if (! in_array($frequency, ['one_time', 'monthly'], true)) {
+            throw new InvalidArgumentException('Invalid donation frequency.');
+        }
         $snapshot = array_map(static function (?string $value): ?string {
             $value = trim((string) $value);
 
@@ -47,11 +51,12 @@ class DonationCheckoutService
         $scope = $this->drafts->checkoutScope();
 
         // The database slot survives request failures; the lock serializes Stripe calls.
-        return Cache::lock('donation-checkout:'.$scope, 600)->block(5, function () use ($scope, $snapshot, $amountInCents, $createAccount, $user): Session {
+        return Cache::lock('donation-checkout:'.$scope, 600)->block(5, function () use ($scope, $snapshot, $amountInCents, $createAccount, $user, $frequency): Session {
             $attributes = [
                 'user_id' => $user?->id,
                 'amount_in_cents' => $amountInCents,
                 'currency' => 'EUR',
+                'frequency' => $frequency,
                 'create_account' => $createAccount,
                 'snapshot' => $snapshot,
                 'status' => 'pending',
@@ -63,6 +68,7 @@ class DonationCheckoutService
 
             $unchanged = $pending->amount_in_cents === $amountInCents
                 && $pending->currency === 'EUR'
+                && $pending->frequency === $frequency
                 && $pending->create_account === $createAccount
                 && $storedSnapshot === $snapshot;
 
@@ -72,6 +78,11 @@ class DonationCheckoutService
 
             if ($pending->completed_at !== null || $pending->status === 'paid') {
                 throw new DonationCheckoutBlocked('Please check your previous payment.', $pending->stripe_checkout_session_id);
+            }
+
+            if ($pending->frequency === $frequency && $frequency === 'monthly') {
+                $this->prepareRecurringDonation($pending, $user, $amountInCents);
+                $pending->refresh();
             }
 
             $session = $this->resolveSession($pending, $user);
@@ -97,6 +108,12 @@ class DonationCheckoutService
 
             $this->statuses->sync($session);
 
+            if ($pending->recurring_donation_id !== null) {
+                RecurringDonation::query()->whereKey($pending->recurring_donation_id)
+                    ->whereNull('stripe_subscription_id')
+                    ->update(['status' => 'incomplete_expired']);
+            }
+
             $released = PendingCheckout::query()->whereKey($pending->id)
                 ->where('checkout_scope', $scope)
                 ->whereNull('completed_at')
@@ -114,6 +131,11 @@ class DonationCheckoutService
             if ($replacement->user_id !== $user?->id || $replacement->amount_in_cents !== $amountInCents
                 || $replacement->currency !== 'EUR' || $replacement->create_account !== $createAccount || $replacementSnapshot !== $snapshot) {
                 throw new DonationCheckoutBlocked('Another checkout is being initialized. Please try again.');
+            }
+
+            if ($frequency === 'monthly') {
+                $this->prepareRecurringDonation($replacement, $user, $amountInCents);
+                $replacement->refresh();
             }
 
             $session = $this->resolveSession($replacement, $user);
@@ -147,6 +169,10 @@ class DonationCheckoutService
                 createAccount: $pending->create_account,
                 user: $user,
                 pendingCheckoutId: $pending->id,
+                frequency: $pending->frequency,
+                recurringDonation: $pending->recurring_donation_id === null
+                    ? null
+                    : RecurringDonation::query()->findOrFail($pending->recurring_donation_id),
             );
 
             $pending->update(['stripe_checkout_session_id' => $created->id]);
@@ -170,17 +196,28 @@ class DonationCheckoutService
         $metadata = $session->metadata->toArray();
         $email = $pending->snapshot['donor_email'] ?? null;
 
+        $sessionEmail = $session->customer_email ?? $session->customer_details?->email;
+        if ($sessionEmail === null && is_object($session->customer)) {
+            $sessionEmail = $session->customer->email;
+        }
+
         if ($pending->stripe_checkout_session_id !== $session->id
             || ($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
             || ($metadata['pending_checkout_id'] ?? null) !== $pending->id
-            || $session->mode !== 'payment'
+            || $session->mode !== ($pending->frequency === 'monthly' ? 'subscription' : 'payment')
             || $session->amount_total !== $pending->amount_in_cents
             || strtoupper((string) $session->currency) !== $pending->currency
-            || ! is_string($email) || ! is_string($session->customer_email)
-            || strcasecmp($email, $session->customer_email) !== 0
+            || ! is_string($email) || ! is_string($sessionEmail)
+            || strcasecmp($email, $sessionEmail) !== 0
             || ($metadata['donor_type'] ?? null) !== ($pending->user_id === null ? 'guest' : 'authenticated')
             || ($metadata['user_id'] ?? null) !== ($pending->user_id === null ? null : (string) $pending->user_id)
             || ($metadata['create_account'] ?? null) !== ($pending->create_account ? 'true' : 'false')) {
+            throw new DonationCheckoutBlocked('Unable to verify the existing checkout.');
+        }
+
+        if ($session->mode !== ($pending->frequency === 'monthly' ? 'subscription' : 'payment')
+            || ($pending->frequency === 'monthly'
+                && ($metadata['recurring_donation_id'] ?? null) !== (string) $pending->recurring_donation_id)) {
             throw new DonationCheckoutBlocked('Unable to verify the existing checkout.');
         }
     }
@@ -197,5 +234,24 @@ class DonationCheckoutService
     private function canReplace(Session $session): bool
     {
         return in_array($this->statuses->unpaidStatus($session), ['expired', 'failed'], true);
+    }
+
+    private function prepareRecurringDonation(PendingCheckout $pending, ?User $user, int $amountInCents): void
+    {
+        if ($pending->recurring_donation_id === null) {
+            $recurring = RecurringDonation::query()->create([
+                'user_id' => $user?->id,
+                'amount' => number_format($amountInCents / 100, 2, '.', ''),
+                'status' => 'incomplete',
+                'stripe_customer_id' => $user?->recurringDonations()->whereNotNull('stripe_customer_id')->latest('id')->value('stripe_customer_id'),
+            ]);
+            $pending->update(['recurring_donation_id' => $recurring->id]);
+
+            return;
+        }
+
+        RecurringDonation::query()->whereKey($pending->recurring_donation_id)
+            ->whereNull('stripe_subscription_id')
+            ->update(['amount' => number_format($amountInCents / 100, 2, '.', '')]);
     }
 }

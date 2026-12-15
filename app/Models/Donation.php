@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'payment_method',
     'stripe_checkout_session_id',
     'stripe_payment_intent_id',
+    'stripe_invoice_payment_id',
+    'stripe_invoice_id',
     'confirmation_sent_at',
     'activation_sent_at',
     'donor_first_name',
@@ -36,6 +39,26 @@ class Donation extends Model
 {
     use SoftDeletes;
 
+    public function donationTypeLabel(): string
+    {
+        return match ($this->type) {
+            'one_time' => 'One-time',
+            'monthly' => 'Monthly',
+            default => str((string) $this->type)->replace('_', ' ')->title()->toString() ?: 'Unknown',
+        };
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        return match (strtolower((string) $this->payment_method)) {
+            'ideal' => 'iDEAL',
+            'sepa_debit' => 'SEPA Direct Debit',
+            'card' => 'card',
+            'paypal' => 'PayPal',
+            default => str((string) $this->payment_method)->replace('_', ' ')->title()->toString() ?: 'Unknown',
+        };
+    }
+
     /** @return MorphMany<ActivityLog, $this> */
     public function activities(): MorphMany
     {
@@ -52,6 +75,18 @@ class Donation extends Model
     public function recurringDonation(): BelongsTo
     {
         return $this->belongsTo(RecurringDonation::class);
+    }
+
+    /** @return HasMany<EmailLog, $this> */
+    public function emailLogs(): HasMany
+    {
+        return $this->hasMany(EmailLog::class);
+    }
+
+    /** @return HasMany<DonationAdjustment, $this> */
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(DonationAdjustment::class);
     }
 
     protected function casts(): array

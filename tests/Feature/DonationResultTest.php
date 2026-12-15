@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\PendingCheckout;
+use App\Models\RecurringDonation;
 use App\Services\Donations\DonationDraftService;
 use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeDonationService;
+use App\Services\StripeRecurringDonationService;
 use Stripe\Checkout\Session;
 
 it('only clears the draft associated with the completed checkout', function () {
@@ -65,6 +67,31 @@ it('retains the draft when the payment is still pending', function () {
 
     $this->get(route('donations.result', ['session_id' => 'cs_test_result_pending']))
         ->assertOk()->assertViewHas('status', 'pending')->assertSessionHas('donation.draft.guest.amount', 10);
+});
+
+it('attempts verified invoice recovery for a monthly result', function () {
+    $this->withoutVite();
+    $pending = PendingCheckout::create([
+        'amount_in_cents' => 500,
+        'frequency' => 'monthly',
+        'currency' => 'EUR',
+        'snapshot' => ['donor_email' => 'test@example.com'],
+        'stripe_checkout_session_id' => 'cs_test_monthly_result',
+        'status' => 'processing',
+    ]);
+
+    app(DonationDraftService::class)->rememberCheckout('cs_test_monthly_result');
+    $this->mock(StripeRecurringDonationService::class)
+        ->shouldReceive('processCheckoutSession')->once()
+        ->with('cs_test_monthly_result', true)
+        ->andReturnUsing(function () use ($pending) {
+            $pending->update(['status' => 'paid', 'completed_at' => now()]);
+
+            return new RecurringDonation;
+        });
+
+    $this->get(route('donations.result', ['session_id' => 'cs_test_monthly_result']))
+        ->assertOk()->assertViewHas('status', 'paid');
 });
 
 it('offers the original bank authentication instead of starting another payment', function () {
