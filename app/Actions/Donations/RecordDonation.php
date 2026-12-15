@@ -4,6 +4,7 @@ namespace App\Actions\Donations;
 
 use App\Models\Donation;
 use App\Models\PendingCheckout;
+use App\Services\ActivityLogger;
 use App\Services\Donations\DonorResolutionService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +82,10 @@ class RecordDonation
                     'stripe_payment_intent_id' => $intent->id,
                 ],
             );
+
+            if ($donation->wasRecentlyCreated) {
+                app(ActivityLogger::class)->log('donation.received', $donation->user_id, $donation, 'donation.received:'.$donation->getKey());
+            }
 
             $this->complete($pending);
 

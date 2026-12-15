@@ -124,7 +124,7 @@ html[data-auth-navigation] #nprogress {
     text-align: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@include mixins.reduced-motion {
     [data-auth-transition] .wave-split__panel-shell {
         transform: none !important;
         transition: none !important;

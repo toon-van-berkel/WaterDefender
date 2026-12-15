@@ -99,7 +99,7 @@
         border-color: var(--error-border);
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @include mixins.reduced-motion {
         &__menu--enter,
         &__menu--leave {
             transition: none;

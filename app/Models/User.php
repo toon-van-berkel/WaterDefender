@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\ActivityLogger;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -57,6 +58,23 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected static function booted(): void
+    {
+        static::created(function (User $user): void {
+            try {
+                if ($user->is_guest) {
+                    app(ActivityLogger::class)->log('user.guest_created', null, $user, 'user.guest_created:'.$user->getKey());
+
+                    return;
+                }
+
+                app(ActivityLogger::class)->log('user.created', $user->getKey(), $user, 'user.created:'.$user->getKey());
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -98,5 +116,11 @@ class User extends Authenticatable
     public function recurringDonations(): HasMany
     {
         return $this->hasMany(RecurringDonation::class);
+    }
+
+    /** @return HasMany<ActivityLog, $this> */
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class);
     }
 }

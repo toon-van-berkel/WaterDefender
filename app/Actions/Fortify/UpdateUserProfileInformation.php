@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -40,6 +41,14 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'name' => $input['name'],
                 'email' => $input['email'],
             ])->save();
+        }
+
+        if ($user->wasChanged(['name', 'email'])) {
+            try {
+                app(ActivityLogger::class)->log('user.profile_updated', $user->getKey(), $user);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
         }
     }
 

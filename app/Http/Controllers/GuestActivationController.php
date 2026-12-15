@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Fortify\PasswordValidationRules;
 use App\Models\Donation;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\Donations\DonorProfileService;
 use App\Services\GuestActivationService;
 use Illuminate\Database\Eloquent\Builder;
@@ -85,6 +86,12 @@ class GuestActivationController extends Controller
                 ]);
 
             abort_unless($updated === 1, 403);
+
+            try {
+                app(ActivityLogger::class)->log('user.activated', $user->id, $user, 'user.activated:'.$user->id);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
 
             if ($importDonation !== null) {
                 $currentDonation = $this->eligibleDonation($user, $importDonation->id, lock: true);

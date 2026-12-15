@@ -99,10 +99,6 @@
             max-height: 12rem;
             opacity: 1;
         }
-
-        @media (prefers-reduced-motion: reduce) {
-            transition: none;
-        }
     }
 
     &__business-field {
@@ -116,12 +112,6 @@
 
     &__business-field-viewport--expanded .donation-widget__business-field {
         transform: translateY(0);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        &__business-field {
-            transition: none;
-        }
     }
 
     &__business-field-viewport:not(&__business-field-viewport--expanded) {
@@ -241,7 +231,8 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @include mixins.reduced-motion {
+        &__business-field-viewport,
         &__business-field,
         &__business-field .donation-widget__field {
             transition: none;

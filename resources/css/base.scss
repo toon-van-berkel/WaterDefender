@@ -47,9 +47,9 @@ a:not(
         content: '';
         transform: scaleX(0);
         transform-origin: left center;
-        transition: transform 400ms ease;
+        transition: transform var(--transition-slow);
 
-        @media (prefers-reduced-motion: reduce) {
+        @include mixins.reduced-motion {
             transition: none;
         }
     }

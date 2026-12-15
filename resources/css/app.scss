@@ -4,6 +4,7 @@
 @use './components/buttons';
 @use './components/links';
 @use './components/cards';
+@use './components/pagination';
 @use './components/feature-row';
 @use './components/forms';
 @use './components/dropdown';
@@ -31,3 +32,4 @@
 @use './pages/donation';
 @use './pages/profile';
 @use './pages/information';
+@use './pages/activity';
