@@ -17,19 +17,9 @@ class DonationAmountForm extends Form
     protected function rules(): array
     {
         return [
-            'amount' => self::amountRules(),
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'min:'.(StripeCheckoutService::MINIMUM_AMOUNT / 100), 'max:999999.99'],
             'frequency' => ['required', 'in:one_time,monthly'],
             'currency' => ['required', 'in:EUR'],
-        ];
-    }
-
-    /** @return list<string> */
-    public static function amountRules(): array
-    {
-        return [
-            'required', 'numeric', 'decimal:0,2',
-            'min:'.(StripeCheckoutService::MINIMUM_AMOUNT / 100),
-            'max:'.(StripeCheckoutService::MAXIMUM_AMOUNT / 100),
         ];
     }
 }
