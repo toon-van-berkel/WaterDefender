@@ -13,6 +13,8 @@ class StripeCheckoutService
 {
     public const MINIMUM_AMOUNT = 100;
 
+    public const MAXIMUM_AMOUNT = 99999999;
+
     public function __construct(private StripePaymentService $payments) {}
 
     public function create(

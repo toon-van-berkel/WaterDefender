@@ -11,6 +11,15 @@ use Stripe\StripeClient;
 
 class StripePaymentService
 {
+    public static function resourceId(mixed $resource): ?string
+    {
+        if (is_string($resource)) {
+            return $resource;
+        }
+
+        return is_object($resource) && is_string($resource->id ?? null) ? $resource->id : null;
+    }
+
     public function retrieve(string $sessionId): Session
     {
         $stripe = $this->client();

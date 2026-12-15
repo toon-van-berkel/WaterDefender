@@ -66,10 +66,6 @@ class RecordDonation
                 ],
             );
 
-            if ($donation->wasRecentlyCreated) {
-                app(ActivityLogger::class)->log('donation.received', $donation->user_id, $donation, 'donation.received:'.$donation->getKey());
-            }
-
             $this->complete($pending);
 
             return $donation;

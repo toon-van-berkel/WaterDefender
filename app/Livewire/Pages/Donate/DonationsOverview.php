@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Donate;
 
+use App\Livewire\Forms\Donations\DonationAmountForm;
 use App\Models\Donation;
 use App\Models\User;
 use App\Services\StripeRecurringDonationService;
@@ -111,7 +112,7 @@ class DonationsOverview extends Component
     {
         $field = 'amountChanges.'.$id;
         $validated = $this->validate([
-            $field => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999.99'],
+            $field => DonationAmountForm::amountRules(),
         ]);
 
         $this->performDonationAction(fn (User $user) => $subscriptions->updateAmount($user, $id, (int) round((float) $validated['amountChanges'][$id] * 100)));

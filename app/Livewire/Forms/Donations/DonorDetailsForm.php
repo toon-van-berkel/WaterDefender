@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms\Donations;
 
 use App\Models\User;
+use App\Services\Donations\DonationDraftService;
 use App\Support\DonationCountries;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -47,21 +48,21 @@ class DonorDetailsForm extends Form
             [$firstName, $lastName] = $this->profileNames($user);
 
             // Restore intentional draft edits instead of overwriting them on navigation.
-            if (! $this->hasDraftValue($draft, $edited, 'firstName')) {
+            if (! DonationDraftService::hasFieldValue($draft, $edited, 'firstName')) {
                 $this->firstName = $firstName;
             }
-            if (! $this->hasDraftValue($draft, $edited, 'lastName')) {
+            if (! DonationDraftService::hasFieldValue($draft, $edited, 'lastName')) {
                 $this->lastName = $lastName;
             }
-            if (! $this->hasDraftValue($draft, $edited, 'donorType')) {
+            if (! DonationDraftService::hasFieldValue($draft, $edited, 'donorType')) {
                 $this->donorType = (string) ($user->getAttribute('donor_type') ?: 'personal');
             }
-            if (! $this->hasDraftValue($draft, $edited, 'companyName')) {
+            if (! DonationDraftService::hasFieldValue($draft, $edited, 'companyName')) {
                 $this->companyName = (string) $user->getAttribute('company_name');
             }
         }
 
-        if (! $this->hasDraftValue($draft, $edited, 'country')) {
+        if (! DonationDraftService::hasFieldValue($draft, $edited, 'country')) {
             $country = strtoupper(trim((string) $user?->getAttribute('country')));
             $this->country = array_key_exists($country, DonationCountries::options())
                 ? $country
@@ -69,16 +70,6 @@ class DonorDetailsForm extends Form
         }
 
         $this->syncIdentity($user);
-    }
-
-    /**
-     * @param  array<string, mixed>  $draft
-     * @param  list<string>  $edited
-     */
-    private function hasDraftValue(array $draft, array $edited, string $field): bool
-    {
-        return array_key_exists($field, $draft)
-            && (($draft[$field] ?? '') !== '' || in_array($field, $edited, true));
     }
 
     public function syncIdentity(?User $user): void

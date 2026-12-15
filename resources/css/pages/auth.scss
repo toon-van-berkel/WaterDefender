@@ -81,11 +81,8 @@ html[data-auth-navigation] #nprogress {
     }
 
     &__input {
-        @include mixins.form-control;
-
         &:focus-visible {
             border-color: var(--brand-dark);
-            @include mixins.focus-ring($color: var(--brand-dark), $width: 2px, $offset: 2px);
         }
     }
 
