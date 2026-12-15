@@ -24,9 +24,9 @@
 
 <body class="font-sans antialiased">
     <div class="site-shell">
-        <header class="site-header {{ request()->routeIs('home') ? 'site-header--overlay' : '' }}">
+        <div class="site-header {{ request()->routeIs('home') ? 'site-header--overlay' : '' }}">
             <livewire:components.layout.navbar />
-        </header>
+        </div>
 
         <main class="site-main" id="main-content">{{ $slot }}</main>
 

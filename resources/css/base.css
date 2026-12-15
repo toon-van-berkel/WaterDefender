@@ -1,0 +1,54 @@
+:root {
+    font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+html {
+    scroll-behavior: smooth;
+}
+body {
+    margin: 0;
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+button {
+    cursor: pointer;
+}
+button:disabled {
+    cursor: not-allowed;
+}
+img,
+svg {
+    max-width: 100%;
+}
+:where(h1, h2, h3, p) {
+    margin-block-start: 0;
+}
+h1 {
+    font-size: var(--heading-1-size);
+    line-height: var(--heading-1-line-height);
+}
+h2 {
+    font-size: var(--heading-2-size);
+    line-height: var(--heading-2-line-height);
+}
+h3 {
+    font-size: var(--heading-3-size);
+    line-height: var(--heading-3-line-height);
+}
+:where(a, button, input, select, textarea):focus-visible {
+    outline: var(--border-width-md) solid var(--brand);
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
