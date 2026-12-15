@@ -244,3 +244,14 @@ test('support staff can assign and change the status of a conversation', functio
 
     expect($conversation->fresh()->status)->toBe('pending');
 });
+
+test('support inbox requires a support role or higher', function () {
+    $user = User::factory()->create(['roles' => 0]);
+    $support = User::factory()->create(['roles' => 1]);
+    $admin = User::factory()->create(['roles' => 2]);
+
+    $this->get(route('support.inbox'))->assertRedirect(route('login.show'));
+    $this->actingAs($user)->get(route('support.inbox'))->assertForbidden();
+    $this->actingAs($support)->get(route('support.inbox'))->assertOk();
+    $this->actingAs($admin)->get(route('support.inbox'))->assertOk();
+});
