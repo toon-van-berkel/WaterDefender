@@ -5,21 +5,22 @@ import Chart from 'chart.js/auto';
 const TEAL = '#0a8fa3';
 const ORANGE = '#f47230';
 const TEXT = '#003755';
+const charts = new WeakMap();
 
 const euro = (value) =>
     '€' + Number(value).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('adminCharts', (data) => ({
-        lineChart: null,
-        radarChart: null,
-
         init() {
+            const instances = [];
+            charts.set(this.$el, instances);
+
             Chart.defaults.color = TEXT;
             Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
 
             // Chart 1: total per month, area filled under the line
-            this.lineChart = new Chart(this.$refs.line, {
+            instances.push(new Chart(this.$refs.line, {
                 type: 'line',
                 data: {
                     labels: data.labels,
@@ -51,10 +52,10 @@ document.addEventListener('alpine:init', () => {
                         x: { grid: { display: false } },
                     },
                 },
-            });
+            }));
 
             // Chart 2: months around the outside, personal vs business inside
-            this.radarChart = new Chart(this.$refs.radar, {
+            instances.push(new Chart(this.$refs.radar, {
                 type: 'radar',
                 data: {
                     labels: data.labels.map((label) => label.split(' ')[0]),
@@ -92,12 +93,12 @@ document.addEventListener('alpine:init', () => {
                         r: { beginAtZero: true, ticks: { display: false } },
                     },
                 },
-            });
+            }));
         },
 
         destroy() {
-            this.lineChart?.destroy();
-            this.radarChart?.destroy();
+            charts.get(this.$el)?.forEach((chart) => chart.destroy());
+            charts.delete(this.$el);
         },
     }));
 });
