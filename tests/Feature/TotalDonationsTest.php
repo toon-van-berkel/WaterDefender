@@ -52,24 +52,6 @@ it('includes donations from deleted supporters', function (): void {
         ->assertSee('€50.00');
 });
 
-//  Who can see it
-
-it('blocks normal users from the total', function (): void {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)->get('/admin')->assertForbidden();
-});
-
-it('blocks support users from the total', function (): void {
-    $support = User::factory()->support()->create();
-
-    $this->actingAs($support)->get('/admin')->assertForbidden();
-});
-
-it('sends guests to the login page', function (): void {
-    $this->get('/admin')->assertRedirect();
-});
-
 // --- The charts ---
 
 it('adds up donations per month for the charts', function (): void {

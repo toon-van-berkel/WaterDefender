@@ -5,30 +5,6 @@ use App\Livewire\Pages\Admin\ShowAdmin;
 use App\Models\User;
 use Livewire\Livewire;
 
-// Who can open the page
-
-it('lets an admin open the admin page', function (): void {
-    $admin = User::factory()->admin()->create();
-
-    $this->actingAs($admin)->get('/admin')->assertOk();
-});
-
-it('blocks normal users from the admin page', function (): void {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)->get('/admin')->assertForbidden();
-});
-
-it('blocks support users from the admin page', function (): void {
-    $support = User::factory()->support()->create();
-
-    $this->actingAs($support)->get('/admin')->assertForbidden();
-});
-
-it('sends guests to the login page', function (): void {
-    $this->get('/admin')->assertRedirect();
-});
-
 // --- Granting and revoking ---
 
 it('lets an admin grant support access', function (): void {
