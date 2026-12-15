@@ -178,6 +178,7 @@ class CreateDonation extends Component
                 amountInCents: (int) round($this->amountForm->amount * 100),
                 createAccount: $user === null && $this->donor->createAccount,
                 user: $user,
+                frequency: $this->amountForm->frequency,
             );
         } catch (DonationCheckoutBlocked $exception) {
             if ($exception->sessionId !== null) {

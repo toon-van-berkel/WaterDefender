@@ -18,8 +18,7 @@ class DonationAmountForm extends Form
     {
         return [
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:'.(StripeCheckoutService::MINIMUM_AMOUNT / 100), 'max:999999.99'],
-            // Recurring donations remain disabled until Stripe subscriptions are supported.
-            'frequency' => ['required', 'in:one_time'],
+            'frequency' => ['required', 'in:one_time,monthly'],
             'currency' => ['required', 'in:EUR'],
         ];
     }

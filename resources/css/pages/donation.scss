@@ -1,5 +1,122 @@
 @use '../mixins' as mixins;
 
+.donation-management {
+    min-height: 100vh;
+    padding: var(--spacing-3xl) var(--spacing-lg) var(--spacing-xl);
+    background: var(--surface-light);
+    color: var(--brand-dark);
+
+    &__content {
+        @include mixins.stack($gap: var(--spacing-2xl));
+        max-width: 56rem;
+    }
+
+    &__header h1 {
+        @include mixins.form-title;
+    }
+
+    &__eyebrow {
+        color: var(--brand);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__section {
+        @include mixins.stack($gap: var(--spacing-md));
+
+        h2 {
+            font-size: var(--font-size-2xl);
+            line-height: var(--line-height-tight);
+        }
+    }
+
+    &__card {
+        padding: var(--card-padding);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--brand-dark);
+    }
+
+    &__entry,
+    &__status-row,
+    &__actions,
+    &__filters {
+        @include mixins.flex($align: center, $gap: var(--gap-md));
+        flex-wrap: wrap;
+    }
+
+    &__entry {
+        align-items: flex-start;
+        gap: var(--gap-lg);
+    }
+
+    &__icon {
+        @include mixins.center;
+        @include mixins.square(var(--spacing-3xl));
+        border-radius: var(--radius-lg);
+        background: var(--text-dark);
+    }
+
+    &__details {
+        @include mixins.stack($gap: var(--gap-sm));
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__amount {
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__status {
+        padding: var(--spacing-xs) var(--spacing-md);
+        border-radius: var(--radius-full);
+        background: var(--text-dark);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
+
+        &--active {
+            background: var(--brand);
+        }
+    }
+
+    &__actions,
+    &__filters {
+        align-items: flex-end;
+    }
+
+    &__field {
+        @include mixins.stack($gap: var(--gap-xs));
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__table {
+        overflow-x: auto;
+
+        table {
+            width: 100%;
+            min-width: 32rem;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: var(--font-size-sm);
+        }
+
+        th,
+        td {
+            padding: var(--spacing-md);
+            border-bottom: var(--border-width-sm) solid var(--border-light);
+        }
+
+        thead {
+            background: var(--brand-dark);
+            color: var(--text);
+        }
+    }
+
+    &__year {
+        background: var(--surface-highlight);
+    }
+}
+
 .wave-split--donation .wave-split__content {
     @include mixins.flex($align: flex-start, $justify: center);
     align-self: stretch;

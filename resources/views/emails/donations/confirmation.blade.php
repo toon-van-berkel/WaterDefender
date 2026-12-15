@@ -8,9 +8,9 @@ Thank you for supporting WaterDefender and helping us protect our waterways.
 <x-mail::panel>
 **Donation amount:** €{{ number_format((float) $donation->amount, 2) }}
 
-**Donation type:** One-time
+**Donation type:** {{ $donation->donationTypeLabel() }}
 
-**Payment method:** iDEAL / Wero
+**Payment method:** {{ $donation->paymentMethodLabel() }}
 
 **Payment status:** Paid
 

@@ -3,6 +3,7 @@
 namespace App\Services\Stripe;
 
 use App\Models\PendingCheckout;
+use App\Models\RecurringDonation;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Stripe\Checkout\Session;
@@ -29,7 +30,7 @@ class StripeCheckoutStatusService
             $pending->stripe_checkout_session_id !== $session->id
             || $pending->amount_in_cents !== $session->amount_total
             || $pending->currency !== strtoupper((string) $session->currency)
-            || $session->mode !== 'payment'
+            || $session->mode !== ($pending->frequency === 'monthly' ? 'subscription' : 'payment')
         ) {
             throw new RuntimeException('Pending checkout does not match the Stripe session.');
         }
@@ -45,6 +46,13 @@ class StripeCheckoutStatusService
             ->whereNull('completed_at')
             ->whereIn('status', ['pending', 'processing'])
             ->update(['status' => $status]);
+
+        if ($pending->frequency === 'monthly' && in_array($status, ['expired', 'failed'], true)) {
+            RecurringDonation::query()
+                ->whereKey($pending->recurring_donation_id)
+                ->whereNull('stripe_subscription_id')
+                ->update(['status' => 'incomplete_expired']);
+        }
     }
 
     public function unpaidStatus(Session $session): ?string
@@ -54,6 +62,14 @@ class StripeCheckoutStatusService
         }
 
         $intent = $session->payment_intent;
+
+        if ($session->mode === 'subscription') {
+            return match ($session->status) {
+                'expired' => 'expired',
+                'complete' => 'processing',
+                default => null,
+            };
+        }
 
         return match ($session->status) {
             'expired' => $intent === null || ($intent instanceof PaymentIntent
