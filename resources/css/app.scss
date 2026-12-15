@@ -26,6 +26,7 @@
 @use './layout/sidebar';
 @use './layout/navbar';
 @use './layout/footer';
+@use './layout/support-chat';
 
 @use './pages/home';
 @use './pages/about';
@@ -33,5 +34,6 @@
 @use './pages/donation';
 @use './pages/profile';
 @use './pages/information';
+@use './pages/support-inbox';
 @use './pages/admin';
 @use './pages/activity';

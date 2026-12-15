@@ -30,10 +30,9 @@
                         </td>
                         <td>{{ $user->email }}</td>
                         <td>
-                            <span @class([
-                                'role-badge',
-                                'role-badge--support' => $user->roles === \App\Enums\Role::Support,
-                            ])>
+                            <span
+                                @class(['role-badge', 'role-badge--support' => $user->roles === \App\Enums\Role::Support])
+                            >
                                 {{ $user->roles->name }}
                             </span>
                         </td>
@@ -49,11 +48,7 @@
                                         Revoke support
                                     </x-button>
                                 @else
-                                    <x-button
-                                        variant="main"
-                                        size="sm"
-                                        wire:click="grantSupport({{ $user->id }})"
-                                    >
+                                    <x-button variant="main" size="sm" wire:click="grantSupport({{ $user->id }})">
                                         Grant support
                                     </x-button>
                                 @endif

@@ -39,23 +39,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable([
-    'name',
-    'email',
-    'password',
-    'is_guest',
-    'first_name',
-    'last_name',
-    'country',
-    'donor_type',
-    'company_name',
-    'residential_address',
-    'residential_postal_code',
-    'place_of_residence',
-    'billing_address',
-    'billing_postal_code',
-    'billing_city',
-])]
+#[Fillable(['name', 'email', 'password', 'roles', 'is_guest'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -122,6 +106,11 @@ class User extends Authenticatable
     public function recurringDonations(): HasMany
     {
         return $this->hasMany(RecurringDonation::class);
+    }
+
+    public function hasRole(int $roleId): bool
+    {
+        return $this->roles->value === $roleId;
     }
 
     /** @return HasMany<ActivityLog, $this> */
