@@ -34,7 +34,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $email_verified_at
  * @property string|null $password
  * @property string|null $remember_token
- * @property Role|null $roles
+ * @property Role $roles
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
