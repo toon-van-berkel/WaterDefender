@@ -1,23 +1,19 @@
 @use '../mixins' as mixins;
 
-html,
-.sidebar-content {
+html {
     scrollbar-color: var(--border-light) var(--background);
     scrollbar-width: thin;
 }
 
-html::-webkit-scrollbar,
-.sidebar-content::-webkit-scrollbar {
+html::-webkit-scrollbar {
     width: 8px;
 }
 
-html::-webkit-scrollbar-track,
-.sidebar-content::-webkit-scrollbar-track {
+html::-webkit-scrollbar-track {
     background: var(--background);
 }
 
-html::-webkit-scrollbar-thumb,
-.sidebar-content::-webkit-scrollbar-thumb {
+html::-webkit-scrollbar-thumb {
     background-color: var(--border-light);
     border: 2px solid var(--background);
     border-radius: var(--radius-full);
