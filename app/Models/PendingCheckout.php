@@ -13,6 +13,8 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property int|null $user_id
  * @property int $amount_in_cents
+ * @property string $frequency
+ * @property int|null $recurring_donation_id
  * @property string $currency
  * @property string|null $checkout_scope
  * @property string $status
@@ -25,6 +27,8 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'user_id',
     'amount_in_cents',
+    'frequency',
+    'recurring_donation_id',
     'currency',
     'create_account',
     'status',
@@ -43,6 +47,12 @@ class PendingCheckout extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<RecurringDonation, $this> */
+    public function recurringDonation(): BelongsTo
+    {
+        return $this->belongsTo(RecurringDonation::class);
     }
 
     protected function casts(): array

@@ -86,28 +86,29 @@ it('expires the old session before replacing changed checkout data', function (i
     $this->assertDatabaseCount('pending_checkouts', 2);
 })->with([[2500, ''], [1000, 'A new message']]);
 
-it('blocks replacement when payment has started or already completed', function (string $status, string $paymentStatus, string $intentStatus) {
-    $pending = reuseTestPending();
-    $stripe = $this->mock(StripeCheckoutService::class);
-    $stripe->shouldNotReceive('create');
-    $stripe->shouldNotReceive('expire');
-    $this->mock(StripePaymentService::class)->shouldReceive('retrieve')->once()
-        ->with('cs_test_existing')->andReturn(reuseTestSession($pending, $status, $paymentStatus, $intentStatus));
+it('blocks replacement when payment has started or already completed',
+    function (string $status, string $paymentStatus, string $intentStatus) {
+        $pending = reuseTestPending();
+        $stripe = $this->mock(StripeCheckoutService::class);
+        $stripe->shouldNotReceive('create');
+        $stripe->shouldNotReceive('expire');
+        $this->mock(StripePaymentService::class)->shouldReceive('retrieve')->once()
+            ->with('cs_test_existing')->andReturn(reuseTestSession($pending, $status, $paymentStatus, $intentStatus));
 
-    try {
-        app(DonationCheckoutService::class)->start(['donor_email' => 'donor@example.com'], 2500, false, null);
-        $this->fail('A new checkout must not be created.');
-    } catch (DonationCheckoutBlocked $exception) {
-        expect($exception->sessionId)->toBe('cs_test_existing');
-    }
+        try {
+            app(DonationCheckoutService::class)->start(['donor_email' => 'donor@example.com'], 2500, false, null);
+            $this->fail('A new checkout must not be created.');
+        } catch (DonationCheckoutBlocked $exception) {
+            expect($exception->sessionId)->toBe('cs_test_existing');
+        }
 
-    expect($pending->refresh()->checkout_scope)->not->toBeNull();
-    $this->assertDatabaseCount('pending_checkouts', 1);
-})->with([
-    ['open', 'unpaid', 'requires_action'],
-    ['complete', 'unpaid', 'processing'],
-    ['complete', 'paid', 'succeeded'],
-]);
+        expect($pending->refresh()->checkout_scope)->not->toBeNull();
+        $this->assertDatabaseCount('pending_checkouts', 1);
+    })->with([
+        ['open', 'unpaid', 'requires_action'],
+        ['complete', 'unpaid', 'processing'],
+        ['complete', 'paid', 'succeeded'],
+    ]);
 
 it('does not replace a checkout when expiration fails', function () {
     $pending = reuseTestPending();

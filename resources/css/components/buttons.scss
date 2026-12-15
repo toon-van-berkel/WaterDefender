@@ -53,6 +53,15 @@
     @include mixins.button(var(--button-off-background), var(--button-off-color), var(--button-off-border));
 }
 
+.danger-button {
+    @include mixins.button(
+        var(--error-background),
+        var(--text),
+        $hover-background: var(--error-background),
+        $hover-border: var(--error-border)
+    );
+}
+
 .button-full-width {
     width: 100%;
 }

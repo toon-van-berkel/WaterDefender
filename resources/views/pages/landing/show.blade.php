@@ -24,15 +24,8 @@
                     <span>More about Water Defender</span>
                     <span class="link__arrow" aria-hidden="true">&rarr;</span>
                     <svg class="link__underline" viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                        <defs>
-                            <linearGradient class="link__gradient" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
-                                <stop class="link__gradient-navy-start" offset="0%" />
-                                <stop class="link__gradient-turquoise-start" offset="0%" />
-                                <stop class="link__gradient-turquoise-end" offset="0%" />
-                                <stop class="link__gradient-navy-end" offset="0%" />
-                            </linearGradient>
-                        </defs>
                         <path d="M0 12 H360" />
+                        <path class="link__underline-wave" d="M-110 12 C-55 12 -55 7.5 0 12 S55 16.5 110 12" />
                     </svg>
                 </a>
             </div>

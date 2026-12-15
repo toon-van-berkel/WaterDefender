@@ -6,13 +6,14 @@ use App\Models\PendingCheckout;
 use App\Services\Donations\DonationDraftService;
 use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeDonationService;
+use App\Services\StripeRecurringDonationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Throwable;
 
 class DonationResultController extends Controller
 {
-    public function __invoke(Request $request, DonationDraftService $drafts, StripeDonationService $payments, StripePaymentService $stripe): Response
+    public function __invoke(Request $request, DonationDraftService $drafts, StripeDonationService $payments, StripePaymentService $stripe, StripeRecurringDonationService $recurring): Response
     {
         $sessionId = $request->query('session_id');
 
@@ -28,7 +29,11 @@ class DonationResultController extends Controller
         if ($checkout->status !== 'paid' || $checkout->completed_at === null) {
             try {
                 // The webhook may not have arrived yet; verify through the existing payment service.
-                $payments->process($sessionId);
+                if ($checkout->frequency === 'monthly') {
+                    $recurring->processCheckoutSession($sessionId, recoverPayment: true);
+                } else {
+                    $payments->process($sessionId);
+                }
             } catch (Throwable $exception) {
                 report($exception);
                 $unavailable = true;
@@ -52,7 +57,7 @@ class DonationResultController extends Controller
 
         $recovery = ['resumeUrl' => null, 'canRetry' => false];
 
-        if (! $paid && ! $unavailable && in_array($checkout->status, ['pending', 'failed', 'expired'], true)) {
+        if (! $paid && ! $unavailable && $checkout->frequency !== 'monthly' && in_array($checkout->status, ['pending', 'failed', 'expired'], true)) {
             try {
                 $recovery = $stripe->recoveryOptions($checkout, $sessionId);
             } catch (Throwable $exception) {

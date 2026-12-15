@@ -2,8 +2,10 @@
 @use './base';
 
 @use './components/buttons';
+@use './components/confirmation-modal';
 @use './components/links';
 @use './components/cards';
+@use './components/pagination';
 @use './components/feature-row';
 @use './components/forms';
 @use './components/dropdown';
@@ -32,3 +34,4 @@
 @use './pages/profile';
 @use './pages/information';
 @use './pages/admin';
+@use './pages/activity';

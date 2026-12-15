@@ -30,5 +30,6 @@ class GuestUserService
                 'is_guest' => true,
             ],
         );
+
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\Role;
+use App\Services\ActivityLogger;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -59,7 +60,33 @@ use Illuminate\Support\Str;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, Notifiable;
+
+    protected static function booted(): void
+    {
+        static::created(function (User $user): void {
+            try {
+                if ($user->is_guest) {
+                    app(ActivityLogger::class)->log('user.guest_created', null, $user, 'user.guest_created:'.$user->getKey());
+
+                    return;
+                }
+
+                app(ActivityLogger::class)->log('user.created', $user->getKey(), $user, 'user.created:'.$user->getKey());
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_guest' => 'boolean',
+        ];
+    }
 
     /**
      * Get the user's initials
@@ -96,13 +123,15 @@ class User extends Authenticatable
         return $this->hasMany(RecurringDonation::class);
     }
 
-    protected function casts(): array
+    /** @return HasMany<ActivityLog, $this> */
+    public function activityLogs(): HasMany
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'is_guest' => 'boolean',
-            'roles' => Role::class,
-        ];
+        return $this->hasMany(ActivityLog::class);
+    }
+
+    /** @return HasMany<EmailLog, $this> */
+    public function emailLogs(): HasMany
+    {
+        return $this->hasMany(EmailLog::class);
     }
 }

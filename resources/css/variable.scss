@@ -90,11 +90,21 @@
     --shadow-xl: 0 16px 32px rgb(0 0 0 / 30%);
     --shadow-brand: 0 0 16px rgb(1 203 225 / 25%);
 
-    /* Transitions */
-    --transition-fast: 150ms ease;
-    --transition-normal: 250ms ease;
-    --transition-slow: 400ms ease;
-    --transition-wave: 550ms ease;
+    /* Motion */
+    --motion-duration-quick: 150ms;
+    --motion-duration-standard: 250ms;
+    --motion-duration-slow: 400ms;
+    --motion-duration-emphasized: 550ms;
+    --motion-easing-standard: ease;
+    --motion-easing-decelerate: ease-out;
+    --motion-easing-continuous: ease-in-out;
+    --motion-easing-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Backwards-compatible transition shorthands */
+    --transition-fast: var(--motion-duration-quick) var(--motion-easing-standard);
+    --transition-normal: var(--motion-duration-standard) var(--motion-easing-standard);
+    --transition-slow: var(--motion-duration-slow) var(--motion-easing-standard);
+    --transition-wave: var(--motion-duration-emphasized) var(--motion-easing-standard);
 
     /* Font sizes */
     --font-size-xs: 0.75rem;

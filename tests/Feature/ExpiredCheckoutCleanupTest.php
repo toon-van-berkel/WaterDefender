@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\PendingCheckout;
+use App\Models\RecurringDonation;
 use App\Services\Donations\ExpiredCheckoutCleanup;
 use App\Services\Stripe\StripePaymentService;
 use Stripe\Checkout\Session;
@@ -98,4 +99,35 @@ it('does not query Stripe for recent or completed checkouts', function () {
     $checkout->forceFill(['created_at' => now()->subDays(8), 'completed_at' => now(), 'status' => 'paid'])->save();
     $this->artisan('donations:cleanup-checkouts')->assertSuccessful();
     expect($checkout->refresh()->snapshot)->not->toBeEmpty();
+});
+
+it('marks a recurring donation incomplete when its expired Checkout is purged', function () {
+    $recurring = RecurringDonation::query()->create(['amount' => '10.00', 'status' => 'incomplete']);
+    $checkout = PendingCheckout::query()->create([
+        'recurring_donation_id' => $recurring->id,
+        'amount_in_cents' => 1000,
+        'currency' => 'EUR',
+        'frequency' => 'monthly',
+        'status' => 'pending',
+        'checkout_scope' => str_repeat('b', 64),
+        'snapshot' => ['donor_email' => 'donor@example.com'],
+        'stripe_checkout_session_id' => 'cs_test_monthly_expired',
+    ]);
+    $checkout->forceFill(['created_at' => now()->subDays(8)])->save();
+    $session = Session::constructFrom([
+        'id' => $checkout->stripe_checkout_session_id,
+        'object' => 'checkout.session',
+        'mode' => 'subscription',
+        'currency' => 'eur',
+        'amount_total' => 1000,
+        'status' => 'expired',
+        'payment_status' => 'unpaid',
+        'metadata' => ['flow' => 'waterdefender_donation_v1', 'pending_checkout_id' => $checkout->id],
+        'payment_intent' => null,
+    ]);
+    $this->mock(StripePaymentService::class)->shouldReceive('retrieve')->once()
+        ->with($checkout->stripe_checkout_session_id)->andReturn($session);
+
+    expect(app(ExpiredCheckoutCleanup::class)->purge($checkout))->toBeTrue()
+        ->and($recurring->refresh()->status)->toBe('incomplete_expired');
 });

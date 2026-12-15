@@ -3,6 +3,7 @@
 namespace App\Services\Donations;
 
 use App\Models\PendingCheckout;
+use App\Models\RecurringDonation;
 use App\Services\Stripe\StripeCheckoutStatusService;
 use App\Services\Stripe\StripePaymentService;
 use Illuminate\Support\Facades\Cache;
@@ -37,7 +38,7 @@ class ExpiredCheckoutCleanup
             if ($session->id !== $checkout->stripe_checkout_session_id
                 || ($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
                 || ($metadata['pending_checkout_id'] ?? null) !== $checkout->id
-                || $session->mode !== 'payment'
+                || $session->mode !== ($checkout->frequency === 'monthly' ? 'subscription' : 'payment')
                 || $session->amount_total !== $checkout->amount_in_cents
                 || strtoupper((string) $session->currency) !== $checkout->currency) {
                 throw new RuntimeException('Pending checkout does not match the Stripe session.');
@@ -70,6 +71,12 @@ class ExpiredCheckoutCleanup
                     'checkout_scope' => null,
                     'status' => $status,
                 ]);
+
+                if ($current->frequency === 'monthly') {
+                    RecurringDonation::query()->whereKey($current->recurring_donation_id)
+                        ->whereNull('stripe_subscription_id')
+                        ->update(['status' => 'incomplete_expired']);
+                }
 
                 return true;
             }, 3);

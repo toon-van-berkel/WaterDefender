@@ -7,6 +7,7 @@ use App\Http\Controllers\StripeWebhookController;
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Admin\ShowAdmin;
 use App\Livewire\Pages\Admin\ShowDonationHistory;
+use App\Livewire\Pages\Admin\ActivityIndex;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
 use App\Livewire\Pages\Donate\DonationsOverview;
@@ -44,6 +45,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/donations', DonationsOverview::class)
         ->name('dashboard.donations');
 });
+
+Route::get('/admin/activity', ActivityIndex::class)
+    ->middleware(['auth', 'admin'])
+    ->name('admin.activity');
 
 Route::view('/privacy-policy', 'pages.information', ['title' => 'Privacy Policy'])
     ->name('privacy-policy');
