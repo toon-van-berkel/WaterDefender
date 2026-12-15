@@ -1,0 +1,102 @@
+.admin-page {
+    width: min(100%, 64rem);
+    margin-inline: auto;
+    color: var(--brand-dark);
+
+    &__header {
+        margin-bottom: var(--spacing-xl);
+
+        h1,
+        p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
+            line-height: var(--line-height-tight);
+        }
+
+        p {
+            margin-top: var(--spacing-sm);
+            color: var(--secondary);
+        }
+    }
+
+    &__status {
+        margin: 0 0 var(--spacing-lg);
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-left: var(--border-width-lg) solid var(--brand);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface-highlight);
+        font-weight: var(--font-weight-medium);
+    }
+
+    &__table-wrapper {
+        overflow-x: auto;
+    }
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+    text-align: left;
+
+    th,
+    td {
+        padding: var(--spacing-sm) var(--spacing-md);
+        vertical-align: middle;
+    }
+
+    thead th {
+        background-color: var(--brand-dark);
+        color: var(--text);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    tbody tr {
+        border-bottom: var(--border-width-sm) solid var(--text-dark);
+    }
+
+    tbody tr:hover {
+        background-color: var(--surface-highlight);
+    }
+
+    &__name {
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__muted {
+        color: var(--secondary);
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        white-space: nowrap;
+        gap: var(--gap-sm);
+    }
+
+    &__empty {
+        padding: var(--spacing-xl);
+        color: var(--secondary);
+        text-align: center;
+    }
+}
+
+.role-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-full);
+    background-color: var(--site-shell-background);
+    color: var(--secondary-dark);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+
+    &--support {
+        background-color: var(--surface-highlight);
+        color: var(--brand-dark);
+        box-shadow: inset 0 0 0 var(--border-width-sm) var(--brand);
+    }
+}
