@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\Role;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Carbon\CarbonImmutable;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureGates();
 
         Event::listen(Login::class, function (Login $event): void {
             if (! $event->user instanceof User) {
@@ -89,5 +92,17 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    protected function configureGates(): void
+    {
+        Gate::define('manage-support-roles', fn (User $user): bool => $user->roles === Role::Admin
+        );
+
+        Gate::define('access-support', fn (User $user): bool => in_array($user->roles, [Role::Support, Role::Admin], true)
+        );
+
+        Gate::define('view-donation-history', fn (User $user): bool => $user->roles === Role::Admin);
+
     }
 }

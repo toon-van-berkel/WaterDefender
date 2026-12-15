@@ -6,6 +6,8 @@ use App\Http\Controllers\GuestActivationController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Livewire\Pages\About\ShowAbout;
 use App\Livewire\Pages\Admin\ActivityIndex;
+use App\Livewire\Pages\Admin\ShowAdmin;
+use App\Livewire\Pages\Admin\ShowDonationHistory;
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\CreateDonation;
 use App\Livewire\Pages\Donate\DonationsOverview;
@@ -89,3 +91,35 @@ Route::view('/logout', 'pages.user.logout')
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+// Live Chat routes
+Route::middleware('auth')->group(function () {
+    Route::get('/chat', function () {
+        $messages = Message::with('user')->latest()->take(50)->get()->reverse();
+
+        return view('chat', compact('messages'));
+    })->name('chat');
+
+    Route::post('/chat', function (Request $request) {
+        $request->validate(['body' => 'required|string|max:1000']);
+
+        $message = $request->user()->messages()->create([
+            'body' => $request->body,
+        ]);
+
+        broadcast(new MessageSent($message))->toOthers();
+
+        return response()->json($message->load('user'));
+    });
+});
+
+// Admin routes
+Route::livewire('/admin', ShowAdmin::class)
+    ->middleware(['auth', 'can:manage-support-roles'])
+    ->name('admin.show');
+
+Route::livewire('/admin/supporters/{supporter}/donations', ShowDonationHistory::class)
+    ->middleware(['auth', 'can:view-donation-history'])
+    ->withTrashed()
+    ->name('admin.supporters.donations');
+    
