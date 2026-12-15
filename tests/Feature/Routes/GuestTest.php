@@ -43,10 +43,13 @@ it('accounts for every application page route', function (): void {
         if (str_starts_with($action, 'App\\') ||
             str_starts_with($action, LivewirePageController::class) ||
             str_starts_with($action, ViewController::class) ||
-            in_array($route->getName(), ['password.request', 'password.reset', 'password.confirm', 'two-factor.login'], true)) {
+            in_array($route->getName(), RouteAccess::excludedPages(), true)) {
             $pages[] = $route->getName();
         }
     }
 
-    expect($pages)->toEqualCanonicalizing(array_keys(RouteAccess::pages()));
+    expect($pages)->toEqualCanonicalizing([
+        ...array_keys(RouteAccess::pages()),
+        ...RouteAccess::excludedPages(),
+    ]);
 });

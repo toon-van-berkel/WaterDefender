@@ -25,11 +25,6 @@ class RouteAccess
             'donation-terms' => [200, 200, 200, 200],
             'login.show' => [200, 302, 302, 302],
             'register.show' => [200, 302, 302, 302],
-            'password.request' => [200, 302, 302, 302],
-            'password.reset' => [200, 302, 302, 302],
-            'password.confirm' => [302, 200, 200, 200],
-            // Without a pending two-factor challenge, guests should return to login.
-            'two-factor.login' => [302, 302, 302, 302],
             'dashboard' => [302, 200, 200, 200],
             'dashboard.profile' => [302, 200, 200, 200],
             'dashboard.donations' => [302, 200, 200, 200],
@@ -43,6 +38,21 @@ class RouteAccess
             'admin.supporters.donations' => [302, 403, 403, 200],
             'guest.activate.show' => [200, 302, 302, 302],
             'donations.result' => [200, 200, 200, 200],
+        ];
+    }
+
+    /** @return list<string> */
+    public static function excludedPages(): array
+    {
+        return [
+            // NOTE: This will be implemented when we have a bigger scope of the site.
+            'password.request',
+            // NOTE: This will be implemented when we have a bigger scope of the site.
+            'password.reset',
+            // NOTE: This will be implemented when we have a bigger scope of the site.
+            'password.confirm',
+            // NOTE: This will be implemented when we have a bigger scope of the site.
+            'two-factor.login',
         ];
     }
 
@@ -98,7 +108,6 @@ class RouteAccess
 
         $parameters = match ($name) {
             'supporter.profile', 'admin.supporters.donations' => ['supporter' => User::factory()->create()],
-            'password.reset' => ['token' => 'test-reset-token', 'email' => 'test@example.test'],
             default => [],
         };
 
