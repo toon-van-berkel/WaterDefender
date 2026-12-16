@@ -58,6 +58,9 @@ class UserDirectory extends Component
     public ?int $disablingUserId = null;
 
     #[Locked]
+    public ?int $activatingUserId = null;
+
+    #[Locked]
     public ?int $adminPermissionUserId = null;
 
     #[Locked]
@@ -226,6 +229,35 @@ class UserDirectory extends Component
         $this->disablingUserId = null;
     }
 
+    public function requestActivate(int $userId): void
+    {
+        Gate::authorize('manage-support-roles');
+        $user = User::onlyTrashed()->findOrFail($userId);
+        $this->authorize('disable', $user);
+        $this->activatingUserId = $user->id;
+    }
+
+    public function cancelActivate(): void
+    {
+        $this->activatingUserId = null;
+    }
+
+    public function confirmActivate(): void
+    {
+        Gate::authorize('manage-support-roles');
+        abort_if($this->activatingUserId === null, 404);
+
+        DB::transaction(function (): void {
+            $user = User::onlyTrashed()->lockForUpdate()->findOrFail($this->activatingUserId);
+            $this->authorize('disable', $user);
+            $user->restore();
+            app(ActivityLogger::class)->log('user.activated', (int) auth()->id(), $user);
+            session()->flash('status', "{$user->name}'s account has been activated.");
+        });
+
+        $this->activatingUserId = null;
+    }
+
     public function confirmDisable(): void
     {
         Gate::authorize('manage-support-roles');
@@ -266,6 +298,7 @@ class UserDirectory extends Component
                 fn (Role $role): bool => $this->manage || ! in_array($role, [Role::Support, Role::Admin], true),
             )),
             'disablingUser' => $this->disablingUserId === null ? null : User::find($this->disablingUserId),
+            'activatingUser' => $this->activatingUserId === null ? null : User::onlyTrashed()->find($this->activatingUserId),
         ])->title($this->manage ? 'Manage users' : 'Search Supporters');
     }
 }
