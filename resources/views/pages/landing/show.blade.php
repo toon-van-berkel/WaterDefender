@@ -158,7 +158,7 @@
                 <x-feature-row label="02" title="See your contribution" :reverse="true">
                     <x-slot:visual>
                         <div class="feature-row__visual feature-row__visual--playground">
-                            <x-playground :donated-amount="3333" width="100%" height="360px" />
+                            <x-playground :donated-amount="3333" :example="true" />
                         </div>
                     </x-slot:visual>
                     Make the role of your support easier to understand by seeing how individual contributions connect to

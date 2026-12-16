@@ -63,12 +63,9 @@ class ShowRegister extends Component
         }
 
         $destination = session()->pull('url.intended', Fortify::redirects('register'));
-        $firstName = Str::before(trim((string) $user->name), ' ');
-        $heading = $firstName !== '' ? "Welcome, {$firstName}!" : 'Welcome!';
-
         $this->dispatch(
             'auth-success',
-            heading: $heading,
+            heading: 'Welcome!',
             description: 'Your account has been created successfully.',
             destination: url($destination),
         );

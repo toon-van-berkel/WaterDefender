@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Donation;
 use App\Models\PendingCheckout;
+use App\Services\DonationReceiptService;
 use App\Services\Donations\DonationDraftService;
 use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeDonationService;
@@ -66,12 +68,57 @@ class DonationResultController extends Controller
             }
         }
 
+        $confirmationSent = false;
+        $receiptDonation = null;
+
+        if ($paid && ($checkout->frequency !== 'monthly' || $checkout->recurring_donation_id !== null)) {
+            $donation = Donation::query()
+                ->where('user_id', $checkout->user_id)
+                ->when($checkout->frequency === 'monthly',
+                    fn ($query) => $query->where('recurring_donation_id', $checkout->recurring_donation_id)->oldest(),
+                    fn ($query) => $query->where('stripe_checkout_session_id', $sessionId))
+                ->first();
+
+            $confirmationSent = $donation?->confirmation_sent_at !== null;
+            if ($donation !== null && $request->user()?->can('view', $donation)
+                && app(DonationReceiptService::class)->canGenerate($donation)) {
+                $receiptDonation = $donation;
+            }
+        }
+
+        $status = $paid ? 'paid' : ($unavailable || $checkout->status === 'paid' ? 'unavailable' : $checkout->status);
+
         return response()->view('pages.donations.result', [
             'title' => 'Donation result',
-            'status' => $paid ? 'paid' : ($unavailable || $checkout->status === 'paid' ? 'unavailable' : $checkout->status),
+            'status' => $status,
+            ...$this->statusContent($status, $recovery['resumeUrl'], $recovery['canRetry']),
             'amountInCents' => $checkout->amount_in_cents,
+            'frequency' => $checkout->frequency,
+            'confirmationSent' => $confirmationSent,
+            'receiptDonation' => $receiptDonation,
             ...$recovery,
         ])->header('Cache-Control', 'no-store, private')
             ->header('Referrer-Policy', 'no-referrer');
+    }
+
+    /** @return array{heading: string, description: string, statusLabel: string} */
+    private function statusContent(string $status, ?string $resumeUrl, bool $canRetry): array
+    {
+        $recoveryDescription = match (true) {
+            $resumeUrl !== null => 'Your bank authentication is not complete. Continue your existing payment below.',
+            $canRetry => 'Your payment has not been completed. You can return to the donation form.',
+            default => 'We have not confirmed this payment yet. Please check the status before starting another donation.',
+        };
+
+        [$heading, $description, $statusLabel] = match ($status) {
+            'paid' => ['Thank you for your donation!', 'Together, we can make a difference. Thank you for supporting WaterDefender and our mission to protect our waters.', 'Paid'],
+            'processing' => ['Your payment is being processed', $recoveryDescription, 'Processing'],
+            'failed' => ['Your payment was unsuccessful', 'This checkout was not completed successfully. Your donation has not been recorded.', 'Failed'],
+            'expired' => ['Your checkout has expired', 'This checkout was not completed successfully. Your donation has not been recorded.', 'Expired'],
+            'pending' => ['Your payment is not complete', $recoveryDescription, 'Pending'],
+            default => ['Unable to verify your payment', $recoveryDescription, 'Unverified'],
+        };
+
+        return compact('heading', 'description', 'statusLabel');
     }
 }

@@ -3,11 +3,12 @@
 use App\Models\Donation;
 use App\Models\User;
 use App\Services\GuestActivationService;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\URL;
 
 it('imports only a reviewed eligible donation into a guest profile with explicit consent', function () {
     $user = User::factory()->create(['name' => 'Guest Donor', 'is_guest' => true, 'password' => null]);
-    $user->forceFill(['first_name' => 'Existing', 'country' => 'BE'])->save();
+    $user->forceFill(['first_name' => 'Guest', 'last_name' => 'Donor', 'country' => 'BE'])->save();
     $donation = Donation::create([
         'user_id' => $user->id, 'amount' => '10.00', 'type' => 'one_time', 'payment_method' => 'ideal',
         'stripe_checkout_session_id' => 'cs_import_ok', 'stripe_payment_intent_id' => 'pi_import_ok',
@@ -21,15 +22,20 @@ it('imports only a reviewed eligible donation into a guest profile with explicit
         'user' => $user->id,
         'emailHash' => GuestActivationService::emailHash($user),
     ]);
-    $review = $this->get($url)->assertOk()->assertSee('Reviewed Company')->assertSee('Office road 9');
-    preg_match('/name="import_token" value="([^"]+)"/', $review->getContent(), $token);
+    $this->get($url)->assertOk()->assertDontSee('Reviewed Company')->assertDontSee('Office road 9');
+    $snapshot = Arr::only($donation->fresh()->getAttributes(), [
+        'donor_first_name', 'donor_last_name', 'donor_email', 'donor_place_of_residence',
+        'donor_address', 'donor_postal_code', 'donor_country', 'donor_type',
+        'donor_company_name', 'billing_address', 'billing_postal_code', 'billing_city',
+    ]);
+    $token = hash_hmac('sha256', $donation->id.'|'.json_encode($snapshot, JSON_THROW_ON_ERROR), (string) config('app.key'));
 
     $this->post($url, [
-        'password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!',
-        'import_donor_information' => '1', 'donation_id' => $donation->id, 'import_token' => $token[1],
+        'first_name' => 'Guest', 'last_name' => 'Donor', 'password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!',
+        'import_donor_information' => '1', 'donation_id' => $donation->id, 'import_token' => $token,
     ])->assertRedirect(route('login.show'));
 
-    expect($user->refresh()->getAttribute('first_name'))->toBe('Existing')
+    expect($user->refresh()->getAttribute('first_name'))->toBe('Guest')
         ->and($user->getAttribute('country'))->toBe('BE')
         ->and($user->name)->toBe('Guest Donor')
         ->and($user->getAttribute('company_name'))->toBe('Reviewed Company')
@@ -51,10 +57,10 @@ it('does not import guest donation information without consent', function () {
         'emailHash' => GuestActivationService::emailHash($user),
     ]);
 
-    $this->post($url, ['password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!'])
+    $this->post($url, ['first_name' => 'Guest', 'last_name' => 'Donor', 'password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!'])
         ->assertRedirect(route('login.show'));
 
-    expect($user->refresh()->getAttribute('first_name'))->toBeNull()
+    expect($user->refresh()->getAttribute('first_name'))->toBe('Guest')
         ->and($user->getAttribute('country'))->toBeNull();
 });
 
@@ -73,7 +79,7 @@ it('does not expose another account donation through the activation review', fun
 
     $this->get($url)->assertOk()->assertDontSee('Private Snapshot')->assertDontSee('import_donor_information');
     $this->post($url, [
-        'password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!',
+        'first_name' => 'Guest', 'last_name' => 'Donor', 'password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!',
         'import_donor_information' => '1', 'donation_id' => $donation->id, 'import_token' => 'forged',
     ])->assertForbidden();
 

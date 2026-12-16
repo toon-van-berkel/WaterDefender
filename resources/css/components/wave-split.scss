@@ -89,7 +89,8 @@
             position: relative;
             display: block;
             min-height: 0;
-            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl)) var(--spacing-md) calc(var(--spacing-2xl) + var(--footer-wave-clearance));
+            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl)) var(--spacing-md)
+                calc(var(--spacing-2xl) + var(--footer-wave-clearance));
             clip-path: none !important;
         }
     }

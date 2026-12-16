@@ -43,9 +43,6 @@
             </div>
         </div>
     </div>
-    @if ($amountForm->frequency === 'monthly')
-        <p class="donation-widget__muted">iDEAL requires a billing name for monthly donations.</p>
-    @endif
     <div class="donation-widget__pair">
         <div class="donation-widget__field">
             <label for="firstName">First name</label
@@ -55,6 +52,8 @@
                 wire:model.live.debounce.750ms="donor.firstName"
                 type="text"
                 autocomplete="given-name"
+                required
+                maxlength="100"
                 aria-invalid="{{ $errors->has('donor.firstName') ? 'true' : 'false' }}"
             />
             @error('donor.firstName')
@@ -69,6 +68,8 @@
                 wire:model.live.debounce.750ms="donor.lastName"
                 type="text"
                 autocomplete="family-name"
+                required
+                maxlength="100"
                 aria-invalid="{{ $errors->has('donor.lastName') ? 'true' : 'false' }}"
             />
             @error('donor.lastName')

@@ -15,6 +15,10 @@ class StripeCheckoutService
 
     public const MAXIMUM_AMOUNT = 99999999;
 
+    public const DONATION_METHOD = 'ideal';
+
+    public const SETUP_METHOD = 'sepa_debit';
+
     public function __construct(private StripePaymentService $payments) {}
 
     public function create(
@@ -58,7 +62,7 @@ class StripeCheckoutService
         $parameters = [
             'mode' => $recurring ? 'subscription' : 'payment',
             'ui_mode' => 'elements',
-            'allowed_payment_method_types' => ['ideal'],
+            'allowed_payment_method_types' => [self::DONATION_METHOD],
             'adaptive_pricing' => ['enabled' => false],
             ...($recurringDonation?->stripe_customer_id !== null
                 ? ['customer' => $recurringDonation->stripe_customer_id]
@@ -108,7 +112,7 @@ class StripeCheckoutService
             'mode' => 'setup',
             'ui_mode' => 'elements',
             'currency' => 'eur',
-            'allowed_payment_method_types' => ['sepa_debit'],
+            'allowed_payment_method_types' => [self::SETUP_METHOD],
             'customer' => $recurring->stripe_customer_id,
             'metadata' => [
                 'flow' => 'waterdefender_donation_v1',

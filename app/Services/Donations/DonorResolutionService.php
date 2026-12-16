@@ -81,6 +81,10 @@ class DonorResolutionService
     /** @return array<string, string|null> */
     public function recurringSnapshot(RecurringDonation $recurring, ?PendingCheckout $pending, bool $isInitialPayment): array
     {
+        if ($isInitialPayment && ! empty($pending->snapshot)) {
+            return $this->snapshot($pending->snapshot);
+        }
+
         $user = $recurring->user;
         $previous = $pending?->snapshot;
         if (! is_array($previous) || $previous === []) {

@@ -242,25 +242,6 @@
         }
     }
 
-    &__thank-you {
-        &--paid {
-            @include mixins.grid($columns: minmax(0, 1fr) auto, $align: center, $gap: var(--spacing-xl));
-
-            > div {
-                min-width: 0;
-            }
-        }
-    }
-
-    .thank-you-heart {
-        display: block;
-        width: clamp(4rem, 20vw, 8rem);
-        height: auto;
-        color: var(--brand);
-        transform-origin: center;
-        animation: heart-pulse 2s ease-in-out 2;
-    }
-
     .multi-step__slide h2 {
         margin: 0;
         font-size: var(--font-size-2xl);
@@ -312,7 +293,21 @@
     &__presets {
         @include mixins.equal-grid(3);
 
+        .tooltip {
+            &:first-child .tooltip__content {
+                left: 0;
+                transform: none;
+            }
+
+            &:last-child .tooltip__content {
+                right: 0;
+                left: auto;
+                transform: none;
+            }
+        }
+
         button {
+            width: 100%;
             min-width: 0;
             padding-inline: var(--spacing-xs);
 
@@ -331,7 +326,7 @@
     }
 
     &__pair {
-        @include mixins.grid($columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)), $gap: var(--gap-md));
+        @include mixins.form-grid($columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)), $gap: var(--gap-md));
     }
 
     &__checkbox {
@@ -367,6 +362,16 @@
             text-align: right;
             overflow-wrap: anywhere;
             line-height: var(--line-height-relaxed);
+        }
+
+        .donation-widget__summary-message {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--gap-xs);
+
+            dd {
+                text-align: left;
+                white-space: pre-wrap;
+            }
         }
     }
 
@@ -444,28 +449,5 @@
         &__business-field .donation-widget__field {
             transition: none;
         }
-    }
-}
-
-@keyframes heart-pulse {
-    0%,
-    30%,
-    60%,
-    100% {
-        transform: scale(1);
-    }
-
-    15% {
-        transform: scale(1.08);
-    }
-
-    45% {
-        transform: scale(1.05);
-    }
-}
-
-@include mixins.reduced-motion {
-    .donation-widget .thank-you-heart {
-        animation: none;
     }
 }

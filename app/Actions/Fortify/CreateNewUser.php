@@ -25,7 +25,6 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input): User
     {
         Validator::make($input, [
-            'name' => ['string', 'max:255'],
             'email' => [
                 'required',
                 'string',
@@ -37,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
 
         $email = Str::lower(trim($input['email']));
 
-        $existingUser = User::query()
+        $existingUser = User::withTrashed()
             ->whereRaw('LOWER(email) = ?', [$email])
             ->first();
 
@@ -48,7 +47,7 @@ class CreateNewUser implements CreatesNewUsers
         $user = User::firstOrCreate(
             ['email' => $email],
             [
-                'name' => '',
+                'name' => $email,
                 'password' => Hash::make($input['password']),
             ],
         );
@@ -75,7 +74,7 @@ class CreateNewUser implements CreatesNewUsers
         // Do not disclose whether the existing account is
         // a guest account or a fully registered account.
         throw ValidationException::withMessages([
-            'email' => 'This email is already associated with an account. Check your inbox for activation instructions or log in.',
+            'email' => 'If this email has a pending account, an activation link will be sent. Check your inbox to complete registration, or log in if you already have an account.',
         ]);
     }
 

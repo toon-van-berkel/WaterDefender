@@ -17,7 +17,7 @@ const resetPlaygroundUi = (element = activeElement) => {
     wrapper?.querySelector('.playground-hint')?.setAttribute('hidden', '');
 };
 
-export async function initializePlayground() {
+export async function initializePlayground(focusScene = false) {
     const playgroundElement = getPlayground();
     const playButton = getPlayButton(playgroundElement);
     const donatedAmount = Number(playgroundElement?.dataset.donatedAmount);
@@ -71,6 +71,10 @@ export async function initializePlayground() {
         pendingResizeObserver = null;
         playgroundInstance = buildPlayground(donatedAmount);
         activeElement = playgroundElement;
+
+        if (focusScene) {
+            playgroundElement.focus();
+        }
     } catch {
         if (generation === lifecycleGeneration) {
             resetPlaygroundUi(playgroundElement);
@@ -106,13 +110,63 @@ export function destroyPlayground() {
 }
 
 document.addEventListener('click', (event) => {
+    const stopButton = event.target.closest?.('[data-playground-stop]');
+
+    if (stopButton) {
+        const playButton = getPlayButton();
+        destroyPlayground();
+        playButton?.focus();
+        return;
+    }
+
     const playButton = event.target.closest?.('[data-playground-start]');
 
     if (!playButton) {
         return;
     }
 
-    void initializePlayground();
+    void initializePlayground(event.detail === 0);
 });
 
 document.addEventListener('livewire:navigate', destroyPlayground);
+
+function showImpactObject(wrapper, id) {
+    const button = [...wrapper.querySelectorAll('[data-impact-object]')].find(
+        (object) => object.dataset.impactObject === id,
+    );
+
+    if (!button || button.getAttribute('aria-pressed') === 'true') {
+        return;
+    }
+
+    for (const object of wrapper.querySelectorAll('[data-impact-object]')) {
+        object.setAttribute('aria-pressed', String(object === button));
+    }
+
+    const unit = button.dataset.bottles === '1' ? 'bottle equivalent' : 'bottle equivalents';
+    for (const title of wrapper.querySelectorAll('[data-impact-title]')) {
+        title.textContent = `${button.dataset.name} · ${button.dataset.bottles} ${unit}`;
+    }
+
+    for (const fact of wrapper.querySelectorAll('[data-impact-fact]')) {
+        fact.textContent = button.dataset.fact;
+    }
+}
+
+document.addEventListener('playground:object', (event) => {
+    const wrapper = event.target.closest('.impact-playground');
+
+    if (wrapper) {
+        showImpactObject(wrapper, event.detail.id);
+    }
+});
+
+for (const eventName of ['click', 'focusin', 'pointerover']) {
+    document.addEventListener(eventName, (event) => {
+        const button = event.target.closest?.('[data-impact-object]');
+
+        if (button) {
+            showImpactObject(button.closest('.impact-playground'), button.dataset.impactObject);
+        }
+    });
+}

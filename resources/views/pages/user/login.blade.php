@@ -2,6 +2,9 @@
     <section class="wave-split__content auth-page">
         <h1 class="auth-page__title">Welcome back</h1>
         <p class="auth-page__subtitle">Log in to your account</p>
+        @if (session('status'))
+            <p class="auth-form__success" role="status">{{ session('status') }}</p>
+        @endif
         @if ($errors->has('email') && filter_var($email, FILTER_VALIDATE_EMAIL))
             <div class="form-error auth-form__error--general" role="alert">
                 <span aria-hidden="true">!</span>
@@ -29,30 +32,20 @@
                 @endif
             </div>
 
-            <div class="auth-form__field">
-                <div class="auth-form__label-row" data-required-label>
-                    <label class="auth-form__label" for="password">Password</label>
-                    <a href="{{ route('password.request') }}" class="auth-link auth-link--brand" wire:navigate
-                        >Forgot your password?</a
-                    >
-                </div>
-                <input
-                    class="auth-form__input form-control"
-                    type="password"
-                    id="password"
-                    name="password"
-                    autocomplete="current-password"
-                    placeholder="Enter your password"
-                    wire:model="password"
-                    x-model="password"
-                    aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
-                    @if ($errors->has('password')) aria-describedby="password-error" @endif
-                    required
-                />
-                @if ($errors->has('password'))
-                    <p class="form-error" id="password-error">{{ $errors->first('password') }}</p>
-                @endif
-            </div>
+            <x-forms.input-field
+                name="password"
+                label="Password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                wire:model="password"
+                x-model="password"
+                required
+            >
+                <a href="{{ route('password.request') }}" class="auth-link auth-link--brand" wire:navigate>
+                    Forgot your password?
+                </a>
+            </x-forms.input-field>
             <div class="auth-form__remember">
                 <label class="auth-form__checkbox" for="remember">
                     <input wire:model="remember" type="checkbox" id="remember" name="remember" />Remember me

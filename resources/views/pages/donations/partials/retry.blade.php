@@ -12,16 +12,20 @@
         <p>Confirm your bank account with iDEAL. Future donations will be collected automatically.</p>
 
         <div class="donation-retry__confirmation" x-data="stripeDonationRetry(@js(config('services.stripe.key')))">
+            @include('pages.donations.partials.payment-names')
             <x-sepa-authorisation
                 consent-model="retryConsent"
                 :amount="$retryCheckout->amount_in_cents / 100"
                 disclosure-label="SEPA Direct Debit mandate and terms"
             />
+            <div wire:ignore x-ref="payment"></div>
             @if ($donationActionError)
                 <p role="alert" class="form-error">{{ $donationActionError }}</p>
             @endif
             <x-button variant="cta" :full-width="true" :disabled="!$retryConsent" x-on:click="confirm()">
-                <span x-text="submitting ? 'Processing...' : 'Continue with iDEAL →'">Continue with iDEAL →</span>
+                <span x-text="submitting ? 'Processing...' : paymentReady ? 'Confirm payment' : 'Continue with iDEAL →'"
+                    >Continue with iDEAL →</span
+                >
             </x-button>
             <p x-show="error" x-text="error" role="alert" class="form-error"></p>
             <p class="donation-retry__security">

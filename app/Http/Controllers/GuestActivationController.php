@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\Donations\DonorProfileService;
 use App\Services\GuestActivationService;
+use App\Support\PersonalNames;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,17 +25,11 @@ class GuestActivationController extends Controller
     public function show(User $user, string $emailHash): Response
     {
         $this->ensureActivatable($user, $emailHash);
-        $donation = $this->eligibleDonation($user);
-        $snapshot = $donation === null ? null : $this->donationSnapshot($donation);
 
         // Opening the activation link must not activate the account.
         // Email security scanners may open links automatically.
         return response()
-            ->view('pages.user.activate', [
-                'donation' => $donation,
-                'donorSnapshot' => $snapshot,
-                'importToken' => $donation === null ? null : $this->snapshotToken($donation, $snapshot),
-            ])
+            ->view('pages.user.activate')
             ->header('Cache-Control', 'no-store')
             ->header('Referrer-Policy', 'no-referrer');
     }
@@ -46,9 +41,19 @@ class GuestActivationController extends Controller
     ): RedirectResponse {
         $this->ensureActivatable($user, $emailHash);
 
+        if (! $request->has('first_name') || ! $request->has('last_name')) {
+            $donation = (! $user->first_name || ! $user->last_name) ? $this->eligibleDonation($user) : null;
+            $request->merge([
+                'first_name' => $request->input('first_name', $user->first_name ?: $donation?->donor_first_name),
+                'last_name' => $request->input('last_name', $user->last_name ?: $donation?->donor_last_name),
+            ]);
+        }
+
         // Reuse Fortify's existing password requirements to keep
         // regular registration and guest activation consistent.
         $validated = $request->validate([
+            'first_name' => PersonalNames::rules(),
+            'last_name' => PersonalNames::rules(),
             'password' => $this->passwordRules(),
             'import_donor_information' => ['nullable', 'boolean'],
             'donation_id' => ['nullable', 'integer', 'required_if:import_donor_information,1'],
@@ -78,11 +83,16 @@ class GuestActivationController extends Controller
                 ->where('is_guest', true)
                 ->whereNull('password')
                 ->whereNull('deleted_at')
+                ->where('guest_activation_token_hash', $user->guest_activation_token_hash)
                 ->update([
+                    'first_name' => trim($validated['first_name']),
+                    'last_name' => trim($validated['last_name']),
+                    'name' => PersonalNames::fullName($validated['first_name'], $validated['last_name']),
                     'password' => Hash::make($request->string('password')->toString()),
                     'email_verified_at' => now(),
                     'is_guest' => false,
                     'remember_token' => null,
+                    'guest_activation_token_hash' => null,
                 ]);
 
             abort_unless($updated === 1, 403);
@@ -115,6 +125,8 @@ class GuestActivationController extends Controller
         // Bind the activation link to the user's email address.
         // Changing the email invalidates existing activation links.
         $expectedHash = GuestActivationService::emailHash($user);
+        $token = request()->query('token');
+        $storedHash = $user->guest_activation_token_hash;
 
         // Only inactive, non-deleted guest accounts without
         // authentication credentials are eligible for activation.
@@ -122,6 +134,9 @@ class GuestActivationController extends Controller
             $user->is_guest
             && $user->password === null
             && $user->getAttribute('deleted_at') === null
+            && ($storedHash === null
+                ? $token === null
+                : is_string($token) && hash_equals($storedHash, hash('sha256', $token)))
             && hash_equals($expectedHash, $emailHash),
             403,
         );

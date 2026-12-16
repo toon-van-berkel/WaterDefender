@@ -83,11 +83,10 @@
     }
 
     &__form-grid {
-        @include mixins.grid($columns: repeat(2, minmax(0, 1fr)), $gap: var(--spacing-lg));
-        align-items: start;
+        @include mixins.form-grid($columns: repeat(2, minmax(0, 1fr)), $gap: var(--spacing-lg));
     }
     &__address-grid {
-        @include mixins.grid($columns: repeat(2, minmax(0, 1fr)), $gap: var(--spacing-xl));
+        @include mixins.form-grid($columns: repeat(2, minmax(0, 1fr)), $gap: var(--spacing-xl));
         margin-top: var(--spacing-xl);
     }
     &__address {

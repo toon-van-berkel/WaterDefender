@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Services\Donations\DonationCheckoutService;
 use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
+use Stripe\Checkout\Session as StripeSession;
 
 it('requires monthly direct debit authorisation before starting checkout', function (): void {
     $user = User::factory()->create(['first_name' => 'Test', 'last_name' => 'Donor']);
@@ -109,40 +110,44 @@ it('does not update a registered account when a guest submits the same email', f
     expect($user->refresh()->name)->toBe('Original Donor');
 });
 
-it('allows donors to continue without first or last names', function (bool $authenticated) {
-    $user = User::factory()->create();
-
+it('requires both donor names', function (bool $authenticated, string $frequency): void {
+    $user = User::factory()->create(['first_name' => null, 'last_name' => null, 'name' => '']);
     if ($authenticated) {
         $this->actingAs($user);
     }
 
     Livewire::test(CreateDonation::class)
+        ->set('amountForm.frequency', $frequency)
         ->call('nextStep')
         ->set('donor.firstName', '')
-        ->set('donor.lastName', '')
+        ->set('donor.lastName', '   ')
         ->set('donor.email', $user->email)
         ->set('donor.country', 'NL')
         ->call('nextStep')
-        ->assertHasNoErrors()
-        ->assertSet('step', 3);
-})->with([true, false]);
+        ->assertHasErrors(['donor.firstName', 'donor.lastName'])
+        ->assertSet('step', 2);
+})->with([true, false])->with(['one_time', 'monthly']);
 
-it('requires a billing name for monthly iDEAL payments', function (): void {
+it('starts checkout with names for all donor types and frequencies', function (bool $authenticated, string $frequency, string $type): void {
+    $user = User::factory()->create();
+    if ($authenticated) {
+        $this->actingAs($user);
+    }
+    $this->mock(DonationCheckoutService::class)->shouldReceive('start')->once()->withArgs(
+        fn (array $snapshot) => $snapshot['donor_first_name'] === 'María'
+            && $snapshot['donor_last_name'] === 'O’Connor'
+            && ! array_key_exists('billing_name', $snapshot)
+    )->andReturn(StripeSession::constructFrom(['id' => 'cs_names', 'client_secret' => 'secret']));
+
     Livewire::test(CreateDonation::class)
-        ->set('amountForm.frequency', 'monthly')
-        ->call('nextStep')
-        ->set('donor.firstName', '')
-        ->set('donor.lastName', '')
-        ->set('donor.email', 'donor@example.com')
-        ->set('donor.country', 'NL')
-        ->call('nextStep')
-        ->assertSet('step', 2)
-        ->assertHasErrors(['donor.firstName'])
-        ->set('donor.lastName', 'Donor')
-        ->call('nextStep')
-        ->assertSet('step', 3)
-        ->assertHasNoErrors();
-});
+        ->set('amountForm.frequency', $frequency)->call('nextStep')
+        ->set('donor.donorType', $type)->set('donor.companyName', 'Ocean Ltd')
+        ->set('donor.firstName', 'María')->set('donor.lastName', 'O’Connor')
+        ->set('donor.email', $user->email)->set('donor.country', 'NL')
+        ->call('nextStep')->assertSet('step', 3)
+        ->set('monthlyConsent', $frequency === 'monthly')
+        ->call('donate')->assertHasNoErrors();
+})->with([true, false])->with(['one_time', 'monthly'])->with(['personal', 'business']);
 
 it('presents the payment sections in order', function (bool $authenticated, string $frequency): void {
     $user = User::factory()->create(['first_name' => 'Test', 'last_name' => 'Donor']);
@@ -175,7 +180,7 @@ it('presents the payment sections in order', function (bool $authenticated, stri
             'I authorise WaterDefender',
             'Read the SEPA Direct Debit mandate and terms',
             'Donation Terms',
-            'Donate',
+            'Continue with iDEAL',
         ]);
     } else {
         $page->assertDontSee('Read the SEPA Direct Debit mandate and terms')

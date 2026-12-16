@@ -1,4 +1,4 @@
-import { loadStripe } from '@stripe/stripe-js/pure';
+import { loadStripe } from '@stripe/stripe-js/pure/index.js';
 
 const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
     let paymentElement = null;
@@ -14,6 +14,7 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
         submitting: false,
         error: '',
         paymentStarted: false,
+        initializationFailed: false,
 
         init() {
             if (monthly) {
@@ -34,6 +35,8 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
             if (this.paymentStarted) return;
             this.paymentStarted = true;
             this.loading = true;
+            this.initializationFailed = false;
+            this.error = '';
 
             try {
                 stripe = await loadStripe(publishableKey, {
@@ -44,7 +47,8 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
                     },
                 });
 
-                if (!stripe || destroyed) return;
+                if (destroyed) return;
+                if (!stripe) throw new Error('Stripe could not be loaded. Please try again.');
 
                 const payment = setup ? await this.$wire.startPaymentDetails() : await this.$wire.donate();
                 const clientSecret = setup ? payment?.clientSecret : payment;
@@ -57,7 +61,9 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
                 }
 
                 const donor = setup ? payment : this.$wire.donor;
-                const fullName = setup ? donor.name : donor ? [donor.firstName, donor.lastName].join(' ').trim() : '';
+                const fullName = (
+                    setup ? (donor?.name ?? '') : [donor?.firstName, donor?.lastName].filter(Boolean).join(' ')
+                ).trim();
                 billingDetails = {
                     ...(fullName ? { name: fullName } : {}),
                     ...(donor?.email ? { email: donor.email } : {}),
@@ -85,14 +91,14 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
                 });
 
                 paymentElement = checkout.createPaymentElement({
-                    ...(setup || monthly ? { terms: { sepaDebit: 'never' } } : {}),
+                    ...(setup || monthly ? { terms: { ideal: 'never', sepaDebit: 'never' } } : {}),
                     layout: {
                         type: 'accordion',
                         radios: 'always',
                     },
                     fields: {
                         billingDetails: {
-                            name: 'never',
+                            name: fullName ? 'never' : 'auto',
                             email: 'never',
                             ...(setup
                                 ? { address: 'never' }
@@ -114,13 +120,18 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
 
                 actions = result.actions;
                 this.ready = true;
-            } catch {
-                this.error = 'Unable to confirm payment. Please try again.';
+            } catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unable to initialize payment. Please try again.';
                 this.submitting = false;
             } finally {
                 if (!destroyed) {
                     this.loading = false;
-                    if (!this.ready) this.paymentStarted = false;
+                    if (!this.ready) {
+                        paymentElement?.destroy();
+                        paymentElement = null;
+                        this.paymentStarted = false;
+                        this.initializationFailed = true;
+                    }
                 }
             }
         },
@@ -133,7 +144,7 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
 
             try {
                 let paymentMethod;
-                if (monthly) {
+                if (monthly && billingDetails?.name) {
                     const method = await stripe.createPaymentMethod({
                         type: 'ideal',
                         ideal: {},
@@ -145,7 +156,7 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
 
                 const result = await actions.confirm({
                     ...(paymentMethod ? { paymentMethod } : {}),
-                    ...(!paymentMethod && billingAddress ? { billingAddress } : {}),
+                    ...(!paymentMethod && billingDetails?.name && billingAddress ? { billingAddress } : {}),
                 });
 
                 if (result.type === 'error') {
@@ -169,56 +180,82 @@ const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
     };
 };
 
-const stripeDonationRetry = (publishableKey) => ({
-    submitting: false,
-    error: '',
+const stripeDonationRetry = (publishableKey) => {
+    let paymentActions = null;
+    let paymentElement = null;
 
-    async confirm() {
-        if (this.submitting) return;
+    return {
+        submitting: false,
+        error: '',
+        paymentReady: false,
 
-        this.submitting = true;
-        this.error = '';
+        async confirm() {
+            if (this.submitting) return;
 
-        try {
-            const stripe = await loadStripe(publishableKey);
-            if (!stripe) throw new Error('Unable to connect to Stripe.');
+            this.submitting = true;
+            this.error = '';
 
-            const payment = await this.$wire.donate();
-            if (!payment) {
+            try {
+                if (paymentActions) {
+                    const result = await paymentActions.confirm();
+                    if (result.type === 'error') throw new Error(result.error.message);
+                    return;
+                }
+
+                const stripe = await loadStripe(publishableKey);
+                if (!stripe) throw new Error('Unable to connect to Stripe.');
+
+                const payment = await this.$wire.donate();
+                if (!payment) {
+                    this.submitting = false;
+                    return;
+                }
+
+                const { clientSecret, email, country } = payment;
+                const name = (payment.name ?? '').trim();
+                const checkout = stripe.initCheckoutElementsSdk({
+                    clientSecret,
+                    defaultValues: {
+                        billingAddress: { ...(name ? { name } : {}), address: { country } },
+                    },
+                });
+                const loaded = await checkout.loadActions();
+                if (loaded.type === 'error') throw new Error(loaded.error.message);
+
+                if (!name) {
+                    paymentElement = checkout.createPaymentElement({
+                        terms: { ideal: 'never', sepaDebit: 'never' },
+                        fields: { billingDetails: { name: 'auto', email: 'never' } },
+                    });
+                    paymentElement.mount(this.$refs.payment);
+                    paymentActions = loaded.actions;
+                    this.paymentReady = true;
+                    this.submitting = false;
+                    return;
+                }
+
+                const method = await stripe.createPaymentMethod({
+                    type: 'ideal',
+                    ideal: {},
+                    billing_details: { name, email, address: { country } },
+                });
+                if (method.error) throw new Error(method.error.message);
+
+                const result = await loaded.actions.confirm({
+                    paymentMethod: method.paymentMethod.id,
+                });
+                if (result.type === 'error') throw new Error(result.error.message);
+            } catch (error) {
+                this.error = error.message || 'Unable to retry payment. Please try again.';
                 this.submitting = false;
-                return;
             }
+        },
 
-            const { clientSecret, name, email, country } = payment;
-            const checkout = stripe.initCheckoutElementsSdk({
-                clientSecret,
-                defaultValues: {
-                    email,
-                    billingAddress: { name, address: { country } },
-                },
-            });
-            const loaded = await checkout.loadActions();
-            if (loaded.type === 'error') throw new Error(loaded.error.message);
-
-            const method = await stripe.createPaymentMethod({
-                type: 'ideal',
-                ideal: {},
-                billing_details: { name, email, address: { country } },
-            });
-            if (method.error) throw new Error(method.error.message);
-
-            const result = await loaded.actions.confirm({
-                paymentMethod: method.paymentMethod.id,
-                email,
-                billingAddress: { name, address: { country } },
-            });
-            if (result.type === 'error') throw new Error(result.error.message);
-        } catch (error) {
-            this.error = error.message || 'Unable to retry payment. Please try again.';
-            this.submitting = false;
-        }
-    },
-});
+        destroy() {
+            paymentElement?.destroy();
+        },
+    };
+};
 
 const register = () => {
     window.Alpine.data('stripeCheckout', stripeCheckout);

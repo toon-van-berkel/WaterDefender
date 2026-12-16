@@ -23,9 +23,9 @@ export function installResize(playground, onResize) {
         }
 
         Matter.Render.setSize(render, width, height);
+        onResize(lastWidth, lastHeight);
         lastWidth = width;
         lastHeight = height;
-        onResize();
     });
 
     observer.observe(playground.playground);

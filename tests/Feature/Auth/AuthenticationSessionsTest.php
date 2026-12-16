@@ -34,7 +34,7 @@ it('authenticates an activated guest and allows access to their donation history
         'emailHash' => GuestActivationService::emailHash($user),
     ]);
 
-    $this->post($url, ['password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!'])
+    $this->post($url, ['first_name' => 'Guest', 'last_name' => 'Donor', 'password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!'])
         ->assertRedirect(route('login.show'));
     expect($user->refresh()->is_guest)->toBeFalse();
 

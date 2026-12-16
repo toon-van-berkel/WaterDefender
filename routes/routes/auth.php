@@ -1,10 +1,26 @@
 <?php
 
 use App\Http\Controllers\GuestActivationController;
+use App\Http\Middleware\EnsureResetAccountMatches;
 use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\Pages\Profile\ShowRegister;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+use Laravel\Fortify\Http\Controllers\NewPasswordController;
+use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
+use Laravel\Fortify\RoutePath;
+
+// Fortify's default reset routes use guest middleware, which redirects signed-in users.
+Route::get(RoutePath::for('password.request', '/forgot-password'), [PasswordResetLinkController::class, 'create'])
+    ->name('password.request');
+Route::post(RoutePath::for('password.email', '/forgot-password'), [PasswordResetLinkController::class, 'store'])
+    ->middleware('throttle:6,1,password-reset-email')
+    ->name('password.email');
+Route::get(RoutePath::for('password.reset', '/reset-password/{token}'), [NewPasswordController::class, 'create'])
+    ->name('password.reset');
+Route::post(RoutePath::for('password.update', '/reset-password'), [NewPasswordController::class, 'store'])
+    ->middleware(['throttle:10,1,password-reset-update', EnsureResetAccountMatches::class])
+    ->name('password.update');
 
 // Guest routes
 Route::middleware('guest')->group(function () {

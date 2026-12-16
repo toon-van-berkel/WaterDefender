@@ -18,20 +18,16 @@ it('sends a password reset link to the current profile email', function (): void
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
-it('allows a profile with no first or last name', function (): void {
-    $user = User::factory()->create(['name' => 'Jane Doe', 'first_name' => 'Jane', 'last_name' => 'Doe']);
-
-    $this->actingAs($user)->get(route('dashboard.profile.edit'))
-        ->assertOk()->assertSee('Back to profile')->assertSee('Update profile');
+it('requires both profile names', function (): void {
+    $user = User::factory()->create(['first_name' => 'Jane', 'last_name' => 'Doe']);
 
     Livewire::actingAs($user)->test(ShowProfile::class)
         ->set('profile.first_name', '')
-        ->set('profile.last_name', '')
+        ->set('profile.last_name', '   ')
         ->call('saveProfile')
-        ->assertHasNoErrors()
-        ->assertRedirect(route('dashboard.profile'));
+        ->assertHasErrors(['profile.first_name', 'profile.last_name']);
 
-    expect($user->refresh()->name)->toBe($user->email);
+    expect($user->refresh()->first_name)->toBe('Jane')->and($user->last_name)->toBe('Doe');
 });
 
 it('ignores equivalent email changes', function (string $email): void {
@@ -89,31 +85,17 @@ it('compares email changes with the persisted address even when display state is
     expect($user->refresh()->email)->toBe('jane@example.com');
 });
 
-it('preserves empty structured names across reopening and saving', function (string $first, string $last): void {
-    $user = User::factory()->create([
-        'name' => trim("$first $last"),
-        'first_name' => $first,
-        'last_name' => $last,
-    ]);
+it('requires missing legacy names when saving a profile', function (): void {
+    $user = User::factory()->create(['first_name' => null, 'last_name' => null, 'name' => '']);
 
-    for ($iteration = 0; $iteration < 2; $iteration++) {
-        Livewire::actingAs($user)->test(ShowProfile::class)
-            ->assertSet('profile.first_name', $first)
-            ->assertSet('profile.last_name', $last)
-            ->set('profile.place_of_residence', $iteration === 0 ? 'Amsterdam' : 'Utrecht')
-            ->call('saveProfile')
-            ->assertHasNoErrors();
-
-        expect($user->refresh()->first_name)->toBe($first)
-            ->and($user->last_name)->toBe($last);
-    }
-})->with([
-    'empty first name' => ['', 'Doe'],
-    'empty last name' => ['Jane', ''],
-]);
+    Livewire::actingAs($user)->test(ShowProfile::class)
+        ->set('profile.place_of_residence', 'Utrecht')
+        ->call('saveProfile')
+        ->assertHasErrors(['profile.first_name', 'profile.last_name']);
+});
 
 it('splits a legacy combined name when both structured names are missing', function (): void {
-    $user = User::factory()->create(['name' => 'Jane van Doe']);
+    $user = User::factory()->create(['name' => 'Jane van Doe', 'first_name' => null, 'last_name' => null]);
 
     Livewire::actingAs($user)->test(ShowProfile::class)
         ->assertSet('profile.first_name', 'Jane')

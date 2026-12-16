@@ -1,21 +1,22 @@
 @use '../mixins' as mixins;
 
 .sidebar {
-    @include mixins.stack($width: 280px, $gap: null);
-
-    position: sticky;
-    top: var(--navbar-height, 120px);
-    z-index: 3;
     flex: 0 0 280px;
-    align-self: flex-start;
-    min-height: calc(100dvh - var(--navbar-height));
-    padding-top: var(--wave-height);
+    min-width: 0;
+    margin-bottom: var(--footer-wave-clearance);
     background-color: var(--surface-light);
     color: var(--brand-dark);
     border-right: var(--border-width-sm) solid var(--surface-highlight);
-    transition:
-        width var(--transition-fast),
-        flex-basis var(--transition-fast);
+
+    &-panel {
+        @include mixins.stack($gap: null);
+
+        position: sticky;
+        top: var(--navbar-height);
+        height: 100%;
+        max-height: calc(100dvh - var(--navbar-height));
+        padding-top: var(--wave-height);
+    }
 
     svg {
         @include mixins.square(24px);
@@ -69,17 +70,25 @@
     &-content {
         @include mixins.stack($gap: null);
 
-        flex: 1 0 auto;
+        flex: 1 1 auto;
+        min-height: 0;
     }
 
     &-nav {
         @include mixins.stack;
 
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-light) var(--surface-light);
         padding: var(--spacing-md) var(--spacing-lg);
 
         section {
             @include mixins.stack($gap: var(--gap-sm));
 
+            flex-shrink: 0;
             + section {
                 padding-top: var(--spacing-md);
                 border-top: var(--border-width-sm) solid var(--surface-highlight);
@@ -157,7 +166,6 @@
     }
 
     &--collapsed {
-        width: 76px;
         flex-basis: 76px;
 
         .sidebar-header {
@@ -214,7 +222,6 @@
     }
 
     @media (min-width: 769px) and (max-width: 1024px) {
-        width: 76px;
         flex-basis: 76px;
 
         .sidebar-header {

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\DonationConfirmation;
 use App\Models\Donation;
+use Illuminate\Support\Facades\DB;
 
 class DonationNotificationService
 {
@@ -15,12 +16,14 @@ class DonationNotificationService
             return;
         }
 
-        $name = trim((string) $donation->donor_first_name.' '.(string) $donation->donor_last_name);
-        $this->sendConfirmation($donation, $email, $name !== '' ? $name : $fallbackName);
+        DB::afterCommit(function () use ($donation, $email, $fallbackName, $activate): void {
+            $name = trim((string) $donation->donor_first_name.' '.(string) $donation->donor_last_name);
+            $this->sendConfirmation($donation, $email, $name !== '' ? $name : $fallbackName);
 
-        if ($activate) {
-            $this->sendActivation($donation, $email);
-        }
+            if ($activate) {
+                $this->sendActivation($donation, $email);
+            }
+        });
     }
 
     public function sendConfirmation(
@@ -28,7 +31,7 @@ class DonationNotificationService
         string $email,
         string $donorName,
     ): void {
-        if ($donation->confirmation_sent_at !== null) {
+        if ($donation->confirmation_sent_at !== null || ! app(DonationReceiptService::class)->canGenerate($donation)) {
             return;
         }
 

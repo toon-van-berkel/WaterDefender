@@ -49,6 +49,7 @@ class RouteAccess
     {
         return [
             // These routes require an owned donation or subscription fixture.
+            'donations.receipt',
             'dashboard.donations.show',
             'dashboard.donations.retry',
             // NOTE: This will be implemented when we have a bigger scope of the site.

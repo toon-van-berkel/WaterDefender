@@ -39,8 +39,8 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable(['name', 'email', 'password', 'roles', 'is_guest'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'roles', 'is_guest'])]
+#[Hidden(['password', 'remember_token', 'guest_activation_token_hash'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

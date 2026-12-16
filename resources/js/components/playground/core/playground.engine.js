@@ -12,7 +12,7 @@ export function createPlayground(playground) {
             width: playground.clientWidth,
             height: playground.clientHeight,
             wireframes: false,
-            background: config.rendering.background,
+            background: getComputedStyle(playground).backgroundColor,
             pixelRatio: Math.min(globalThis.devicePixelRatio || 1, config.rendering.maxPixelRatio),
         },
     });

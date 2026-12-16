@@ -1,0 +1,34 @@
+@use '../mixins' as mixins;
+
+.dashboard-page {
+    color: var(--brand-dark);
+
+    &__header {
+        margin-bottom: var(--spacing-xl);
+
+        h1 {
+            @include mixins.page-title;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .impact-playground {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+}
+
+@container (min-width: 48rem) {
+    .dashboard-page .impact-playground__layout {
+        grid-template-areas: 'summary guide' 'experience guide';
+        grid-template-rows: auto 1fr;
+    }
+
+    .dashboard-page .impact-playground__subtitle {
+        font-size: var(--font-size-2xl);
+        line-height: var(--line-height-tight);
+    }
+}

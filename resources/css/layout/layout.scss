@@ -90,7 +90,6 @@ html::-webkit-scrollbar-thumb {
     @include mixins.stack($gap: null);
     flex: 1;
     min-width: 0;
-    min-height: calc(100dvh - var(--navbar-height));
 }
 
 .site-breadcrumbs {

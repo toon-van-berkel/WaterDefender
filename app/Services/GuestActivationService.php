@@ -6,6 +6,7 @@ use App\Mail\GuestAccountActivation;
 use App\Models\Donation;
 use App\Models\User;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 class GuestActivationService
 {
@@ -22,6 +23,16 @@ class GuestActivationService
             return false;
         }
 
+        $token = Str::random(64);
+        $updated = User::query()->whereKey($user->id)
+            ->where('is_guest', true)->whereNull('password')
+            ->where('email', $user->email)
+            ->update(['guest_activation_token_hash' => hash('sha256', $token)]);
+
+        if ($updated !== 1) {
+            return false;
+        }
+
         // Generate a signed URL that cannot be modified without
         // invalidating its signature and expires after 30 minutes.
         $activationUrl = URL::temporarySignedRoute(
@@ -30,11 +41,12 @@ class GuestActivationService
             [
                 'user' => $user->id,
                 'emailHash' => self::emailHash($user),
+                'token' => $token,
             ],
         );
 
         return $this->emails->send(
-            'guest-activation:'.$user->id.':'.self::emailHash($user),
+            'guest-activation:'.$user->id.':'.hash('sha256', $token),
             'guest_activation',
             $user->email,
             'Activate your WaterDefender account',

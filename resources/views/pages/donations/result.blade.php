@@ -1,72 +1,64 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-layouts.wave-split :image="asset('images/on-the-water-sailing-new.webp')" class="wave-split--donation">
-        <section class="donation-widget" aria-labelledby="donation-result-title">
-            <div class="donation-widget__thank-you {{ $status === 'paid' ? 'donation-widget__thank-you--paid' : '' }}">
-                <div>
-                    <header class="donation-widget__header">
-                        <h1 id="donation-result-title">
-                            @switch ($status)
-                                @case ('paid')
-                                    Thank you for your donation!
-                                    @break
-                                @case ('processing')
-                                    Your payment is being processed
-                                    @break
-                                @case ('failed')
-                                    Your payment was unsuccessful
-                                    @break
-                                @case ('expired')
-                                    Your checkout has expired
-                                    @break
-                                @case ('pending')
-                                    Your payment is not complete
-                                    @break
-                                @default
-                                    Unable to verify your payment
-                            @endswitch
-                        </h1>
-                    </header>
-
-                    @if ($status === 'paid')
-                        <p>Your payment has been received. Thank you for supporting WaterDefender.</p>
-                    @elseif ($status === 'failed' || $status === 'expired')
-                        <p>This checkout was not completed successfully. Your donation has not been recorded.</p>
-                    @else
-                        @if ($resumeUrl !== null)
-                            <p>Your bank authentication is not complete. Continue your existing payment below.</p>
-                        @elseif ($canRetry)
-                            <p>Your payment has not been completed. You can return to the donation form.</p>
-                        @else
-                            <p>We have not confirmed this payment yet. Please check the status before starting another donation.</p>
-                        @endif
-                    @endif
-                </div>
-
-                @if ($status === 'paid')
-                    <x-svg.heart class="thank-you-heart" aria-hidden="true" focusable="false" />
-                @endif
+    <section class="donation-result" aria-labelledby="donation-result-title">
+        @if ($status === 'paid')
+            <div class="donation-result__success" aria-hidden="true">
+                <svg class="donation-result__check" viewBox="0 0 64 64" fill="none" focusable="false">
+                    <circle cx="32" cy="32" r="28" pathLength="1" />
+                    <path d="M19 32l9 9 18-19" pathLength="1" />
+                </svg>
+                <x-svg.heart class="donation-result__heart" focusable="false" />
             </div>
+        @endif
 
-            <dl class="donation-widget__summary">
-                <div>
-                    <dt>Donation amount</dt>
-                    <dd>€{{ number_format($amountInCents / 100, 2) }}</dd>
-                </div>
-            </dl>
+        <h1 id="donation-result-title">{{ $heading }}</h1>
 
-            <div class="donation-widget__actions">
-                <a class="alt-button" href="{{ route('home') }}">Home</a>
+        <p>{{ $description }}</p>
+
+        <dl class="donation-result__summary">
+            <div>
+                <dt>Donation amount</dt>
+                <dd class="donation-result__amount">
+                    €{{ number_format($amountInCents / 100, 2) }}{{ $frequency === 'monthly' ? ' / month' : '' }}
+                </dd>
+            </div>
+            <div>
+                <dt>Donation type</dt>
+                <dd>{{ $frequency === 'monthly' ? 'Monthly' : 'One-time' }}</dd>
+            </div>
+            <div>
+                <dt>Payment status</dt>
+                <dd>{{ $statusLabel }}</dd>
+            </div>
+        </dl>
+
+        @if ($status === 'paid' && $confirmationSent)
+            <p>A confirmation email has been sent.</p>
+        @endif
+
+        <nav class="donation-result__actions" aria-label="Donation navigation">
+            @if ($status === 'paid')
+                @if ($receiptDonation !== null)
+                    <x-donations.download-receipt :donation="$receiptDonation" />
+                @endif
+                @auth
+                    <x-button :href="route('dashboard.donations')" variant="cta">View my donations</x-button>
+                    <x-button :href="route('home')" variant="alt">Back to homepage</x-button>
+                @else
+                    <x-button :href="route('home')" variant="cta">Back to homepage</x-button>
+                    <x-button :href="route('about')" variant="alt">Learn more about our mission</x-button>
+                @endauth
+            @else
                 @if ($resumeUrl !== null)
-                    <a class="cta-button" href="{{ $resumeUrl }}" rel="noreferrer">Continue payment</a>
+                    <x-button :href="$resumeUrl" variant="cta" rel="noreferrer">Continue payment</x-button>
                 @elseif ($canRetry)
-                    <a class="cta-button" href="{{ route('donations.create') }}">Return to donation</a>
+                    <x-button :href="route('donations.create')" variant="cta">Return to donation</x-button>
+                @elseif (in_array($status, ['pending', 'processing', 'unavailable'], true))
+                    <x-button :href="request()->fullUrl()" variant="cta">Check payment status</x-button>
                 @endif
-                @if (in_array($status, ['pending', 'processing', 'unavailable'], true))
-                    <a class="cta-button" href="{{ request()->fullUrl() }}">Check payment status</a>
-                @endif
-            </div>
-        </section>
-    </x-layouts.wave-split>
+                <x-button :href="route('home')" variant="alt">Back to homepage</x-button>
+            @endif
+        </nav>
+    </section>
 @endsection

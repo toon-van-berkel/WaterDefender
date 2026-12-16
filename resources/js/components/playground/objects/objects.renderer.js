@@ -17,7 +17,7 @@ function drawQuantityLabel(context, quantity) {
 }
 
 function drawObject(context, body, pixelRatio) {
-    const { image, width, height, scale } = body.plugin.render;
+    const { image, width, height, scale, offset } = body.plugin.render;
 
     if (!image.complete || !image.naturalWidth) {
         return;
@@ -37,7 +37,13 @@ function drawObject(context, body, pixelRatio) {
         pixelRatio * body.position.x,
         pixelRatio * body.position.y,
     );
-    context.drawImage(image, -widthAtScale / 2, -heightAtScale / 2, widthAtScale, heightAtScale);
+    context.drawImage(
+        image,
+        (-width / 2 + offset.x) * scale,
+        (-height / 2 + offset.y) * scale,
+        widthAtScale,
+        heightAtScale,
+    );
     drawQuantityLabel(context, body.plugin.object.quantity);
 }
 

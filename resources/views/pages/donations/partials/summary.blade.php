@@ -48,11 +48,10 @@
             </dd>
         </div>
     @endif
+    @if (filled($billing->donationMessage))
+        <div class="donation-widget__summary-message">
+            <dt>Message</dt>
+            <dd>{{ $billing->donationMessage }}</dd>
+        </div>
+    @endif
 </dl>
-
-@if ($billing->donationMessage)
-    <section class="donation-widget__donor-message" aria-labelledby="donor-message-title">
-        <h3 id="donor-message-title">Message</h3>
-        <p>{{ $billing->donationMessage }}</p>
-    </section>
-@endif

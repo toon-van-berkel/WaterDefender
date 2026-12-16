@@ -14,7 +14,7 @@ class GuestUserService
     ): User {
         $email = Str::lower(trim($email));
 
-        $existingUser = User::query()
+        $existingUser = User::withTrashed()
             ->whereRaw('LOWER(email) = ?', [$email])
             ->first();
 
@@ -22,10 +22,12 @@ class GuestUserService
             return $existingUser;
         }
 
-        return User::firstOrCreate(
+        return User::withTrashed()->firstOrCreate(
             ['email' => $email],
             [
                 'name' => trim($firstName.' '.$lastName),
+                'first_name' => trim($firstName),
+                'last_name' => trim($lastName),
                 'password' => null,
                 'is_guest' => true,
             ],
