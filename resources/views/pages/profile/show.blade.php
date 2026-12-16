@@ -51,7 +51,7 @@
                             <span class="form-error">{{ $message }}</span>
                         @enderror
                     </label>
-                    @if (strtolower(trim($profile['email'] ?? '')) !== strtolower(trim($email)))
+                    @if ($this->emailChanged)
                         <label class="profile-page__field">
                             <span
                                 >Current password <span class="profile-page__required" aria-hidden="true">*</span></span

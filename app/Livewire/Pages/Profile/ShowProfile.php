@@ -9,6 +9,7 @@ use App\Support\DonationCountries;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
@@ -37,6 +38,17 @@ class ShowProfile extends Component
 
     public ?string $passwordMessage = null;
 
+    #[Computed]
+    public function emailChanged(): bool
+    {
+        $user = $this->currentUser()->fresh();
+        abort_if($user === null, 403);
+
+        $email = $this->profile['email'] ?? '';
+
+        return strtolower(trim($email)) !== strtolower(trim($user->email));
+    }
+
     public function mount(): void
     {
         $user = auth()->user();
@@ -59,10 +71,15 @@ class ShowProfile extends Component
     public function saveProfile(): void
     {
         $user = $this->currentUser();
+        if (isset($this->profile['email'])) {
+            $this->profile['email'] = trim($this->profile['email']);
+        }
         $current = $this->profileValues($user);
         $changed = array_filter(
             array_intersect_key($this->profile, $current),
-            fn (mixed $value, string $field): bool => (string) $value !== ($current[$field] ?? ''),
+            fn (mixed $value, string $field): bool => $field === 'email'
+                ? $this->emailChanged()
+                : (string) $value !== ($current[$field] ?? ''),
             ARRAY_FILTER_USE_BOTH,
         );
 
@@ -87,10 +104,6 @@ class ShowProfile extends Component
             'profile.billing_city' => ['nullable', 'string', 'max:150'],
         ];
 
-        if (array_key_exists('email', $changed)) {
-            $rules['currentPassword'] = ['required', 'current_password:web'];
-        }
-
         $validationRules = array_intersect_key($rules, array_fill_keys(array_map(fn (string $field): string => 'profile.'.$field, array_keys($changed)), true));
 
         if (array_key_exists('email', $changed)) {
@@ -112,16 +125,10 @@ class ShowProfile extends Component
         }
 
         if (array_key_exists('first_name', $changed) || array_key_exists('last_name', $changed)) {
-            $firstName = trim((string) $this->profile['first_name']);
-            $lastName = trim((string) $this->profile['last_name']);
-
-            if (array_key_exists('first_name', $changed)) {
-                $attributes['first_name'] = $firstName;
-            }
-
-            if (array_key_exists('last_name', $changed)) {
-                $attributes['last_name'] = $lastName;
-            }
+            $firstName = trim((string) ($changed['first_name'] ?? $current['first_name']));
+            $lastName = trim((string) ($changed['last_name'] ?? $current['last_name']));
+            $attributes['first_name'] = $firstName;
+            $attributes['last_name'] = $lastName;
 
             $attributes['name'] = trim($firstName.' '.$lastName) ?: ($changed['email'] ?? $user->email);
         }
@@ -171,11 +178,17 @@ class ShowProfile extends Component
     /** @return array<string, string> */
     private function profileValues(User $user): array
     {
-        $nameParts = $user->name === $user->email ? [] : (preg_split('/\\s+/', trim((string) $user->name), 2) ?: []);
+        $firstName = $user->first_name;
+        $lastName = $user->last_name;
+        if ($firstName === null && $lastName === null) {
+            $nameParts = $user->name === $user->email ? [] : (preg_split('/\s+/', trim($user->name), 2) ?: []);
+            $firstName = $nameParts[0] ?? '';
+            $lastName = $nameParts[1] ?? '';
+        }
 
         return [
-            'first_name' => (string) ($user->getAttribute('first_name') ?: ($nameParts[0] ?? '')),
-            'last_name' => (string) ($user->getAttribute('last_name') ?: ($nameParts[1] ?? '')),
+            'first_name' => $firstName ?? '',
+            'last_name' => $lastName ?? '',
             'email' => (string) $user->email,
             'country' => (string) $user->getAttribute('country'),
             'donor_type' => (string) $user->getAttribute('donor_type'),
