@@ -83,7 +83,6 @@ class User extends Authenticatable
         return Str::length($initials) > 1
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
-
     }
 
     /** @return HasMany<Message, $this> */
@@ -111,6 +110,11 @@ class User extends Authenticatable
     public function hasRole(int $roleId): bool
     {
         return $this->roles->value === $roleId;
+    }
+
+    public function hasRoleOrHigher(int $roleId): bool
+    {
+        return $this->roles->value >= $roleId;
     }
 
     /** @return HasMany<ActivityLog, $this> */
