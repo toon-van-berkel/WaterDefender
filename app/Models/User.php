@@ -51,12 +51,12 @@ class User extends Authenticatable
         static::created(function (User $user): void {
             try {
                 if ($user->is_guest) {
-                    app(ActivityLogger::class)->log('user.guest_created', null, $user, 'user.guest_created:'.$user->getKey());
+                    app(ActivityLogger::class)->log('user.guest_created', null, $user, 'user.guest_created:' . $user->getKey());
 
                     return;
                 }
 
-                app(ActivityLogger::class)->log('user.created', $user->getKey(), $user, 'user.created:'.$user->getKey());
+                app(ActivityLogger::class)->log('user.created', $user->getKey(), $user, 'user.created:' . $user->getKey());
             } catch (\Throwable $exception) {
                 report($exception);
             }
@@ -81,9 +81,8 @@ class User extends Authenticatable
         $initials = Str::initials($this->name, true);
 
         return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
+            ? Str::substr($initials, 0, 1) . Str::substr($initials, -1)
             : $initials;
-
     }
 
     /** @return HasMany<Message, $this> */
@@ -111,6 +110,11 @@ class User extends Authenticatable
     public function hasRole(int $roleId): bool
     {
         return $this->roles->value === $roleId;
+    }
+
+    public function hasRoleOrHigher(int $roleId): bool
+    {
+        return $this->roles->value >= $roleId;
     }
 
     /** @return HasMany<ActivityLog, $this> */
