@@ -9,7 +9,7 @@
     <div class="support-inbox">
         <aside class="support-inbox__folders" aria-label="Inbox folders">
             <p class="support-inbox__folder-heading">Views</p>
-            <nav class="support-inbox__filters" aria-label="Conversation status">
+            <nav class="support-inbox__filters" aria-label="Filter conversations by status">
                 @foreach ([
                         'open' => 'Open',
                         'pending' => 'Pending',
@@ -39,7 +39,12 @@
             </header>
             <label class="support-inbox__search">
                 <span class="sr-only">Search conversations</span>
-                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search conversations" />
+                <input
+                    class="form-control"
+                    type="search"
+                    wire:model.live.debounce.300ms="search"
+                    placeholder="Search conversations"
+                />
             </label>
 
             <div class="support-inbox__conversation-list">
@@ -137,14 +142,20 @@
     @endif
     <div class="support-inbox__thread-actions">
         @if ($chat['assigned_to'] === auth()->id())
-            <button type="button" class="support-inbox__assigned" disabled>Assigned to you</button>
+            <button type="button" class="alt-button support-inbox__assigned" disabled>Assigned to you</button>
         @else
-            <button type="button" wire:click="assignToMe('{{ $activeChatId }}')" wire:loading.attr="disabled">
+            <button
+                type="button"
+                class="alt-button"
+                wire:click="assignToMe('{{ $activeChatId }}')"
+                wire:loading.attr="disabled"
+            >
                 <span wire:loading.remove wire:target="assignToMe">Assign to me</span>
                 <span wire:loading wire:target="assignToMe">Assigning...</span>
             </button>
         @endif
         <select
+            class="form-control"
             wire:key="status-{{ $activeChatId }}"
             wire:change="setStatus('{{ $activeChatId }}', $event.target.value)"
             aria-label="Conversation status"
@@ -185,17 +196,29 @@
     <form wire:submit="sendReply" class="support-inbox__form">
         <label class="support-inbox__reply-label" for="reply-message">
             <span class="form-required-indicator">Reply</span>
-            <input id="reply-message" type="text" wire:model="replyMessage" placeholder="Write a reply..." required />
+            <input
+                class="form-control"
+                id="reply-message"
+                type="text"
+                wire:model="replyMessage"
+                placeholder="Write a reply..."
+                required
+            />
         </label>
         <div class="support-inbox__form-actions">
             @error('replyMessage')
                 <span class="form-error">{{ $message }}</span>
             @enderror
-            <button type="submit" class="support-inbox__send">Send&nbsp;reply</button>
+            <button type="submit" class="main-button support-inbox__send">Send&nbsp;reply</button>
         </div>
     </form>
     @else
-
+        <div class="support-inbox__select-conversation">
+            <div>
+                <h2>Select a conversation</h2>
+                <p>Choose a conversation from the list to read and reply.</p>
+            </div>
+        </div>
     @endif
     </section>
 
