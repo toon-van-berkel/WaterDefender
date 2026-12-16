@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Role;
 use App\Models\User;
 use App\Services\GuestActivationService;
 use Illuminate\Routing\ViewController;
@@ -12,9 +13,9 @@ beforeEach(function (): void {
     $this->withoutVite();
 });
 
-it('enforces route access for guest', function (string $route, int $status): void {
-    RouteAccess::assertAccess($this, $route, $status, null);
-})->with(fn () => RouteAccess::dataset(null));
+it('enforces page access for each role', function (string $route, int $status, ?Role $role): void {
+    RouteAccess::assertAccess($this, $route, $status, $role);
+})->with(fn () => RouteAccess::dataset());
 
 it('rejects expired activation links', function (): void {
     $guest = User::factory()->create(['is_guest' => true, 'password' => null]);

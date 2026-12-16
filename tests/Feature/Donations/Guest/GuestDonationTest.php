@@ -3,68 +3,10 @@
 use App\Mail\DonationConfirmation;
 use App\Mail\GuestAccountActivation;
 use App\Models\Donation;
-use App\Models\PendingCheckout;
 use App\Models\User;
 use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeDonationService;
 use Illuminate\Support\Facades\Mail;
-use Stripe\Checkout\Session;
-use Tests\Support\StripeCheckoutFixtures;
-
-function guestPaidSession(PendingCheckout $checkout): Session
-{
-    return StripeCheckoutFixtures::createStripeCheckoutSession([
-        'id' => $checkout->stripe_checkout_session_id,
-        'amount_total' => 1000,
-        'status' => 'complete',
-        'payment_status' => 'paid',
-        'customer_email' => $checkout->snapshot['donor_email'],
-        'customer_details' => ['name' => 'Guest Donor'],
-        'metadata' => [
-            'flow' => 'waterdefender_donation_v1',
-            'type' => 'one_time',
-            'pending_checkout_id' => $checkout->id,
-            'donor_type' => 'guest',
-            'create_account' => $checkout->create_account ? 'true' : 'false',
-        ],
-        'payment_intent' => [
-            'id' => 'pi_test_guest',
-            'object' => 'payment_intent',
-            'status' => 'succeeded',
-            'currency' => 'eur',
-            'amount_received' => 1000,
-            'payment_method' => [
-                'id' => 'pm_test_guest',
-                'object' => 'payment_method',
-                'type' => 'ideal',
-                'billing_details' => ['name' => 'Guest Donor'],
-            ],
-        ],
-    ]);
-}
-
-function guestPaidCheckout(bool $createAccount, string $email = 'guest@example.com'): PendingCheckout
-{
-    return PendingCheckout::create([
-        'amount_in_cents' => 1000,
-        'currency' => 'EUR',
-        'create_account' => $createAccount,
-        'status' => 'pending',
-        'snapshot' => [
-            'donor_first_name' => 'Guest',
-            'donor_last_name' => 'Donor',
-            'donor_email' => $email,
-            'donor_country' => 'NL',
-            'donor_type' => 'personal',
-            'donor_address' => 'Residential street 1',
-            'donor_postal_code' => '1234AB',
-            'donor_place_of_residence' => 'Delft',
-            'billing_city' => 'Rotterdam',
-            'message' => 'Test donation',
-        ],
-        'stripe_checkout_session_id' => 'cs_test_guest',
-    ]);
-}
 
 it('records a guest donation, sends emails once, and preserves history on activation', function () {
     Mail::fake();

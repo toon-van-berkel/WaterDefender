@@ -4,35 +4,7 @@ use App\Models\PendingCheckout;
 use App\Models\RecurringDonation;
 use App\Services\Donations\ExpiredCheckoutCleanup;
 use App\Services\Stripe\StripePaymentService;
-use Stripe\Checkout\Session;
 use Tests\Support\StripeCheckoutFixtures;
-
-function cleanupPending(): PendingCheckout
-{
-    $checkout = PendingCheckout::create([
-        'amount_in_cents' => 1000,
-        'currency' => 'EUR',
-        'status' => 'pending',
-        'checkout_scope' => str_repeat('a', 64),
-        'snapshot' => ['donor_email' => 'donor@example.com', 'message' => 'Private'],
-        'stripe_checkout_session_id' => 'cs_test_cleanup',
-    ]);
-    $checkout->forceFill(['created_at' => now()->subDays(8)])->save();
-
-    return $checkout;
-}
-
-function cleanupSession(PendingCheckout $checkout, string $status, string $paymentStatus, ?string $intentStatus): Session
-{
-    return StripeCheckoutFixtures::createStripeCheckoutSession([
-        'id' => $checkout->stripe_checkout_session_id,
-        'amount_total' => 1000,
-        'status' => $status,
-        'payment_status' => $paymentStatus,
-        'metadata' => ['flow' => 'waterdefender_donation_v1', 'pending_checkout_id' => $checkout->id],
-        'payment_intent' => $intentStatus === null ? null : ['id' => 'pi_test_cleanup', 'object' => 'payment_intent', 'status' => $intentStatus],
-    ]);
-}
 
 it('purges abandoned snapshots only after confirming irreversible expiration', function () {
     $checkout = cleanupPending();

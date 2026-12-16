@@ -9,21 +9,22 @@ it('lets an admin view a supporter\'s donation history', function (): void {
     $admin = User::factory()->admin()->create();
     $supporter = User::factory()->create(['name' => 'Jane Supporter']);
 
+    Donation::factory()->create(['user_id' => $supporter->id, 'amount' => 42.50]);
+
     $this->actingAs($admin)
         ->get(route('admin.supporters.donations', $supporter))
         ->assertOk()
-        ->assertSee('Jane Supporter');
+        ->assertSee('Jane Supporter')
+        ->assertSee('42.50');
 });
 
 it('returns 404 for a supporter that does not exist', function (): void {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)
-        ->get('/admin/supporters/99999/donations')
+        ->get(route('admin.supporters.donations', ['supporter' => 99999]))
         ->assertNotFound();
 });
-
-// --- The right donations ---
 
 it('shows only this supporter\'s donations', function (): void {
     $admin = User::factory()->admin()->create();
@@ -37,19 +38,6 @@ it('shows only this supporter\'s donations', function (): void {
         ->test(ShowDonationHistory::class, ['supporter' => $supporter])
         ->assertViewHas('donations', fn ($donations) => $donations->count() === 3);
 });
-
-it('shows the donation amount', function (): void {
-    $admin = User::factory()->admin()->create();
-    $supporter = User::factory()->create();
-
-    Donation::factory()->create(['user_id' => $supporter->id, 'amount' => 42.50]);
-
-    $this->actingAs($admin)
-        ->get(route('admin.supporters.donations', $supporter))
-        ->assertSee('42.50');
-});
-
-// --- Deleted supporters (team decision) ---
 
 it('still shows donations of a deleted supporter', function (): void {
     $admin = User::factory()->admin()->create();
