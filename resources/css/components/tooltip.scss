@@ -1,0 +1,22 @@
+.tooltip {
+    position: relative;
+    display: block;
+
+    &__content {
+        position: absolute;
+        z-index: 5;
+        bottom: 100%;
+        left: 50%;
+        width: min(16rem, 75vw);
+        padding: var(--spacing-xs) var(--spacing-sm);
+        border-radius: var(--radius-sm);
+        background: var(--brand-dark);
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-normal);
+        line-height: var(--line-height-normal);
+        text-align: left;
+        transform: translateX(-50%);
+    }
+}
