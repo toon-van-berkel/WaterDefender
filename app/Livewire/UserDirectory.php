@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -123,11 +123,19 @@ class UserDirectory extends Component
             'accountLastName' => PersonalNames::rules(),
         ];
         if ($user === null) {
-            $rules['accountEmail'] = ['required', 'email', 'max:255', Rule::unique('users', 'email')];
+            $this->accountEmail = Str::lower(trim($this->accountEmail));
+            $rules['accountEmail'] = ['required', 'email', 'max:255'];
             $rules['accountPassword'] = $this->passwordRules(false);
             $rules['accountPasswordConfirmation'] = ['required', 'same:accountPassword'];
         }
         $this->validate($rules);
+
+        if ($user === null && User::withTrashed()->whereRaw('LOWER(email) = ?', [$this->accountEmail])->exists()) {
+            $this->addError('accountEmail', 'The account email has already been taken.');
+
+            return;
+        }
+
         $attributes = [
             'first_name' => trim($this->accountFirstName),
             'last_name' => trim($this->accountLastName),
@@ -135,7 +143,7 @@ class UserDirectory extends Component
         ];
 
         if ($user === null) {
-            User::create([...$attributes, 'email' => trim($this->accountEmail),
+            User::create([...$attributes, 'email' => $this->accountEmail,
                 'password' => Hash::make($this->accountPassword), 'roles' => Role::User]);
         } else {
             $user->forceFill($attributes)->save();

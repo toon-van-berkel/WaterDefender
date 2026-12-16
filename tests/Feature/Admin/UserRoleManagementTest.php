@@ -1,10 +1,62 @@
 <?php
 
 use App\Enums\Role;
+use App\Livewire\Pages\Profile\ShowLogin;
 use App\Livewire\UserDirectory;
 use App\Models\User;
 use Livewire\Livewire;
 use Tests\Support\ActivityLogs;
+
+it('normalizes admin-created emails so the new account can log in', function (): void {
+    $admin = User::factory()->admin()->create();
+
+    Livewire::actingAs($admin)->test(UserDirectory::class, ['manage' => true])
+        ->call('editAccount')
+        ->set([
+            'accountFirstName' => 'Jane',
+            'accountLastName' => 'Donor',
+            'accountEmail' => ' Jane.Donor@example.com ',
+            'accountPassword' => 'StrongPassword123!',
+            'accountPasswordConfirmation' => 'StrongPassword123!',
+        ])
+        ->call('saveAccount')
+        ->assertHasNoErrors();
+
+    $user = User::query()->where('email', 'jane.donor@example.com')->firstOrFail();
+    auth()->logout();
+    Livewire::test(ShowLogin::class)
+        ->set('email', 'Jane.Donor@example.com')
+        ->set('password', 'StrongPassword123!')
+        ->call('login')
+        ->assertDispatched('auth-success');
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('rejects email case variants of existing accounts', function (bool $disabled): void {
+    $admin = User::factory()->admin()->create();
+    $existing = User::factory()->create(['email' => 'Jane.Donor@example.com']);
+    if ($disabled) {
+        $existing->delete();
+    }
+
+    Livewire::actingAs($admin)->test(UserDirectory::class, ['manage' => true])
+        ->call('editAccount')
+        ->set([
+            'accountFirstName' => 'Jane',
+            'accountLastName' => 'Donor',
+            'accountEmail' => 'jane.donor@example.com',
+            'accountPassword' => 'StrongPassword123!',
+            'accountPasswordConfirmation' => 'StrongPassword123!',
+        ])
+        ->call('saveAccount')
+        ->assertHasErrors(['accountEmail']);
+
+    $this->assertDatabaseCount('users', 2);
+})->with([
+    'active account' => [false],
+    'soft-deleted account' => [true],
+]);
 
 // --- Granting and revoking ---
 
