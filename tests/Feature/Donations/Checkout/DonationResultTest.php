@@ -8,6 +8,24 @@ use App\Services\StripeDonationService;
 use App\Services\StripeRecurringDonationService;
 use Stripe\Checkout\Session;
 
+it('shows a guest result when the previous session user no longer exists', function (): void {
+    $this->withoutVite();
+    PendingCheckout::create([
+        'amount_in_cents' => 1000,
+        'currency' => 'EUR',
+        'snapshot' => ['donor_email' => 'test@example.com'],
+        'stripe_checkout_session_id' => 'cs_test_stale_login',
+        'status' => 'paid',
+        'completed_at' => now(),
+    ]);
+
+    $this->withSession([
+        auth('web')->getName() => 999999,
+        'donation.checkout_access.999999' => ['cs_test_stale_login'],
+    ])->get(route('donations.result', ['session_id' => 'cs_test_stale_login']))
+        ->assertOk()->assertViewHas('status', 'paid');
+});
+
 it('only clears the draft associated with the completed checkout', function () {
     $drafts = app(DonationDraftService::class);
     $drafts->save(['amount' => 10]);

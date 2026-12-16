@@ -9,4 +9,4 @@ beforeEach(function (): void {
 
 it('enforces route access for user', function (string $route, int $status): void {
     RouteAccess::assertAccess($this, $route, $status, Role::User);
-})->with(fn () => RouteAccess::dataset(Role::User));
+})->with(fn () => RouteAccess::datasetForRole(Role::User));

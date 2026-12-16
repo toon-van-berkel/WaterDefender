@@ -5,16 +5,19 @@ use App\Livewire\Pages\Profile\ShowRegister;
 use App\Models\User;
 use App\Services\GuestActivationService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
 it('establishes an authenticated web session when registering', function () {
-    Livewire::test(ShowRegister::class)
+    $component = Livewire::test(ShowRegister::class)
         ->set('email', 'session-registration@example.test')
         ->set('password', 'StrongPassword123!')
         ->call('register')
         ->assertHasNoErrors()
         ->assertDispatched('auth-success');
+
+    expect($component->effects)->not->toHaveKey('redirect');
 
     $user = User::query()->where('email', 'session-registration@example.test')->firstOrFail();
     $this->assertAuthenticatedAs($user, 'web');
@@ -60,4 +63,22 @@ it('does not dispatch authentication success for an unactivated guest', function
         ->assertNotDispatched('auth-success');
 
     $this->assertGuest('web');
+});
+
+it('dispatches login success without a livewire redirect', function (): void {
+    $user = User::factory()->create([
+        'password' => Hash::make('password'),
+    ]);
+
+    $component = Livewire::test(ShowLogin::class)
+        ->set('email', $user->email)
+        ->set('password', 'password')
+        ->call('login');
+
+    $component
+        ->assertDispatched('auth-success');
+
+    $this->assertAuthenticatedAs($user, 'web');
+
+    expect($component->effects)->not->toHaveKey('redirect');
 });
