@@ -68,7 +68,7 @@
     flex-direction: column;
     gap: var(--paragraph-spacing);
     width: 100%;
-    height: clamp(34rem, calc(100dvh - var(--navbar-height) - 17rem), 52rem);
+    height: clamp(50rem, calc(100dvh - var(--navbar-height) - 17rem), 52rem);
     min-height: 0;
     color: var(--brand-dark);
 
@@ -88,7 +88,7 @@
     }
 
     &__folders {
-        grid-column: 1 / -1;
+        // grid-column: 1 / -1;
         display: flex;
         align-items: flex-start;
         flex-wrap: wrap;
@@ -109,7 +109,6 @@
 
     &__filters {
         display: flex;
-        flex: 1 1 auto;
         flex-wrap: wrap;
         min-width: 0;
         gap: var(--spacing-xs);
