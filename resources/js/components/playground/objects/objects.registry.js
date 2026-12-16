@@ -157,7 +157,10 @@ export const OBJECT_REGISTRY = [
         appearanceAttributes: {
             ...DEFAULT_APPEARANCE_MAPPINGS,
             doorColor: [['[data-door]', 'fill']],
-            outlineColor: [['[data-body]', 'stroke'], ['[data-ribs]', 'stroke']],
+            outlineColor: [
+                ['[data-body]', 'stroke'],
+                ['[data-ribs]', 'stroke'],
+            ],
         },
     },
     {

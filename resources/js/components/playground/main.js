@@ -131,8 +131,9 @@ document.addEventListener('click', (event) => {
 document.addEventListener('livewire:navigate', destroyPlayground);
 
 function showImpactObject(wrapper, id) {
-    const button = [...wrapper.querySelectorAll('[data-impact-object]')]
-        .find((object) => object.dataset.impactObject === id);
+    const button = [...wrapper.querySelectorAll('[data-impact-object]')].find(
+        (object) => object.dataset.impactObject === id,
+    );
 
     if (!button || button.getAttribute('aria-pressed') === 'true') {
         return;

@@ -27,9 +27,9 @@ export function createObjectManager(playgroundState, objectDefinitions, beforeRe
     }
 
     function spawnObject(objectDefinition, quantity, index, total) {
-        const columns = Math.max(1, Math.ceil(Math.sqrt(total * playgroundState.width / playgroundState.height)));
+        const columns = Math.max(1, Math.ceil(Math.sqrt((total * playgroundState.width) / playgroundState.height)));
         const rows = Math.ceil(total / columns);
-        const x = ((index % columns + 0.5 + (Math.random() - 0.5) * 0.6) / columns) * playgroundState.width;
+        const x = (((index % columns) + 0.5 + (Math.random() - 0.5) * 0.6) / columns) * playgroundState.width;
         const y = ((Math.floor(index / columns) + 0.5 + (Math.random() - 0.5) * 0.6) / rows) * playgroundState.height;
         const scale = calculateObjectScale(objectDefinition);
         const angle = (Math.random() - 0.5) * 0.5;

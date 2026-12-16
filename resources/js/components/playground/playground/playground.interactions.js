@@ -44,10 +44,12 @@ export function installInteractions(engine, render, bodies) {
 
     function showObjectInformation(body) {
         if (body) {
-            canvas.dispatchEvent(new CustomEvent('playground:object', {
-                bubbles: true,
-                detail: { id: body.plugin.object.definition.id },
-            }));
+            canvas.dispatchEvent(
+                new CustomEvent('playground:object', {
+                    bubbles: true,
+                    detail: { id: body.plugin.object.definition.id },
+                }),
+            );
         }
     }
 

@@ -8,11 +8,17 @@ export function groupObjects(total, types, maxBodies) {
 
     const sortedTypes = [...types].sort((first, second) => second.bottleCount - first.bottleCount);
 
-    if (!sortedTypes.length || total % sortedTypes.at(-1).bottleCount !== 0 || sortedTypes.some((type, index) =>
-        !Number.isSafeInteger(type.bottleCount) || type.bottleCount < 1 ||
-        !Number.isInteger(Math.log10(type.bottleCount)) ||
-        (index > 0 && sortedTypes[index - 1].bottleCount <= type.bottleCount)
-    )) {
+    if (
+        !sortedTypes.length ||
+        total % sortedTypes.at(-1).bottleCount !== 0 ||
+        sortedTypes.some(
+            (type, index) =>
+                !Number.isSafeInteger(type.bottleCount) ||
+                type.bottleCount < 1 ||
+                !Number.isInteger(Math.log10(type.bottleCount)) ||
+                (index > 0 && sortedTypes[index - 1].bottleCount <= type.bottleCount),
+        )
+    ) {
         throw new RangeError('Playground denominations must be distinct powers of ten that represent the total');
     }
 

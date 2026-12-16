@@ -21,7 +21,13 @@
             @if ($example)
                 <p class="impact-playground__eyebrow">Example contribution</p>
             @endif
-            <h2 class="impact-playground__title">{{ $example ? 'Example ocean impact' : 'Your ocean impact' }}</h2>
+            <h2 class="impact-playground__title">
+                {{
+                    $example
+                        ? 'Example ocean impact'
+                        : 'Your ocean impact'
+                }}
+            </h2>
             <dl class="impact-playground__metrics">
                 <div>
                     <dt>Bottle equivalents</dt>
@@ -49,12 +55,25 @@
                     <div class="impact-playground__preview">
                         <div class="impact-playground__preview-sprites" aria-hidden="true">
                             @foreach (array_slice($discovered, 0, 4, true) as $id => $object)
-                                <span class="impact-playground__sprite" style="--sprite-size: {{ $object['visual_size'] }}px">
-                                    {!! file_get_contents(resource_path("js/components/playground/assets/svg/{$id}.svg")) !!}
+                                <span
+                                    class="impact-playground__sprite"
+                                    style="--sprite-size: {{ $object['visual_size'] }}px"
+                                >
+                                    {!!
+                                        file_get_contents(
+                                            resource_path("js/components/playground/assets/svg/{$id}.svg"),
+                                        )
+                                    !!}
                                 </span>
                             @endforeach
                         </div>
-                        <x-button variant="cta" class="playground-play" type="button" data-playground-start aria-controls="playground">
+                        <x-button
+                            variant="cta"
+                            class="playground-play"
+                            type="button"
+                            data-playground-start
+                            aria-controls="playground"
+                        >
                             See your personal environmental impact
                         </x-button>
                     </div>
@@ -74,9 +93,7 @@
 
         <section class="impact-playground__guide" aria-labelledby="impact-guide-title">
             <h2 id="impact-guide-title" class="impact-playground__subtitle">Out of the ocean with your help</h2>
-            <p class="impact-playground__description">
-                Objects illustrate bottle equivalents. They do not represent literal quantities of recovered objects.
-            </p>
+            <p class="impact-playground__description">Objects illustrate bottle equivalents. They do not represent literal quantities of recovered objects.</p>
             <x-playground-information :objects="$discovered" class="impact-playground__guide-information" />
             @if ($discovered !== [])
                 <div class="impact-playground__guide-heading" aria-hidden="true">
@@ -95,8 +112,16 @@
                                 data-bottles="{{ number_format($object['bottles']) }}"
                             >
                                 <span class="impact-playground__object-name">
-                                    <span class="impact-playground__sprite" style="--sprite-size: {{ $object['visual_size'] }}px" aria-hidden="true">
-                                        {!! file_get_contents(resource_path("js/components/playground/assets/svg/{$id}.svg")) !!}
+                                    <span
+                                        class="impact-playground__sprite"
+                                        style="--sprite-size: {{ $object['visual_size'] }}px"
+                                        aria-hidden="true"
+                                    >
+                                        {!!
+                                            file_get_contents(
+                                                resource_path("js/components/playground/assets/svg/{$id}.svg"),
+                                            )
+                                        !!}
                                     </span>
                                     {{ $object['name'] }}
                                 </span>

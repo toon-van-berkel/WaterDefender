@@ -10,7 +10,7 @@ export function limitGroupBodies(groups, maxBodies) {
 
     while (available > 0) {
         const largest = allocations.reduce((best, group) =>
-            group.quantity / group.bodies > best.quantity / best.bodies ? group : best
+            group.quantity / group.bodies > best.quantity / best.bodies ? group : best,
         );
 
         if (largest.bodies >= largest.quantity) {
