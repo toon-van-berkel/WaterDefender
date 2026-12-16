@@ -1,21 +1,10 @@
 export const PLAYGROUND_CONFIG = {
-    objects: {
-        fitPadding: 0.85,
-        // Spawn positions are fractions of the playground dimensions.
-        spawn: {
-            xOffset: 0.2,
-            xRange: 0.6,
-            yOffset: 0.15,
-            yRange: 0.5,
-        },
-    },
     engine: {
         enableSleeping: true,
         positionIterations: 10,
         velocityIterations: 8,
     },
     rendering: {
-        background: '#18212b',
         // Limit canvas resolution to reduce rendering overhead on high-DPI screens.
         maxPixelRatio: 1.5,
     },

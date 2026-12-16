@@ -42,6 +42,21 @@ export function installInteractions(engine, render, bodies) {
         };
     }
 
+    function showObjectInformation(body) {
+        if (body) {
+            canvas.dispatchEvent(new CustomEvent('playground:object', {
+                bubbles: true,
+                detail: { id: body.plugin.object.definition.id },
+            }));
+        }
+    }
+
+    function handleObjectHover(event) {
+        if (!activeDrag && event.pointerType !== 'touch') {
+            showObjectInformation(Query.point(bodies, getPointerPosition(event)).at(-1));
+        }
+    }
+
     function handlePointerDown(event) {
         if (event.button !== 0 || activeDrag) {
             return;
@@ -54,6 +69,7 @@ export function installInteractions(engine, render, bodies) {
             return;
         }
 
+        showObjectInformation(body);
         Sleeping.set(body, false);
         event.preventDefault();
         canvas.setPointerCapture(event.pointerId);
@@ -149,6 +165,7 @@ export function installInteractions(engine, render, bodies) {
     const handleWindowBlur = () => releaseObject();
 
     canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handleObjectHover);
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerup', handlePointerUp);
     canvas.addEventListener('pointercancel', handlePointerCancel);
@@ -160,6 +177,7 @@ export function installInteractions(engine, render, bodies) {
         destroy() {
             releaseObject();
             canvas.removeEventListener('pointerdown', handlePointerDown);
+            canvas.removeEventListener('pointermove', handleObjectHover);
             canvas.removeEventListener('pointermove', handlePointerMove);
             canvas.removeEventListener('pointerup', handlePointerUp);
             canvas.removeEventListener('pointercancel', handlePointerCancel);

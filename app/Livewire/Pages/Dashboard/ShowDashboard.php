@@ -4,6 +4,7 @@ namespace App\Livewire\Pages\Dashboard;
 
 use App\Livewire\Concerns\ProtectsAuthenticatedState;
 use App\Models\Donation;
+use App\Support\DonationImpact;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -29,9 +30,7 @@ class ShowDashboard extends Component
 
         $temp = Donation::where('user_id', $userId)->sum('amount');
 
-        if ($temp > 0) {
-            $this->donationAmount = (int) $temp * 53;
-        }
+        $this->donationAmount = DonationImpact::bottlesForEuros((float) $temp);
 
         return view('pages.dashboard.show');
     }

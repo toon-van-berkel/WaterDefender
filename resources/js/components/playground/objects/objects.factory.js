@@ -29,6 +29,7 @@ function createRenderMetadata(objectDefinition, scale, appearance) {
         width: objectDefinition.width,
         height: objectDefinition.height,
         scale,
+        offset: null,
     };
 }
 
@@ -46,6 +47,7 @@ export function createPlaygroundObject(
     };
 
     body.plugin.render = createRenderMetadata(objectDefinition, scale, selectedAppearance);
+    body.plugin.render.offset = body.plugin.spriteOffset;
 
     return body;
 }

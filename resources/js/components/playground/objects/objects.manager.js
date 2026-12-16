@@ -1,43 +1,41 @@
 import Matter from 'matter-js';
 import { createPlaygroundObject } from './objects.factory.js';
-import { OBJECT_GROUPING_CONFIG, OBJECT_REGISTRY } from './objects.registry.js';
+import { MAX_PLAYGROUND_BODIES } from './objects.registry.js';
 import { groupObjects } from './grouping/grouping.js';
-import { PLAYGROUND_CONFIG } from '../playground/playground.config.js';
 
 const { Body, Composite } = Matter;
 
-export function createObjectManager(playgroundState, beforeRemove = () => {}) {
+export function createObjectManager(playgroundState, objectDefinitions, beforeRemove = () => {}) {
     const { engine } = playgroundState;
-    const { objects: objectConfig } = PLAYGROUND_CONFIG;
     const bodies = [];
+    let lastAmount = 0;
+    let lastBudget = 0;
+    let compressed = false;
 
-    function calculateObjectScale(objectDefinition) {
-        const availableSize = Math.min(playgroundState.width, playgroundState.height);
-        const objectDiagonal = Math.hypot(objectDefinition.width, objectDefinition.height);
+    function denseSceneBudget() {
+        const area = playgroundState.width * playgroundState.height;
 
-        // Use the diagonal so rotated objects also fit inside the container.
-        return Math.min(objectDefinition.initialScale, (availableSize / objectDiagonal) * objectConfig.fitPadding);
+        if (area < 100000) return 8;
+        if (area < 170000) return 12;
+        if (area < 260000) return 16;
+        return 24;
     }
 
-    // Spawn an object at a random position inside the configured spawn area.
-    function spawnObject(objectDefinition, quantity = 1) {
-        const { spawn } = objectConfig;
+    function calculateObjectScale(objectDefinition) {
+        const sceneScale = Math.min(1, Math.max(0.85, playgroundState.width / 420), playgroundState.height / 250);
+        return (objectDefinition.visualSize / Math.max(objectDefinition.width, objectDefinition.height)) * sceneScale;
+    }
 
-        const xPosition = spawn.xOffset + Math.random() * spawn.xRange;
-        const yPosition = spawn.yOffset + Math.random() * spawn.yRange;
-        const x = playgroundState.width * xPosition;
-        const y = playgroundState.height * yPosition;
+    function spawnObject(objectDefinition, quantity, index, total) {
+        const columns = Math.max(1, Math.ceil(Math.sqrt(total * playgroundState.width / playgroundState.height)));
+        const rows = Math.ceil(total / columns);
+        const x = ((index % columns + 0.5 + (Math.random() - 0.5) * 0.6) / columns) * playgroundState.width;
+        const y = ((Math.floor(index / columns) + 0.5 + (Math.random() - 0.5) * 0.6) / rows) * playgroundState.height;
         const scale = calculateObjectScale(objectDefinition);
-        const angle = (Math.random() - 0.5) * Math.PI;
+        const angle = (Math.random() - 0.5) * 0.5;
+        const body = createPlaygroundObject(objectDefinition, { x, y, scale, angle, quantity });
 
-        const body = createPlaygroundObject(objectDefinition, {
-            x,
-            y,
-            scale,
-            angle,
-            quantity,
-        });
-
+        Body.setVelocity(body, { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5 });
         Composite.add(engine.world, body);
         bodies.push(body);
     }
@@ -56,21 +54,41 @@ export function createObjectManager(playgroundState, beforeRemove = () => {}) {
             return false;
         }
 
-        const groups = groupObjects(amount, OBJECT_REGISTRY, OBJECT_GROUPING_CONFIG);
+        let groups = groupObjects(amount, objectDefinitions, MAX_PLAYGROUND_BODIES);
+        compressed = groups.some(({ quantity }) => quantity > 1);
+        lastAmount = amount;
+        lastBudget = denseSceneBudget();
+
+        if (compressed) {
+            groups = groupObjects(amount, objectDefinitions, lastBudget);
+        }
 
         removeAllObjects();
 
-        for (const { type, quantity } of groups) {
-            spawnObject(type, quantity);
+        for (let index = groups.length - 1; index > 0; index--) {
+            const other = Math.floor(Math.random() * (index + 1));
+            [groups[index], groups[other]] = [groups[other], groups[index]];
         }
+
+        groups.forEach(({ type, quantity }, index) => spawnObject(type, quantity, index, groups.length));
 
         return true;
     }
 
-    function fit() {
+    function fit(previousWidth, previousHeight) {
+        if (compressed && lastBudget !== denseSceneBudget()) {
+            setAmount(lastAmount);
+            return;
+        }
+
         for (const body of bodies) {
             const renderMetadata = body.plugin.render;
             const objectDefinition = body.plugin.object.definition;
+
+            Body.setPosition(body, {
+                x: (body.position.x / previousWidth) * playgroundState.width,
+                y: (body.position.y / previousHeight) * playgroundState.height,
+            });
 
             // Scale relative to the current size to prevent cumulative distortion.
             const factor = calculateObjectScale(objectDefinition) / renderMetadata.scale;
