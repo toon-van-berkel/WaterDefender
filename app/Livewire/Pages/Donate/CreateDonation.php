@@ -141,7 +141,7 @@ class CreateDonation extends Component
             $this->amountForm->validate();
             $this->step = 2;
         } elseif ($this->step === 2) {
-            $this->validateDonor();
+            $this->donor->validate();
             $this->billing->validate();
 
             if ($user !== null && $this->saveProfile) {
@@ -231,20 +231,8 @@ class CreateDonation extends Component
     protected function validateCheckout(): void
     {
         $this->amountForm->validate();
-        $this->validateDonor();
-        $this->billing->validate();
-    }
-
-    private function validateDonor(): void
-    {
         $this->donor->validate();
-
-        if ($this->amountForm->frequency === 'monthly'
-            && trim($this->donor->firstName.' '.$this->donor->lastName) === '') {
-            throw ValidationException::withMessages([
-                'donor.firstName' => 'iDEAL requires a billing name for monthly donations.',
-            ]);
-        }
+        $this->billing->validate();
     }
 
     protected function saveDraft(): void

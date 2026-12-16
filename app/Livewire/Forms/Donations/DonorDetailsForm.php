@@ -5,6 +5,7 @@ namespace App\Livewire\Forms\Donations;
 use App\Models\User;
 use App\Services\Donations\DonationDraftService;
 use App\Support\DonationCountries;
+use App\Support\PersonalNames;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Form;
@@ -25,13 +26,13 @@ class DonorDetailsForm extends Form
 
     public bool $createAccount = false;
 
-    /** @return array<string, list<string>> */
+    /** @return array<string, array<mixed>> */
     protected function rules(): array
     {
         return [
             'donorType' => ['required', 'in:personal,business'],
-            'firstName' => ['string', 'max:100'],
-            'lastName' => ['string', 'max:100'],
+            'firstName' => PersonalNames::rules(),
+            'lastName' => PersonalNames::rules(),
             'email' => ['required', 'email', 'max:255'],
             'country' => ['required', 'string', Rule::in(array_keys(DonationCountries::options()))],
             'companyName' => [$this->donorType === 'business' ? 'required' : 'nullable', 'string', 'max:150'],
@@ -108,13 +109,16 @@ class DonorDetailsForm extends Form
             return ['', ''];
         }
 
-        $name = preg_split('/\s+/', trim((string) $user->name), 2) ?: [];
         $firstName = trim((string) $user->getAttribute('first_name'));
         $lastName = trim((string) $user->getAttribute('last_name'));
 
-        return [
-            $firstName !== '' ? $firstName : ($name[0] ?? ''),
-            $lastName !== '' ? $lastName : ($name[1] ?? ''),
-        ];
+        if ($user->first_name === null && $user->last_name === null && $user->name !== $user->email) {
+            $parts = preg_split('/\s+/u', trim((string) $user->name), 2) ?: [];
+            if (isset($parts[1])) {
+                return [$parts[0], $parts[1]];
+            }
+        }
+
+        return [$firstName, $lastName];
     }
 }
