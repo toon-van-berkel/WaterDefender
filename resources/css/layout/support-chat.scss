@@ -219,11 +219,6 @@
     }
 }
 
-body:has(.wave-split--donation) .support-chat__launch {
-    position: static;
-    margin: var(--spacing-md) var(--spacing-md) var(--spacing-md) auto;
-}
-
 #support-chat-dialog {
     @starting-style {
         &:popover-open {

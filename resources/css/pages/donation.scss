@@ -167,7 +167,7 @@
 
 @media (min-width: 1025px) {
     .wave-split--donation {
-        height: calc(100dvh - var(--navbar-height));
+        height: calc(100dvh - var(--navbar-height) + var(--footer-wave-clearance));
         min-height: 0;
         overflow: clip;
 
@@ -178,7 +178,7 @@
         }
 
         .wave-split__panel {
-            padding-bottom: 0;
+            padding-bottom: var(--footer-wave-clearance);
         }
 
         .wave-split__content {
@@ -212,7 +212,7 @@
         .wave-split__panel {
             display: block;
             min-height: 0;
-            padding: 0;
+            padding: 0 0 var(--footer-wave-clearance);
             clip-path: none !important;
         }
 

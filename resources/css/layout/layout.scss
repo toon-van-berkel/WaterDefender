@@ -54,13 +54,21 @@ html::-webkit-scrollbar-thumb {
 }
 
 .site-shell {
+    --footer-wave-clearance: clamp(3.25rem, 7vw, 7rem);
+
     @include mixins.stack($gap: null);
     min-height: 100vh;
     min-height: 100dvh;
 
     > .site-main {
+        position: relative;
         flex: 1 1 auto;
         min-width: 0;
+        padding-bottom: var(--footer-wave-clearance);
+
+        &:has(> .wave-split) {
+            padding-bottom: 0;
+        }
     }
 }
 
@@ -68,7 +76,7 @@ html::-webkit-scrollbar-thumb {
     flex: 1;
     min-width: 0;
     @include mixins.container($padding: null);
-    padding: var(--spacing-xl) var(--container-padding) 0;
+    padding: var(--spacing-xl) var(--container-padding) var(--footer-wave-clearance);
 }
 
 .site-workspace {

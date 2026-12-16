@@ -1,12 +1,9 @@
 @use '../mixins' as mixins;
 
 .footer {
-    --footer-wave-clearance: clamp(3.25rem, 7vw, 7rem);
-
     position: relative;
     z-index: 4;
     width: 100%;
-    margin-top: var(--footer-wave-clearance);
     background-color: var(--background);
     color: var(--text);
 
