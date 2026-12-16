@@ -66,10 +66,6 @@ class RecordDonation
                 ],
             );
 
-            if ($donation->wasRecentlyCreated) {
-                app(ActivityLogger::class)->log('donation.received', $donation->user_id, $donation, 'donation.received:'.$donation->getKey());
-            }
-
             $this->complete($pending);
 
             return $donation;
@@ -112,9 +108,8 @@ class RecordDonation
         $snapshotPurged = $pending->completed_at !== null && $pending->snapshot_purged_at !== null;
 
         if (
-            $pending->stripe_checkout_session_id !== $session->id
+            ! $pending->matchesSession($session)
             || $pending->amount_in_cents !== $amountInCents
-            || $pending->currency !== strtoupper((string) $session->currency)
             || (! $snapshotPurged && (! is_string($email)
                 || ! is_string($session->customer_email)
                 || strcasecmp($email, $session->customer_email) !== 0))

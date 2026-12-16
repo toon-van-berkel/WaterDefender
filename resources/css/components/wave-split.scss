@@ -44,7 +44,8 @@
         position: relative;
         @include mixins.grid($columns: 60% 40%);
         min-height: inherit;
-        padding-bottom: var(--spacing-3xl);
+        min-height: calc(100dvh - var(--navbar-height) + var(--footer-wave-clearance));
+        padding-bottom: calc(var(--spacing-3xl) + var(--footer-wave-clearance));
         background-color: var(--site-shell-background);
     }
 
@@ -88,7 +89,7 @@
             position: relative;
             display: block;
             min-height: 0;
-            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl)) var(--spacing-md) var(--spacing-2xl);
+            padding: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl)) var(--spacing-md) calc(var(--spacing-2xl) + var(--footer-wave-clearance));
             clip-path: none !important;
         }
     }

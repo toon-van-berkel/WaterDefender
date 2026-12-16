@@ -1,0 +1,32 @@
+@use '../mixins' as mixins;
+
+.faq-page {
+    max-width: 56rem;
+    color: var(--brand-dark);
+
+    &__header {
+        margin-bottom: var(--spacing-2xl);
+
+        h1 {
+            @include mixins.page-title;
+            margin: 0 0 var(--spacing-md);
+        }
+
+        p {
+            @include mixins.body-copy;
+            max-width: 48rem;
+            margin: 0;
+            color: var(--secondary-dark);
+        }
+    }
+
+    &__group {
+        margin-top: var(--spacing-2xl);
+
+        h2 {
+            margin: 0 0 var(--spacing-md);
+            font-size: var(--font-size-xl);
+            line-height: var(--line-height-tight);
+        }
+    }
+}

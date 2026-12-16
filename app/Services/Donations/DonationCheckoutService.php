@@ -23,11 +23,57 @@ class DonationCheckoutService
         private DonationDraftService $drafts,
     ) {}
 
+    public function resumeMonthly(RecurringDonation $donation, User $user, bool $consent = false): Session
+    {
+        $pending = PendingCheckout::query()
+            ->where('user_id', $user->id)
+            ->where('recurring_donation_id', $donation->id)
+            ->where('frequency', 'monthly')
+            ->latest('created_at')
+            ->firstOrFail();
+
+        if ($pending->checkout_scope === null) {
+            throw new DonationCheckoutBlocked('This checkout can no longer be resumed.');
+        }
+
+        return Cache::lock('donation-checkout:'.$pending->checkout_scope, 600)->block(5, function () use ($pending, $donation, $user, $consent): Session {
+            $pending->refresh();
+            $donation->refresh();
+
+            if ($donation->user_id !== $user->id || $donation->status !== 'incomplete' || $pending->completed_at !== null
+                || $pending->status !== 'pending' || $pending->checkout_scope === null) {
+                throw new DonationCheckoutBlocked('This checkout can no longer be resumed.');
+            }
+
+            if ($pending->monthly_consented_at === null && ! $consent) {
+                throw new DonationCheckoutBlocked('Authorise the monthly direct debit before retrying.');
+            }
+
+            $session = $this->resolveSession($pending, $user);
+
+            if (! $this->isOpen($session) || $session->client_secret === null) {
+                $this->statuses->sync($session);
+
+                throw new DonationCheckoutBlocked('This checkout has ended or is being processed. Please check your donation status before starting another.');
+            }
+
+            if ($pending->monthly_consented_at === null) {
+                $pending->update(['monthly_consented_at' => now(), 'monthly_consent_version' => 'sepa-monthly-v1']);
+            }
+
+            return $session;
+        });
+    }
+
     /** @param array<string, string|null> $snapshot */
-    public function start(array $snapshot, int $amountInCents, bool $createAccount, ?User $user, string $frequency = 'one_time'): Session
+    public function start(array $snapshot, int $amountInCents, bool $createAccount, ?User $user, string $frequency = 'one_time', bool $monthlyConsent = false): Session
     {
         if (! in_array($frequency, ['one_time', 'monthly'], true)) {
             throw new InvalidArgumentException('Invalid donation frequency.');
+        }
+
+        if ($frequency === 'monthly' && ! $monthlyConsent) {
+            throw new InvalidArgumentException('Monthly direct debit authorisation is required.');
         }
         $snapshot = array_map(static function (?string $value): ?string {
             $value = trim((string) $value);
@@ -60,6 +106,8 @@ class DonationCheckoutService
                 'create_account' => $createAccount,
                 'snapshot' => $snapshot,
                 'status' => 'pending',
+                'monthly_consented_at' => $frequency === 'monthly' ? now() : null,
+                'monthly_consent_version' => $frequency === 'monthly' ? 'sepa-monthly-v1' : null,
             ];
 
             $pending = PendingCheckout::query()->firstOrCreate(['checkout_scope' => $scope], $attributes);
@@ -78,6 +126,10 @@ class DonationCheckoutService
 
             if ($pending->completed_at !== null || $pending->status === 'paid') {
                 throw new DonationCheckoutBlocked('Please check your previous payment.', $pending->stripe_checkout_session_id);
+            }
+
+            if ($unchanged && $frequency === 'monthly' && $pending->monthly_consented_at === null) {
+                $pending->update(['monthly_consented_at' => now(), 'monthly_consent_version' => 'sepa-monthly-v1']);
             }
 
             if ($pending->frequency === $frequency && $frequency === 'monthly') {
@@ -201,12 +253,7 @@ class DonationCheckoutService
             $sessionEmail = $session->customer->email;
         }
 
-        if ($pending->stripe_checkout_session_id !== $session->id
-            || ($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
-            || ($metadata['pending_checkout_id'] ?? null) !== $pending->id
-            || $session->mode !== ($pending->frequency === 'monthly' ? 'subscription' : 'payment')
-            || $session->amount_total !== $pending->amount_in_cents
-            || strtoupper((string) $session->currency) !== $pending->currency
+        if (! $pending->matchesSession($session)
             || ! is_string($email) || ! is_string($sessionEmail)
             || strcasecmp($email, $sessionEmail) !== 0
             || ($metadata['donor_type'] ?? null) !== ($pending->user_id === null ? 'guest' : 'authenticated')
@@ -215,9 +262,8 @@ class DonationCheckoutService
             throw new DonationCheckoutBlocked('Unable to verify the existing checkout.');
         }
 
-        if ($session->mode !== ($pending->frequency === 'monthly' ? 'subscription' : 'payment')
-            || ($pending->frequency === 'monthly'
-                && ($metadata['recurring_donation_id'] ?? null) !== (string) $pending->recurring_donation_id)) {
+        if ($pending->frequency === 'monthly'
+            && ($metadata['recurring_donation_id'] ?? null) !== (string) $pending->recurring_donation_id) {
             throw new DonationCheckoutBlocked('Unable to verify the existing checkout.');
         }
     }

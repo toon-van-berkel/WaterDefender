@@ -1,0 +1,61 @@
+@use '../mixins' as mixins;
+
+.popup {
+    width: min(100% - var(--spacing-xl), 30rem);
+    max-height: calc(100dvh - var(--spacing-xl));
+    margin: auto;
+    padding: clamp(var(--spacing-md), 4vw, var(--spacing-xl));
+    overflow: auto;
+    border: var(--border-width-sm) solid var(--border-light);
+    border-radius: var(--radius-md);
+    background: var(--surface-light);
+    color: var(--brand-dark);
+    box-shadow: var(--shadow-lg);
+
+    &::backdrop {
+        background: color-mix(in srgb, var(--background) 60%, transparent);
+    }
+
+    &__header {
+        @include mixins.flex($align: center, $justify: space-between, $gap: var(--gap-md));
+
+        margin-bottom: var(--spacing-lg);
+        padding-bottom: var(--spacing-md);
+        border-bottom: var(--border-width-sm) solid var(--surface-highlight);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-bold);
+        line-height: var(--line-height-tight);
+    }
+
+    &__content {
+        @include mixins.stack($gap: var(--gap-md));
+    }
+
+    &__form,
+    &__field {
+        @include mixins.stack($gap: var(--gap-sm));
+    }
+
+    &__field {
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__actions {
+        @include mixins.flex($justify: flex-end, $gap: var(--gap-sm));
+        flex-wrap: wrap;
+        margin-top: var(--spacing-lg);
+    }
+
+    @media (max-width: 480px) {
+        &__actions {
+            > * {
+                flex: 1 1 auto;
+            }
+        }
+    }
+}

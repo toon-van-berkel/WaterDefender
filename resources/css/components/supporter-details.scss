@@ -1,0 +1,63 @@
+@use '../mixins' as mixins;
+
+.supporter-details {
+    padding: var(--spacing-lg);
+    border: var(--border-width-sm) solid var(--border-light);
+    border-radius: var(--radius-sm);
+    background: var(--surface-light);
+
+    &__title {
+        margin: 0 0 var(--spacing-lg);
+        font-size: var(--font-size-xl);
+        line-height: var(--line-height-tight);
+    }
+
+    &__list {
+        @include mixins.grid($columns: repeat(3, minmax(0, 1fr)), $gap: var(--spacing-lg));
+
+        margin: 0;
+    }
+
+    &__item {
+        @include mixins.stack($gap: var(--spacing-xs));
+        min-width: 0;
+    }
+
+    &__label {
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+    }
+
+    &__value {
+        min-width: 0;
+        margin: 0;
+        color: var(--brand-dark);
+        font-weight: var(--font-weight-semibold);
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 768px) {
+        &__list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 480px) {
+        padding: var(--spacing-md);
+
+        &__list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
+
+.supporter-overview__deactivated {
+    margin: 0;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-left: var(--border-width-lg) solid var(--error-border);
+    border-radius: var(--radius-sm);
+    background: var(--error-background);
+    color: var(--error-text);
+    font-weight: var(--font-weight-semibold);
+}

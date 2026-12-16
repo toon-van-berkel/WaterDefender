@@ -31,6 +31,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'max:255',
                 Rule::unique('users')->ignore($user->id),
             ],
+            'current_password' => ($input['email'] ?? null) !== $user->email
+                ? ['required', 'current_password:web']
+                : ['nullable', 'string'],
         ])->validateWithBag('updateProfileInformation');
 
         if ($input['email'] !== $user->email &&

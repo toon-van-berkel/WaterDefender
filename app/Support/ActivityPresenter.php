@@ -18,6 +18,8 @@ class ActivityPresenter
             'guest-account-created' => 'Guest account created',
             'account-activated' => 'Account activated',
             'personal-information-updated' => 'Personal information updated',
+            'role-updated' => 'Role updated',
+            'account-disabled' => 'Account disabled',
             'donation-received' => 'Donation received',
         ];
     }
@@ -32,6 +34,8 @@ class ActivityPresenter
             'guest-account-created' => 'user.guest_created',
             'account-activated' => 'user.activated',
             'personal-information-updated' => 'user.profile_updated',
+            'role-updated' => 'user.role_updated',
+            'account-disabled' => 'user.disabled',
             'donation-received' => 'donation.received',
         ];
     }
@@ -50,6 +54,7 @@ class ActivityPresenter
                 'user.created', 'user.guest_created' => 'user',
                 'user.activated' => 'check',
                 'user.profile_updated' => 'person',
+                'user.role_updated', 'user.disabled' => 'person',
                 'donation.received' => 'wallet',
                 default => 'support',
             },
@@ -60,6 +65,8 @@ class ActivityPresenter
                 'user.guest_created' => $this->accountCreated($activity, true),
                 'user.activated' => $this->accountActivated($activity),
                 'user.profile_updated' => $this->profileUpdated($person, $activity->user_id),
+                'user.role_updated' => 'An administrator updated an account role.',
+                'user.disabled' => 'An administrator disabled an account.',
                 'donation.received' => $this->donationReceived($activity->subject),
                 default => 'A change was recorded, but more details are unavailable.',
             },

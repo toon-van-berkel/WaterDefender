@@ -8,15 +8,14 @@ $activity-node-duration: min(var(--motion-duration-quick), 150ms);
 .activity-page {
     @include mixins.stack($gap: var(--spacing-xl));
 
-    width: min(100%, 70rem);
+    width: min(100%, 64rem);
     margin-inline: auto;
     color: var(--brand-dark);
 
     &__header {
         h1 {
             margin: 0;
-            font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
-            line-height: var(--line-height-tight);
+            @include mixins.page-title;
             scroll-margin-block-start: calc(var(--navbar-height) + var(--spacing-md));
         }
 

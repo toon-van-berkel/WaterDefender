@@ -1,72 +1,110 @@
-<div class="w-13/15 text-blue-950">
-    <h1 class="mb-5 font-bold">Supporter information</h1>
-    <div class="flex flex-col gap-6 rounded-lg bg-blue-950 p-7 text-white">
-        <div class="flex flex-row gap-8">
-            <div>
-                <div class="flex h-26 w-26 items-center justify-center rounded-full bg-cyan-500 p-6 text-white">
-                    <p>P</p>
-                </div>
+<div class="admin-page supporter-overview" aria-labelledby="supporter-overview-title">
+    <header class="admin-page__header">
+        <h1 id="supporter-overview-title">Supporter overview</h1>
+        <p>Account details, activity and donation history.</p>
+    </header>
+
+    @if ($supporter->trashed())
+        <p role="status" class="supporter-overview__deactivated">Account deleted on {{ $supporter->deleted_at->format('j F Y') }}.</p>
+    @endif
+
+    <x-supporter.details :supporter="$supporter" :country="$country" />
+
+    <section class="supporter-overview__section" aria-labelledby="supporter-activity-title">
+        <header class="admin-page__header admin-page__header--section">
+            <h2 id="supporter-activity-title">Activity for {{ $supporter->name }}</h2>
+            @if ($supporter->trashed())
+                <p>Account disabled.</p>
+            @endif
+        </header>
+
+        @if ($activities->total() > 0)
+            <div class="admin-page__table-wrapper" role="region" aria-label="Supporter activity" tabindex="0">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($activities as $activity)
+                            @php($presentation = $presenter->present($activity))
+                            <tr wire:key="supporter-activity-{{ $activity->id }}">
+                                <td>
+                                    {{
+                                        $activity->created_at?->format('Y-m-d H:i') ??
+                                            'Unknown'
+                                    }}
+                                </td>
+                                <td>{{ $presentation['title'] }} — {{ $presentation['description'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-            <div>
-                <h2 class="font-semibold">{{ $supporter->name }}</h2>
-                <p>Supporter since {{ $supporter->created_at->format('F j, Y') }}</p>
+            <x-pagination
+                :paginator="$activities"
+                label="activities"
+                navigation-label="Supporter activity pages"
+                scroll-to="#supporter-activity-title"
+            />
+        @else
+            <p>No activity for this user.</p>
+        @endif
+    </section>
+
+    <section class="supporter-overview__section" aria-labelledby="supporter-donation-history-title">
+        <header class="admin-page__header admin-page__header--section">
+            <h2 id="supporter-donation-history-title">Donation history</h2>
+            @if ($donations->total() > 0)
+                <p>{{ $donations->total() }} recorded {{ str('payment')->plural($donations->total()) }}.</p>
+            @endif
+        </header>
+
+        @if ($donations->total() > 0)
+            <div class="admin-page__table-wrapper" role="region" aria-label="Donation history" tabindex="0">
+                <table class="admin-table supporter-overview__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Payment status</th>
+                            <th scope="col">Payment method</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($donations as $donation)
+                            @php($paymentStatus = $donation->paymentStatusLabel())
+                            <tr wire:key="supporter-donation-{{ $donation->id }}">
+                                <td>
+                                    <time
+                                        datetime="{{ $donation->created_at->toIso8601String() }}"
+                                        >{{ $donation->created_at->format('j F Y, H:i') }}</time
+                                    >
+                                </td>
+                                <td>€{{ number_format((float) $donation->amount, 2) }}</td>
+                                <td>{{ $donation->donationTypeLabel() }}</td>
+                                <td>
+                                    <span class="badge {{ $paymentStatus === 'Paid' ? 'badge--active' : '' }}">
+                                        {{ $paymentStatus }}
+                                    </span>
+                                </td>
+                                <td>{{ $donation->paymentMethodLabel() }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-        </div>
-        <div class="flex flex-row gap-14">
-            <p><strong>Email:</strong> {{ $supporter->email }}</p>
-            <p><strong>Phone:</strong> {{ $supporter->phone ?? 'N/A' }}</p>
-            <p><strong>Address:</strong> {{ $supporter->address ?? 'N/A' }}</p>
-        </div>
-    </div>
-    <div class="mb-4">
-        <div class="mt-4 flex w-full flex-row text-center">
-            {{--            <div>--}}
-            {{--                <p class="text-lg font-bold">${{ number_format($supporter->donations->sum('amount'), 2) }}</p>--}}
-            {{--                <p>Total donated</p>--}}
-            {{--            </div>--}}
-            {{--            <div>--}}
-            {{--                <p class="text-lg font-bold">{{ $supporter->donations->count() }}</p>--}}
-            {{--                <p>Number of donations</p>--}}
-            {{--            </div>--}}
-            {{-- // NOTE: THIS IS DUMMY DATA PLEASE REPLACE THIS WITH REAL DATA WHEN IMPLEMENTED. --}}
-            <div class="w-1/3 border-r border-blue-950 p-6">
-                <p class="text-lg font-bold">$125</p>
-                <p>Total donated</p>
-            </div>
-            <div class="w-1/3 border-r border-blue-950 p-6">
-                <p class="text-lg font-bold">2</p>
-                <p>Number of donations</p>
-            </div>
-            <div class="w-1/3 p-6">
-                <p class="text-lg font-bold">$25</p>
-                <p>Monthly</p>
-            </div>
-        </div>
-    </div>
-    <div>
-        <h2 class="font-semibold">Past donations</h2>
-        <div>
-            <table class="w-full overflow-hidden rounded-lg border border-blue-950 text-left">
-                <thead>
-                    <tr>
-                        <th class="p-4">Amount</th>
-                        <th class="p-4">Type</th>
-                        <th class="p-4">Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-t border-blue-950">
-                        <td class="p-4">$25</td>
-                        <td class="p-4">Monthly</td>
-                        <td class="p-4">December 6, 2026</td>
-                    </tr>
-                    <tr class="border-t border-blue-950">
-                        <td class="p-4">$100</td>
-                        <td class="p-4">One time</td>
-                        <td class="p-4">December 2, 2026</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+            <x-pagination
+                :paginator="$donations"
+                label="payments"
+                navigation-label="Supporter donation pages"
+                scroll-to="#supporter-donation-history-title"
+            />
+        @else
+            <p>This user never donated before.</p>
+        @endif
+    </section>
 </div>

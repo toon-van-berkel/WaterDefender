@@ -5,13 +5,14 @@
 
     position: sticky;
     top: var(--navbar-height, 120px);
-    left: 0;
     z-index: 3;
     flex: 0 0 280px;
-    height: var(--sidebar-height, calc(100dvh - var(--navbar-height)));
-    min-height: 0;
-    background-color: var(--background);
-    color: var(--text);
+    align-self: flex-start;
+    min-height: calc(100dvh - var(--navbar-height));
+    padding-top: var(--wave-height);
+    background-color: var(--surface-light);
+    color: var(--brand-dark);
+    border-right: var(--border-width-sm) solid var(--surface-highlight);
     transition:
         width var(--transition-fast),
         flex-basis var(--transition-fast);
@@ -25,7 +26,7 @@
     }
 
     :is(a, button):focus-visible {
-        @include mixins.focus-ring($color: var(--brand-light), $width: var(--border-width-md), $offset: 3px);
+        @include mixins.focus-ring($color: var(--brand-dark), $width: var(--border-width-md), $offset: 3px);
     }
 
     &-header {
@@ -33,11 +34,11 @@
 
         flex-shrink: 0;
         padding: var(--spacing-md) var(--spacing-lg);
-        border-bottom: var(--border-width-sm) solid var(--border-dark);
+        border-bottom: var(--border-width-sm) solid var(--surface-highlight);
 
         h2 {
             margin: 0;
-            color: var(--text);
+            color: var(--brand-dark);
             font-size: var(--font-size-xl);
             font-weight: var(--font-weight-bold);
             line-height: var(--line-height-tight);
@@ -60,19 +61,15 @@
             color var(--transition-fast);
 
         &:hover {
-            background-color: var(--surface-hover);
-            color: var(--brand-light);
+            background-color: var(--surface-highlight);
+            color: var(--brand-dark);
         }
     }
 
     &-content {
         @include mixins.stack($gap: null);
 
-        flex: 1 1 0;
-        height: 0;
-        min-height: 0;
-        overflow: hidden auto;
-        overscroll-behavior: contain;
+        flex: 1 0 auto;
     }
 
     &-nav {
@@ -85,13 +82,13 @@
 
             + section {
                 padding-top: var(--spacing-md);
-                border-top: var(--border-width-sm) solid var(--border-dark);
+                border-top: var(--border-width-sm) solid var(--surface-highlight);
             }
         }
 
         h3 {
             margin: 0;
-            color: var(--text-dark);
+            color: var(--text-muted);
             font-size: var(--font-size-sm);
             font-weight: var(--font-weight-medium);
             line-height: var(--line-height-normal);
@@ -106,12 +103,12 @@
             min-width: 0;
         }
 
-        :is(a, .sidebar-link--disabled) {
+        a {
             @include mixins.flex($align: center, $gap: var(--gap-md));
 
             min-height: 44px;
             padding: var(--spacing-sm) var(--spacing-md);
-            color: var(--text);
+            color: var(--brand-dark);
             border-radius: var(--radius-sm);
             font-size: var(--font-size-md);
             font-weight: var(--font-weight-semibold);
@@ -120,41 +117,23 @@
             transition:
                 background-color var(--transition-fast),
                 color var(--transition-fast);
-        }
 
-        a {
             &:hover {
-                background-color: var(--surface-hover);
-                color: var(--brand-light);
+                background-color: var(--surface-highlight);
+                color: var(--brand-dark);
             }
 
             &[aria-current='page'] {
-                background-color: var(--text);
-                color: var(--background);
-
-                &:hover {
-                    background-color: var(--text);
-                    color: var(--background);
-                }
-
-                &:focus-visible {
-                    outline-color: var(--background);
-                }
+                background-color: var(--brand-dark);
+                color: var(--surface-light);
             }
-        }
-
-        .sidebar-link--disabled {
-            color: var(--text-dark);
-            font-weight: var(--font-weight-normal);
-            cursor: not-allowed;
         }
     }
 
     &-footer {
         flex-shrink: 0;
-        margin-top: auto;
         padding: var(--spacing-lg);
-        border-top: var(--border-width-sm) solid var(--border-dark);
+        border-top: var(--border-width-sm) solid var(--surface-highlight);
 
         form {
             margin: 0;
@@ -167,16 +146,12 @@
         .main-button {
             background-color: transparent;
             border-color: var(--border-light);
-            color: var(--text);
+            color: var(--brand-dark);
 
             &:hover {
-                background-color: var(--brand);
-                border-color: var(--brand);
-                color: var(--background);
-
-                &:focus-visible {
-                    outline-color: var(--background);
-                }
+                background-color: var(--brand-dark);
+                border-color: var(--brand-dark);
+                color: var(--surface-light);
             }
         }
     }
@@ -209,7 +184,7 @@
         .sidebar-nav {
             padding-inline: var(--spacing-sm);
 
-            :is(a, .sidebar-link--disabled) {
+            a {
                 justify-content: center;
                 gap: 0;
                 padding: var(--spacing-sm);
@@ -262,7 +237,7 @@
         .sidebar-nav {
             padding-inline: var(--spacing-sm);
 
-            :is(a, .sidebar-link--disabled) {
+            a {
                 justify-content: center;
                 gap: 0;
                 padding: var(--spacing-sm);

@@ -2,6 +2,7 @@
 
 .footer {
     position: relative;
+    z-index: 4;
     width: 100%;
     background-color: var(--background);
     color: var(--text);
@@ -28,13 +29,13 @@
         top: 2px;
         left: 0;
         width: 100%;
-        height: clamp(3.25rem, 7vw, 7rem);
+        height: var(--footer-wave-clearance);
         overflow: visible;
         color: var(--background);
         transform: translateY(-100%);
         transform-origin: center bottom;
         pointer-events: none;
-        --footer-bottle-x-scale: calc(clamp(3.25rem, 7vw, 7rem) * 10.9714 / 100vw);
+        --footer-bottle-x-scale: calc(var(--footer-wave-clearance) * 10.9714 / 100vw);
 
         > path {
             transform-box: fill-box;

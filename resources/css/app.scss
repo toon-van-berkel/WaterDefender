@@ -2,16 +2,21 @@
 @use './base';
 
 @use './components/buttons';
-@use './components/confirmation-modal';
+@use './components/popup';
 @use './components/links';
 @use './components/cards';
 @use './components/pagination';
 @use './components/feature-row';
+@use './components/faq-item';
 @use './components/forms';
 @use './components/dropdown';
+@use './components/action-menu';
+@use './components/badge';
+@use './components/supporter-details';
 @use './components/segmented-control';
 @use './components/step-progress';
 @use './components/collapsible-section';
+@use './components/sepa-authorisation';
 @use './components/amount-input';
 @use './components/multi-step';
 @use './components/success-overlay';
@@ -34,6 +39,7 @@
 @use './pages/donation';
 @use './pages/profile';
 @use './pages/information';
+@use './pages/faq';
 @use './pages/support-inbox';
 @use './pages/admin';
 @use './pages/activity';

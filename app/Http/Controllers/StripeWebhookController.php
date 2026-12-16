@@ -81,15 +81,15 @@ class StripeWebhookController extends Controller
         } elseif ($event->type === 'charge.refunded') {
             foreach ($event->data->object->refunds->data ?? [] as $refund) {
                 if ($refund instanceof Refund) {
-                    app(StripeDonationService::class)->synchronizeRefund($refund);
+                    app(StripeDonationService::class)->synchronizeAdjustment($refund);
                 }
             }
         } elseif (in_array($event->type, ['refund.created', 'refund.updated', 'refund.failed'], true)) {
             if ($event->data->object instanceof Refund) {
-                app(StripeDonationService::class)->synchronizeRefund($event->data->object);
+                app(StripeDonationService::class)->synchronizeAdjustment($event->data->object);
             }
         } elseif (str_starts_with($event->type, 'charge.dispute.') && $event->data->object instanceof Dispute) {
-            app(StripeDonationService::class)->synchronizeDispute($event->data->object);
+            app(StripeDonationService::class)->synchronizeAdjustment($event->data->object);
         }
 
         return response('OK', 200);

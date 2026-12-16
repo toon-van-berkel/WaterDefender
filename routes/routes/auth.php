@@ -7,29 +7,29 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
 // Guest routes
-Route::livewire('/register', ShowRegister::class)
-    ->middleware('guest')
-    ->name('register.show');
+Route::middleware('guest')->group(function () {
+    Route::livewire('/register', ShowRegister::class)
+        ->name('register.show');
 
-Route::livewire('/login', ShowLogin::class)
-    ->middleware('guest')
-    ->name('login.show');
+    Route::livewire('/login', ShowLogin::class)
+        ->name('login.show');
+});
 
 // Guest accounts can only be activated through a valid, unexpired
 // activation link sent to the donor's email address.
-Route::middleware(['guest', 'signed', 'throttle:10,1'])->group(function () {
-    Route::get('/register/activate/{user}/{emailHash}', [GuestActivationController::class, 'show'])
-        ->name('guest.activate.show');
+Route::middleware(['guest', 'signed', 'throttle:10,1'])->prefix('register/activate')->name('guest.activate.')->group(function () {
+    Route::get('/{user}/{emailHash}', [GuestActivationController::class, 'show'])
+        ->name('show');
 
-    Route::post('/register/activate/{user}/{emailHash}', [GuestActivationController::class, 'store'])
-        ->name('guest.activate.store');
+    Route::post('/{user}/{emailHash}', [GuestActivationController::class, 'store'])
+        ->name('store');
 });
 
 // Auth routes
-Route::view('/logout', 'pages.user.logout')
-    ->middleware('auth')
-    ->name('logout.show');
+Route::middleware('auth')->group(function () {
+    Route::view('/logout', 'pages.user.logout')
+        ->name('logout.show');
 
-Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
-    ->middleware('auth')
-    ->name('logout');
+    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+        ->name('logout');
+});

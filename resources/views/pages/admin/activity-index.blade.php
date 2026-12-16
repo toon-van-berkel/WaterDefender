@@ -129,10 +129,11 @@
         </div>
     </div>
 
-    {{
-        $activities->links('components.pagination', [
-            'scrollTo' => '#activity-page-title',
-            'scrollTarget' => '#activity-page-title',
-        ])
-    }}
+    <x-pagination
+        :paginator="$activities"
+        label="activities"
+        navigation-label="Activity pages"
+        scroll-to="#activity-page-title"
+        scroll-target="#activity-page-title"
+    />
 </section>
