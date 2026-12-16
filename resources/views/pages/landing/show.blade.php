@@ -134,9 +134,9 @@
 
     <section class="section about__cta" aria-labelledby="join-title">
         <div class="about__cta-content scroll-reveal container">
-            <p class="home__eyebrow">Join the effort</p>
-            <h2 id="join-title">Everyone is welcome on board.</h2>
-            <p>You do not need to donate to be part of Water Defender. Choose how you want to get involved.</p>
+            <p class="home__eyebrow">Become a Water Defender.</p>
+            <h2 id="account-title">Everyone is welcome on board.</h2>
+            <p>A donation is not required to create an account. Everyone who cares about cleaner waterways is welcome, and you can choose how you want to get involved.</p>
             <div class="home__actions">
                 @auth
                     <a
