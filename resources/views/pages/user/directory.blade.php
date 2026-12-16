@@ -76,6 +76,17 @@
                                         >View overview</a
                                     >
                                 @endif
+                                @if ($manage && $user->trashed() && $user->id !== auth()->id())
+                                    <button
+                                        type="button"
+                                        class="action-menu__item"
+                                        popovertarget="user-actions-{{ $user->id }}"
+                                        popovertargetaction="hide"
+                                        wire:click="requestActivate({{ $user->id }})"
+                                    >
+                                        Activate account
+                                    </button>
+                                @endif
                                 @if ($manage && !$user->trashed())
                                     <button
                                         type="button"
@@ -237,6 +248,16 @@
                             : 'Revoke permissions'
                     }}</x-button
                 >
+            </div>
+        </x-popup>
+    @endif
+
+    @if ($activatingUser)
+        <x-popup id="activate-user" title="Activate account" close-action="cancelActivate">
+            <p>Activate {{ $activatingUser->name }}? They will be able to sign in again.</p>
+            <div class="popup__actions">
+                <x-button variant="alt" wire:click="cancelActivate">Cancel</x-button>
+                <x-button wire:click="confirmActivate">Activate account</x-button>
             </div>
         </x-popup>
     @endif
