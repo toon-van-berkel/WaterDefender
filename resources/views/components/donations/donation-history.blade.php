@@ -14,12 +14,30 @@
             <tbody>
                 @forelse ($donations as $donation)
                     <tr wire:key="donation-{{ $donation['id'] }}">
-                        <th scope="row"><a class="auth-link" href="{{ route('dashboard.donations.show', $donation['id']) }}" wire:navigate><time datetime="{{ $donation['date'] }}">{{ date('j F Y', strtotime($donation['date'])) }}</time></a></th>
+                        <th scope="row">
+                            <a
+                                class="auth-link"
+                                href="{{ route('dashboard.donations.show', $donation['id']) }}"
+                                wire:navigate
+                                ><time
+                                    datetime="{{ $donation['date'] }}"
+                                    >{{ date('j F Y', strtotime($donation['date'])) }}</time
+                                ></a
+                            >
+                        </th>
                         <td>€{{ number_format($donation['amount'], 2) }}</td>
-                        <td>{{ $donation['type'] === 'monthly' ? 'Monthly payment' : 'One-time donation' }}</td>
+                        <td>
+                            {{
+                                $donation['type'] === 'monthly'
+                                    ? 'Monthly payment'
+                                    : 'One-time donation'
+                            }}
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="3">No donations found.</td></tr>
+                    <tr>
+                        <td colspan="3">No donations found.</td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>

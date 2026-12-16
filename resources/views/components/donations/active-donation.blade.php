@@ -34,7 +34,12 @@
         </div>
     @endif
 
-    <div class="donation-management__table donation-management__table--subscriptions" role="region" aria-label="Monthly donations" tabindex="0">
+    <div
+        class="donation-management__table donation-management__table--subscriptions"
+        role="region"
+        aria-label="Monthly donations"
+        tabindex="0"
+    >
         <table id="monthly-subscriptions">
             <thead>
                 <tr>
@@ -44,12 +49,19 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($subscriptions->filter(fn ($subscription) => $showHistorical || ! $subscription->isHistorical()) as $subscription)
+                @forelse ($subscriptions->filter(fn($subscription) => $showHistorical || !$subscription->isHistorical())
+                    as $subscription)
                     <tr wire:key="subscription-{{ $subscription->id }}">
                         <th scope="row">€{{ number_format((float) $subscription->amount, 2) }} / month</th>
                         <td>
-                            <span class="badge {{ $subscription->managementStatus() === 'active' ? 'badge--active' : '' }}">
-                                {{ str($subscription->managementStatus())->replace('_', ' ')->title() }}
+                            <span
+                                class="badge {{ $subscription->managementStatus() === 'active' ? 'badge--active' : '' }}"
+                            >
+                                {{
+                                    str($subscription->managementStatus())
+                                        ->replace('_', ' ')
+                                        ->title()
+                                }}
                             </span>
                         </td>
                         <td>
@@ -59,24 +71,29 @@
                                         :variant="$action === 'stop' ? 'danger' : 'alt'"
                                         size="sm"
                                         :id="'subscription-' . $subscription->id . '-' . $action"
-                                        wire:click="{{ match ($action) {
+                                        wire:click="{{
+match ($action) {
                                             'change' => 'changeDonation',
                                             'pause' => 'requestPause',
                                             'resume' => 'resumeDonation',
                                             'stop' => 'stopDonation',
                                             'retry' => 'retryDonation',
-                                        } }}({{ $subscription->id }})"
+                                        }
+}}({{ $subscription->id }})"
                                         wire:loading.attr="disabled"
                                         :aria-label="ucfirst($action) . ' monthly donation of €' . number_format((float) $subscription->amount, 2)"
                                         :aria-haspopup="in_array($action, ['resume', 'retry'], true) ? null : 'dialog'"
-                                    >{{ ucfirst($action) }}</x-button>
+                                        >{{ ucfirst($action) }}</x-button
+                                    >
                                 @endforeach
                             </div>
                         </td>
                     </tr>
 
                 @empty
-                    <tr><td colspan="3">No monthly donations to show.</td></tr>
+                    <tr>
+                        <td colspan="3">No monthly donations to show.</td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
@@ -111,7 +128,9 @@
                     <p role="alert" class="form-error">{{ $message }}</p>
                 @enderror
                 <div class="popup__actions">
-                    <x-button variant="alt" wire:click="updatePaymentDetails({{ $subscription->id }})">Change payment method</x-button>
+                    <x-button variant="alt" wire:click="updatePaymentDetails({{ $subscription->id }})"
+                        >Change payment method</x-button
+                    >
                     <x-button type="submit" wire:loading.attr="disabled">Save amount</x-button>
                 </div>
             </form>
@@ -130,7 +149,12 @@
                 @if (in_array('pause', $subscription->managementActions(), true))
                     <x-button variant="alt" wire:click="requestPause({{ $subscription->id }})">Pause instead</x-button>
                 @endif
-                <x-button variant="danger" wire:click="cancelDonation({{ $subscription->id }})" wire:loading.attr="disabled">Cancel donation</x-button>
+                <x-button
+                    variant="danger"
+                    wire:click="cancelDonation({{ $subscription->id }})"
+                    wire:loading.attr="disabled"
+                    >Cancel donation</x-button
+                >
                 <x-button variant="alt" wire:click="closeStop">Keep donation</x-button>
             </div>
         </x-popup>
@@ -146,7 +170,9 @@
             <p>Payment collection will pause. You can resume your donation later. Skipped payments will not be collected.</p>
             <div class="popup__actions">
                 <x-button variant="alt" wire:click="closePause">Keep donation</x-button>
-                <x-button wire:click="pauseDonation({{ $subscription->id }})" wire:loading.attr="disabled">Pause donation</x-button>
+                <x-button wire:click="pauseDonation({{ $subscription->id }})" wire:loading.attr="disabled"
+                    >Pause donation</x-button
+                >
             </div>
         </x-popup>
     @elseif ($donationActionError)

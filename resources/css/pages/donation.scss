@@ -46,7 +46,6 @@
             min-height: var(--button-min-height);
             margin: 0;
         }
-
     }
 
     &__security {
@@ -225,7 +224,6 @@
             padding: clamp(var(--spacing-lg), 5vw, var(--spacing-3xl)) clamp(var(--spacing-md), 5vw, var(--spacing-2xl))
                 calc(var(--spacing-3xl) + var(--spacing-lg));
         }
-
     }
 }
 

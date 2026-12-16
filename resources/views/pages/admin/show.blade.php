@@ -9,12 +9,7 @@
         <p class="admin-stat__value">€{{ number_format($totalDonations, 2) }}</p>
     </section>
 
-    <section
-        class="admin-charts"
-        aria-label="Donation charts"
-        wire:ignore
-        x-data="adminCharts(@js($charts))"
-    >
+    <section class="admin-charts" aria-label="Donation charts" wire:ignore x-data="adminCharts(@js($charts))">
         <section class="admin-charts__section" aria-labelledby="donation-sources-title">
             <h2 class="admin-charts__heading" id="donation-sources-title">Where the money comes from</h2>
             <figure class="admin-chart">
@@ -31,7 +26,11 @@
                         </div>
                     </dl>
                     <div class="admin-chart__canvas">
-                        <canvas x-ref="radar" role="img" aria-label="Radar chart comparing personal and business donations over the last 12 months"></canvas>
+                        <canvas
+                            x-ref="radar"
+                            role="img"
+                            aria-label="Radar chart comparing personal and business donations over the last 12 months"
+                        ></canvas>
                     </div>
                 </div>
             </figure>
@@ -42,7 +41,11 @@
             <figure class="admin-chart admin-chart--timeline">
                 <figcaption class="admin-chart__title">Total donations per month</figcaption>
                 <div class="admin-chart__canvas">
-                    <canvas x-ref="line" role="img" aria-label="Line chart of total donations per month over the last 12 months"></canvas>
+                    <canvas
+                        x-ref="line"
+                        role="img"
+                        aria-label="Line chart of total donations per month over the last 12 months"
+                    ></canvas>
                 </div>
             </figure>
 
@@ -50,22 +53,22 @@
                 <summary>Show the numbers as a table</summary>
                 <table class="admin-table">
                     <thead>
-                    <tr>
-                        <th scope="col">Month</th>
-                        <th scope="col">Personal</th>
-                        <th scope="col">Business</th>
-                        <th scope="col">Total</th>
-                    </tr>
+                        <tr>
+                            <th scope="col">Month</th>
+                            <th scope="col">Personal</th>
+                            <th scope="col">Business</th>
+                            <th scope="col">Total</th>
+                        </tr>
                     </thead>
                     <tbody>
-                    @foreach ($charts['labels'] as $i => $month)
-                        <tr>
-                            <td>{{ $month }}</td>
-                            <td>€{{ number_format($charts['personal'][$i], 2) }}</td>
-                            <td>€{{ number_format($charts['business'][$i], 2) }}</td>
-                            <td>€{{ number_format($charts['total'][$i], 2) }}</td>
-                        </tr>
-                    @endforeach
+                        @foreach ($charts['labels'] as $i => $month)
+                            <tr>
+                                <td>{{ $month }}</td>
+                                <td>€{{ number_format($charts['personal'][$i], 2) }}</td>
+                                <td>€{{ number_format($charts['business'][$i], 2) }}</td>
+                                <td>€{{ number_format($charts['total'][$i], 2) }}</td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </details>

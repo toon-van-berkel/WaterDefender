@@ -200,18 +200,36 @@
     </section>
 
     @if ($showNewConversation)
-        <x-popup id="new-conversation" title="New conversation" close-action="closeNewConversation" wire:key="new-conversation-modal">
+        <x-popup
+            id="new-conversation"
+            title="New conversation"
+            close-action="closeNewConversation"
+            wire:key="new-conversation-modal"
+        >
             <form wire:submit="createConversation" class="popup__form">
                 <label class="popup__field">
                     <span>Recipient name</span>
-                    <input class="form-control" type="text" wire:model="newRecipient" placeholder="Name or email" autofocus required />
+                    <input
+                        class="form-control"
+                        type="text"
+                        wire:model="newRecipient"
+                        placeholder="Name or email"
+                        autofocus
+                        required
+                    />
                     @error('newRecipient')
                         <span class="form-error">{{ $message }}</span>
                     @enderror
                 </label>
                 <label class="popup__field">
                     <span>Message</span>
-                    <textarea class="form-control" wire:model="newConversationMessage" rows="5" placeholder="Write a message..." required></textarea>
+                    <textarea
+                        class="form-control"
+                        wire:model="newConversationMessage"
+                        rows="5"
+                        placeholder="Write a message..."
+                        required
+                    ></textarea>
                     @error('newConversationMessage')
                         <span class="form-error">{{ $message }}</span>
                     @enderror

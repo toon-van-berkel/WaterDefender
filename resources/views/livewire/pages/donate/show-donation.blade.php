@@ -11,11 +11,26 @@
         <section class="donation-management__section">
             <h2>Payment details</h2>
             <dl class="donation-widget__summary">
-                <div><dt>Amount</dt><dd>€{{ number_format((float) $donation->amount, 2) }}</dd></div>
-                <div><dt>Type</dt><dd>{{ $donation->donationTypeLabel() }}</dd></div>
-                <div><dt>Date</dt><dd>{{ $donation->created_at->format('j F Y') }}</dd></div>
-                <div><dt>Payment method</dt><dd>{{ $donation->paymentMethodLabel() }}</dd></div>
-                <div><dt>Status</dt><dd>{{ $donation->paymentStatusLabel() }}</dd></div>
+                <div>
+                    <dt>Amount</dt>
+                    <dd>€{{ number_format((float) $donation->amount, 2) }}</dd>
+                </div>
+                <div>
+                    <dt>Type</dt>
+                    <dd>{{ $donation->donationTypeLabel() }}</dd>
+                </div>
+                <div>
+                    <dt>Date</dt>
+                    <dd>{{ $donation->created_at->format('j F Y') }}</dd>
+                </div>
+                <div>
+                    <dt>Payment method</dt>
+                    <dd>{{ $donation->paymentMethodLabel() }}</dd>
+                </div>
+                <div>
+                    <dt>Status</dt>
+                    <dd>{{ $donation->paymentStatusLabel() }}</dd>
+                </div>
             </dl>
         </section>
 

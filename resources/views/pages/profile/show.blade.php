@@ -16,24 +16,56 @@
                 <div class="profile-page__form-grid">
                     <label class="profile-page__field">
                         <span>First name</span>
-                        <input class="form-control" type="text" wire:model="profile.first_name" autocomplete="given-name" />
-                        @error('profile.first_name') <span class="form-error">{{ $message }}</span> @enderror
+                        <input
+                            class="form-control"
+                            type="text"
+                            wire:model="profile.first_name"
+                            autocomplete="given-name"
+                        />
+                        @error('profile.first_name')
+                            <span class="form-error">{{ $message }}</span>
+                        @enderror
                     </label>
                     <label class="profile-page__field">
                         <span>Last name</span>
-                        <input class="form-control" type="text" wire:model="profile.last_name" autocomplete="family-name" />
-                        @error('profile.last_name') <span class="form-error">{{ $message }}</span> @enderror
+                        <input
+                            class="form-control"
+                            type="text"
+                            wire:model="profile.last_name"
+                            autocomplete="family-name"
+                        />
+                        @error('profile.last_name')
+                            <span class="form-error">{{ $message }}</span>
+                        @enderror
                     </label>
                     <label class="profile-page__field">
                         <span>Email <span class="profile-page__required" aria-hidden="true">*</span></span>
-                        <input class="form-control" type="email" wire:model.live.blur="profile.email" autocomplete="email" required />
-                        @error('profile.email') <span class="form-error">{{ $message }}</span> @enderror
+                        <input
+                            class="form-control"
+                            type="email"
+                            wire:model.live.blur="profile.email"
+                            autocomplete="email"
+                            required
+                        />
+                        @error('profile.email')
+                            <span class="form-error">{{ $message }}</span>
+                        @enderror
                     </label>
                     @if (strtolower(trim($profile['email'] ?? '')) !== strtolower(trim($email)))
                         <label class="profile-page__field">
-                            <span>Current password <span class="profile-page__required" aria-hidden="true">*</span></span>
-                            <input class="form-control" type="password" wire:model="currentPassword" autocomplete="current-password" required />
-                            @error('currentPassword') <span class="form-error">{{ $message }}</span> @enderror
+                            <span
+                                >Current password <span class="profile-page__required" aria-hidden="true">*</span></span
+                            >
+                            <input
+                                class="form-control"
+                                type="password"
+                                wire:model="currentPassword"
+                                autocomplete="current-password"
+                                required
+                            />
+                            @error('currentPassword')
+                                <span class="form-error">{{ $message }}</span>
+                            @enderror
                         </label>
                         <p class="profile-page__form-note">Enter your current password to confirm this email address change.</p>
                     @endif
@@ -60,12 +92,20 @@
                 </div>
                 <div class="profile-page__form-actions">
                     <x-button :href="route('dashboard.profile.edit')" wire:navigate>Update Profile</x-button>
-                    <x-button variant="alt" wire:click="sendPasswordChangeLink" wire:loading.attr="disabled" wire:target="sendPasswordChangeLink">
+                    <x-button
+                        variant="alt"
+                        wire:click="sendPasswordChangeLink"
+                        wire:loading.attr="disabled"
+                        wire:target="sendPasswordChangeLink"
+                    >
                         Reset password
                     </x-button>
                 </div>
                 @if ($passwordMessage)
-                    <p class="{{ $errors->has('passwordReset') ? 'form-error' : 'profile-page__message' }}" role="status">{{ $passwordMessage }}</p>
+                    <p
+                        class="{{ $errors->has('passwordReset') ? 'form-error' : 'profile-page__message' }}"
+                        role="status"
+                    >{{ $passwordMessage }}</p>
                 @endif
             @endif
             @if ($profileMessage)
@@ -81,5 +121,4 @@
             </div>
         @endif
     </form>
-
 </main>

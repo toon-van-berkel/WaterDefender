@@ -10,7 +10,8 @@ document.addEventListener('alpine:init', () => {
             this.activeSlide = this.currentSlide();
             this.expandedSections = this.currentSections();
             this.onToggle = (event) => {
-                if (!(event.target instanceof HTMLDetailsElement) || !event.target.matches('.collapsible-section')) return;
+                if (!(event.target instanceof HTMLDetailsElement) || !event.target.matches('.collapsible-section'))
+                    return;
                 if (event.target.open) {
                     this.scrollAfterTransition(null, event.target, 'nearest');
                 } else {
@@ -38,7 +39,9 @@ document.addEventListener('alpine:init', () => {
 
         currentSections() {
             return new Set(
-                this.$root.querySelectorAll('.collapsible-section:has(> .collapsible-section__trigger[aria-expanded="true"])'),
+                this.$root.querySelectorAll(
+                    '.collapsible-section:has(> .collapsible-section__trigger[aria-expanded="true"])',
+                ),
             );
         },
 

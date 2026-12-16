@@ -42,7 +42,11 @@
             <x-button variant="alt" wire:click="previousStep" x-bind:disabled="submitting"> Back </x-button>
         @endif
 
-        <x-button variant="cta" x-on:click="confirm()" x-bind:disabled="!ready || submitting{{ !$setup && $amountForm->frequency === 'monthly' ? ' || !$wire.monthlyConsent' : '' }}">
+        <x-button
+            variant="cta"
+            x-on:click="confirm()"
+            x-bind:disabled="!ready || submitting{{ !$setup && $amountForm->frequency === 'monthly' ? ' || !$wire.monthlyConsent' : '' }}"
+        >
             <span x-show="!submitting">{{ $setup ? 'Save payment details' : 'Donate' }}</span>
             <span x-show="submitting">Processing...</span>
         </x-button>

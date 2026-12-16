@@ -44,14 +44,23 @@
         <div class="supporter-details__item">
             <dt class="supporter-details__label">Supporter since</dt>
             <dd class="supporter-details__value">
-                <time datetime="{{ $supporter->created_at->toDateString() }}">{{ $supporter->created_at->format('j F Y') }}</time>
+                <time
+                    datetime="{{ $supporter->created_at->toDateString() }}"
+                    >{{ $supporter->created_at->format('j F Y') }}</time
+                >
             </dd>
         </div>
 
         @if ($supporter->donor_type)
             <div class="supporter-details__item">
                 <dt class="supporter-details__label">Donor type</dt>
-                <dd class="supporter-details__value">{{ str($supporter->donor_type)->replace('_', ' ')->title() }}</dd>
+                <dd class="supporter-details__value">
+                    {{
+                        str($supporter->donor_type)
+                            ->replace('_', ' ')
+                            ->title()
+                    }}
+                </dd>
             </div>
         @endif
 

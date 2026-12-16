@@ -1,5 +1,7 @@
 <section class="donation-retry" aria-labelledby="retry-title">
-    <a class="donation-retry__back auth-link" href="{{ route('dashboard.donations') }}" wire:navigate>← Back to donations</a>
+    <a class="donation-retry__back auth-link" href="{{ route('dashboard.donations') }}" wire:navigate
+        >← Back to donations</a
+    >
 
     <h1 id="retry-title">Complete your donation</h1>
 
@@ -10,11 +12,15 @@
         <p>Confirm your bank account with iDEAL. Future donations will be collected automatically.</p>
 
         <div class="donation-retry__confirmation" x-data="stripeDonationRetry(@js(config('services.stripe.key')))">
-            <x-sepa-authorisation consent-model="retryConsent" :amount="$retryCheckout->amount_in_cents / 100" disclosure-label="SEPA Direct Debit mandate and terms" />
+            <x-sepa-authorisation
+                consent-model="retryConsent"
+                :amount="$retryCheckout->amount_in_cents / 100"
+                disclosure-label="SEPA Direct Debit mandate and terms"
+            />
             @if ($donationActionError)
                 <p role="alert" class="form-error">{{ $donationActionError }}</p>
             @endif
-            <x-button variant="cta" :full-width="true" :disabled="! $retryConsent" x-on:click="confirm()">
+            <x-button variant="cta" :full-width="true" :disabled="!$retryConsent" x-on:click="confirm()">
                 <span x-text="submitting ? 'Processing...' : 'Continue with iDEAL →'">Continue with iDEAL →</span>
             </x-button>
             <p x-show="error" x-text="error" role="alert" class="form-error"></p>

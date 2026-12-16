@@ -16,7 +16,10 @@
             position: fixed;
             inset: auto;
             position-area: bottom span-left;
-            position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+            position-try-fallbacks:
+                flip-block,
+                flip-inline,
+                flip-block flip-inline;
             margin: var(--spacing-xs) 0;
         }
     }

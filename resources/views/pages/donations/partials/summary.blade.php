@@ -7,7 +7,12 @@
     </div>
     <div>
         <dt>Donor</dt>
-        <dd>{{ trim($donor->firstName.' '.$donor->lastName) ?: 'Guest' }}</dd>
+        <dd>
+            {{
+                trim($donor->firstName . ' ' . $donor->lastName) ?:
+                    'Guest'
+            }}
+        </dd>
     </div>
     @if ($donor->donorType === 'business' && $donor->companyName)
         <div>

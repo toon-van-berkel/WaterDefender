@@ -5,9 +5,7 @@
     </header>
 
     @if ($supporter->trashed())
-        <p role="status" class="supporter-overview__deactivated">
-            Account deleted on {{ $supporter->deleted_at->format('j F Y') }}.
-        </p>
+        <p role="status" class="supporter-overview__deactivated">Account deleted on {{ $supporter->deleted_at->format('j F Y') }}.</p>
     @endif
 
     <x-supporter.details :supporter="$supporter" :country="$country" />
@@ -33,7 +31,12 @@
                         @foreach ($activities as $activity)
                             @php($presentation = $presenter->present($activity))
                             <tr wire:key="supporter-activity-{{ $activity->id }}">
-                                <td>{{ $activity->created_at?->format('Y-m-d H:i') ?? 'Unknown' }}</td>
+                                <td>
+                                    {{
+                                        $activity->created_at?->format('Y-m-d H:i') ??
+                                            'Unknown'
+                                    }}
+                                </td>
                                 <td>{{ $presentation['title'] }} — {{ $presentation['description'] }}</td>
                             </tr>
                         @endforeach
@@ -75,7 +78,12 @@
                         @foreach ($donations as $donation)
                             @php($paymentStatus = $donation->paymentStatusLabel())
                             <tr wire:key="supporter-donation-{{ $donation->id }}">
-                                <td><time datetime="{{ $donation->created_at->toIso8601String() }}">{{ $donation->created_at->format('j F Y, H:i') }}</time></td>
+                                <td>
+                                    <time
+                                        datetime="{{ $donation->created_at->toIso8601String() }}"
+                                        >{{ $donation->created_at->format('j F Y, H:i') }}</time
+                                    >
+                                </td>
                                 <td>€{{ number_format((float) $donation->amount, 2) }}</td>
                                 <td>{{ $donation->donationTypeLabel() }}</td>
                                 <td>

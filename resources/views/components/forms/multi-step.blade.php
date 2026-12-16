@@ -1,3 +1,1 @@
-<div class="multi-step" x-data="multiStep">
-    {{ $slot }}
-</div>
+<div class="multi-step" x-data="multiStep">{{ $slot }}</div>

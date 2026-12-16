@@ -11,7 +11,12 @@
     <div class="user-directory__filters" role="search" aria-label="Search users">
         <label>
             Name or email
-            <input class="form-control" type="search" wire:model.live.debounce.300ms="search" placeholder="Search people" />
+            <input
+                class="form-control"
+                type="search"
+                wire:model.live.debounce.300ms="search"
+                placeholder="Search people"
+            />
         </label>
         <label>
             Role
@@ -41,38 +46,84 @@
                     <tr wire:key="directory-user-{{ $user->id }}">
                         <td>{{ $user->name }}</td>
                         <td>{{ $user->email }}</td>
-                        <td><span class="badge badge--{{ strtolower($user->roles->name) }}">{{ $user->roles->name }}</span></td>
+                        <td>
+                            <span
+                                class="badge badge--{{ strtolower($user->roles->name) }}"
+                                >{{ $user->roles->name }}</span
+                            >
+                        </td>
                         <td>
                             <span class="badge badge--{{ strtolower($status) }}">{{ $status }}</span>
                         </td>
                         <td>
-                            <x-action-menu :id="'user-actions-'.$user->id" :label="'Actions for '.$user->name">
+                            <x-action-menu :id="'user-actions-' . $user->id" :label="'Actions for ' . $user->name">
                                 @if ($user->trashed())
                                     <a
                                         class="action-menu__item"
                                         href="{{ route($manage ? 'admin.supporters.donations' : 'supporter.activity', $user) }}"
                                         wire:navigate
-                                    >View overview</a>
+                                        >View overview</a
+                                    >
                                 @else
-                                    <a class="action-menu__item" href="{{ route('supporter.profile', $user) }}" wire:navigate>View overview</a>
+                                    <a
+                                        class="action-menu__item"
+                                        href="{{ route('supporter.profile', $user) }}"
+                                        wire:navigate
+                                        >View overview</a
+                                    >
                                 @endif
-                                @if ($manage && ! $user->trashed() && $user->id !== auth()->id())
+                                @if ($manage && !$user->trashed() && $user->id !== auth()->id())
                                     <hr class="action-menu__divider" />
-                                    @if ($user->roles !== \App\Enums\Role::Admin && ! $user->is_guest)
+                                    @if ($user->roles !== \App\Enums\Role::Admin && !$user->is_guest)
                                         @if ($user->roles !== \App\Enums\Role::Support)
-                                            <button type="button" class="action-menu__item" popovertarget="user-actions-{{ $user->id }}" popovertargetaction="hide" wire:click="changeRole({{ $user->id }}, 1)">Grant support</button>
+                                            <button
+                                                type="button"
+                                                class="action-menu__item"
+                                                popovertarget="user-actions-{{ $user->id }}"
+                                                popovertargetaction="hide"
+                                                wire:click="changeRole({{ $user->id }}, 1)"
+                                            >
+                                                Grant support
+                                            </button>
                                         @else
-                                            <button type="button" class="action-menu__item" popovertarget="user-actions-{{ $user->id }}" popovertargetaction="hide" wire:click="changeRole({{ $user->id }}, 0)">Revoke support</button>
+                                            <button
+                                                type="button"
+                                                class="action-menu__item"
+                                                popovertarget="user-actions-{{ $user->id }}"
+                                                popovertargetaction="hide"
+                                                wire:click="changeRole({{ $user->id }}, 0)"
+                                            >
+                                                Revoke support
+                                            </button>
                                         @endif
-                                        <button type="button" class="action-menu__item" popovertarget="user-actions-{{ $user->id }}" popovertargetaction="hide" wire:click="changeRole({{ $user->id }}, 2)" wire:confirm="Grant administrator access?">Grant admin</button>
+                                        <button
+                                            type="button"
+                                            class="action-menu__item"
+                                            popovertarget="user-actions-{{ $user->id }}"
+                                            popovertargetaction="hide"
+                                            wire:click="changeRole({{ $user->id }}, 2)"
+                                            wire:confirm="Grant administrator access?"
+                                        >
+                                            Grant admin
+                                        </button>
                                     @endif
-                                    <button type="button" class="action-menu__item action-menu__item--danger" popovertarget="user-actions-{{ $user->id }}" popovertargetaction="hide" wire:click="requestDisable({{ $user->id }})">Disable account</button>
+                                    <button
+                                        type="button"
+                                        class="action-menu__item action-menu__item--danger"
+                                        popovertarget="user-actions-{{ $user->id }}"
+                                        popovertargetaction="hide"
+                                        wire:click="requestDisable({{ $user->id }})"
+                                    >
+                                        Disable account
+                                    </button>
                                 @endif
                             </x-action-menu>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="admin-table__empty">No users found.</td></tr>
+                    <tr>
+                        <td colspan="5" class="admin-table__empty">No users found.</td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>

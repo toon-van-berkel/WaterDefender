@@ -1,9 +1,19 @@
-@props(['consentModel', 'amount' => null, 'label' => null, 'disclosureLabel' => 'Read the SEPA Direct Debit mandate and terms'])
+@props([
+    'consentModel',
+    'amount' => null,
+    'label' => null,
+    'disclosureLabel' => 'Read the SEPA Direct Debit mandate and terms'
+])
 
 <div class="sepa-authorisation">
     <label class="donation-widget__checkbox">
         <input type="checkbox" wire:model.live="{{ $consentModel }}" required />
-        <span>{{ $label ?? 'I authorise WaterDefender to collect €'.number_format($amount, 2).' monthly by SEPA Direct Debit.' }}</span>
+        <span>{{
+            $label ??
+                'I authorise WaterDefender to collect €' .
+                    number_format($amount, 2) .
+                    ' monthly by SEPA Direct Debit.'
+        }}</span>
     </label>
     <x-forms.collapsible-section :title="$disclosureLabel" native wire:ignore.self>
         <div class="sepa-authorisation__text">

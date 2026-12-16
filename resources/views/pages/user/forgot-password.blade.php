@@ -11,8 +11,18 @@
             @csrf
             <div class="auth-form__field">
                 <label class="auth-form__label" for="email">Email</label>
-                <input class="auth-form__input form-control" type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" required />
-                @error('email') <p class="form-error" role="alert">{{ $message }}</p> @enderror
+                <input
+                    class="auth-form__input form-control"
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    autocomplete="email"
+                    required
+                />
+                @error('email')
+                    <p class="form-error" role="alert">{{ $message }}</p>
+                @enderror
             </div>
             <div class="auth-form__actions">
                 <button class="main-button auth-form__submit" type="submit">Email password change link</button>

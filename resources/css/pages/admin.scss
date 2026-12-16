@@ -135,7 +135,6 @@
     }
 }
 
-
 .admin-charts {
     @include mixins.stack($gap: var(--spacing-xl));
     margin-bottom: var(--spacing-xl);
