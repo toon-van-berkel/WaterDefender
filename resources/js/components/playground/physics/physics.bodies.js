@@ -1,12 +1,20 @@
 import Matter from 'matter-js';
 
-import { BOTTLE_OUTLINE } from './bottle.physics.js';
 import { DEFAULT_BODY_PHYSICS } from './physics.config.js';
 
 const { Bodies, Vertices } = Matter;
 
 const OUTLINES = {
-    bottle: BOTTLE_OUTLINE,
+    bottle: [
+        [6, 2],
+        [10, 2],
+        [14, 12],
+        [14, 34],
+        [12, 36],
+        [4, 36],
+        [2, 34],
+        [2, 12],
+    ],
     bag: [
         [7, 2],
         [25, 2],

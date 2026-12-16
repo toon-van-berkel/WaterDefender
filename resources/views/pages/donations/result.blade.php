@@ -12,39 +12,9 @@
             </div>
         @endif
 
-        <h1 id="donation-result-title">
-            @switch ($status)
-                @case ('paid')
-                    Thank you for your donation!
-                    @break
-                @case ('processing')
-                    Your payment is being processed
-                    @break
-                @case ('failed')
-                    Your payment was unsuccessful
-                    @break
-                @case ('expired')
-                    Your checkout has expired
-                    @break
-                @case ('pending')
-                    Your payment is not complete
-                    @break
-                @default
-                    Unable to verify your payment
-            @endswitch
-        </h1>
+        <h1 id="donation-result-title">{{ $heading }}</h1>
 
-        @if ($status === 'paid')
-            <p>Together, we can make a difference. Thank you for supporting WaterDefender and our mission to protect our waters.</p>
-        @elseif ($status === 'failed' || $status === 'expired')
-            <p>This checkout was not completed successfully. Your donation has not been recorded.</p>
-        @elseif ($resumeUrl !== null)
-            <p>Your bank authentication is not complete. Continue your existing payment below.</p>
-        @elseif ($canRetry)
-            <p>Your payment has not been completed. You can return to the donation form.</p>
-        @else
-            <p>We have not confirmed this payment yet. Please check the status before starting another donation.</p>
-        @endif
+        <p>{{ $description }}</p>
 
         <dl class="donation-result__summary">
             <div>
@@ -59,18 +29,7 @@
             </div>
             <div>
                 <dt>Payment status</dt>
-                <dd>
-                    {{
-                        match ($status) {
-                            'paid' => 'Paid',
-                            'processing' => 'Processing',
-                            'pending' => 'Pending',
-                            'failed' => 'Failed',
-                            'expired' => 'Expired',
-                            default => 'Unverified',
-                        }
-                    }}
-                </dd>
+                <dd>{{ $statusLabel }}</dd>
             </div>
         </dl>
 

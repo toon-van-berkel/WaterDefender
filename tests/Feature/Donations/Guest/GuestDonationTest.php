@@ -67,6 +67,25 @@ it('does not link a guest donation to a registered account solely by email', fun
     Mail::assertNotSent(GuestAccountActivation::class);
 });
 
+it('records a guest donation without restoring or linking a disabled account', function () {
+    Mail::fake();
+    $user = User::factory()->create(['email' => 'disabled@example.com']);
+    $user->delete();
+    $checkout = guestPaidCheckout(true, 'Disabled@example.com');
+    $this->mock(StripePaymentService::class)->makePartial()->shouldReceive('retrieve')->once()->andReturn(guestPaidSession($checkout));
+
+    $donation = app(StripeDonationService::class)->process('cs_test_guest');
+
+    expect($donation)->not->toBeNull()
+        ->and($donation->user_id)->toBeNull()
+        ->and($donation->donor_email)->toBe('Disabled@example.com')
+        ->and($user->fresh()->trashed())->toBeTrue()
+        ->and($checkout->refresh()->status)->toBe('paid');
+    $this->assertDatabaseCount('users', 1);
+    $this->assertDatabaseCount('donations', 1);
+    Mail::assertNotSent(GuestAccountActivation::class);
+});
+
 it('rejects a paid session whose amount differs from the original checkout', function () {
     Mail::fake();
     $checkout = guestPaidCheckout(true);
