@@ -1,7 +1,7 @@
-import { createPlayground } from './playground/playground.engine.js';
-import { createBoundaries } from './playground/playground.boundaries.js';
-import { installInteractions } from './playground/playground.interactions.js';
-import { installResize } from './playground/playground.resize.js';
+import { createPlayground } from './core/playground.engine.js';
+import { createBoundaries } from './core/playground.boundaries.js';
+import { installInteractions } from './core/playground.interactions.js';
+import { installResize } from './core/playground.resize.js';
 import { configureObjectRegistry } from './objects/objects.registry.js';
 import { createObjectManager } from './objects/objects.manager.js';
 import { installObjectRenderer } from './objects/objects.renderer.js';

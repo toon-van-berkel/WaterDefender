@@ -1,4 +1,5 @@
 import Matter from 'matter-js';
+import { denseSceneBudget } from '../core/playground.budget.js';
 import { createPlaygroundObject } from './objects.factory.js';
 import { MAX_PLAYGROUND_BODIES } from './objects.registry.js';
 import { groupObjects } from './grouping/grouping.js';
@@ -11,15 +12,6 @@ export function createObjectManager(playgroundState, objectDefinitions, beforeRe
     let lastAmount = 0;
     let lastBudget = 0;
     let compressed = false;
-
-    function denseSceneBudget() {
-        const area = playgroundState.width * playgroundState.height;
-
-        if (area < 100000) return 8;
-        if (area < 170000) return 12;
-        if (area < 260000) return 16;
-        return 24;
-    }
 
     function calculateObjectScale(objectDefinition) {
         const sceneScale = Math.min(1, Math.max(0.85, playgroundState.width / 420), playgroundState.height / 250);
@@ -54,10 +46,10 @@ export function createObjectManager(playgroundState, objectDefinitions, beforeRe
             return false;
         }
 
-        let groups = groupObjects(amount, objectDefinitions, MAX_PLAYGROUND_BODIES);
+        let groups = groupObjects(amount, objectDefinitions, Math.max(MAX_PLAYGROUND_BODIES, objectDefinitions.length));
         compressed = groups.some(({ quantity }) => quantity > 1);
         lastAmount = amount;
-        lastBudget = denseSceneBudget();
+        lastBudget = denseSceneBudget(playgroundState.width, playgroundState.height, objectDefinitions.length);
 
         if (compressed) {
             groups = groupObjects(amount, objectDefinitions, lastBudget);
@@ -76,7 +68,10 @@ export function createObjectManager(playgroundState, objectDefinitions, beforeRe
     }
 
     function fit(previousWidth, previousHeight) {
-        if (compressed && lastBudget !== denseSceneBudget()) {
+        if (
+            compressed &&
+            lastBudget !== denseSceneBudget(playgroundState.width, playgroundState.height, objectDefinitions.length)
+        ) {
             setAmount(lastAmount);
             return;
         }

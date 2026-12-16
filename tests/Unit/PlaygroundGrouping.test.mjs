@@ -2,16 +2,36 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { groupObjects } from '../../resources/js/components/playground/objects/grouping/grouping.js';
 import { createPhysicsBody } from '../../resources/js/components/playground/physics/physics.bodies.js';
+import { denseSceneBudget } from '../../resources/js/components/playground/core/playground.budget.js';
 
 const types = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000].map((bottleCount) => ({ bottleCount }));
 const totalOf = (groups) => groups.reduce((total, { type, quantity }) => total + type.bottleCount * quantity, 0);
 
+test('preserves all nine denominations and the total in a compact playground', () => {
+    const budget = denseSceneBudget(300, 250, types.length);
+    const groups = groupObjects(999999999, types, budget);
+
+    assert.equal(budget, 9);
+    assert.equal(groups.length, 9);
+    assert.equal(new Set(groups.map(({ type }) => type)).size, 9);
+    assert.equal(totalOf(groups), 999999999);
+});
+
+test('updates the body budget across responsive thresholds', () => {
+    assert.equal(denseSceneBudget(400, 250, types.length), 12);
+    assert.equal(denseSceneBudget(680, 250, types.length), 16);
+    assert.equal(denseSceneBudget(1040, 250, types.length), 24);
+    assert.equal(denseSceneBudget(300, 250, types.length), 9);
+});
+
 test('decomposes the requested example into decimal denominations', () => {
     const groups = groupObjects(7155, types, 80);
-    const quantities = Object.fromEntries(groups.reduce((counts, { type, quantity }) => {
-        counts.set(type.bottleCount, (counts.get(type.bottleCount) ?? 0) + quantity);
-        return counts;
-    }, new Map()));
+    const quantities = Object.fromEntries(
+        groups.reduce((counts, { type, quantity }) => {
+            counts.set(type.bottleCount, (counts.get(type.bottleCount) ?? 0) + quantity);
+            return counts;
+        }, new Map()),
+    );
 
     assert.deepEqual(quantities, { 1: 5, 10: 5, 100: 1, 1000: 7 });
     assert.equal(groups.length, 18);
@@ -63,9 +83,15 @@ test('rotated physics outlines align with the rendered sprite coordinates', () =
 
 test('all collision hulls stay inside their rotated sprite bounds', () => {
     const sprites = [
-        ['bottle', 16, 38], ['bag', 32, 40], ['cardboard-box', 36, 32],
-        ['wheelie-bin', 36, 48], ['container', 64, 34], ['car', 64, 32], ['truck', 80, 42],
-        ['warehouse', 80, 56], ['cargo-ship', 100, 48],
+        ['bottle', 16, 38],
+        ['bag', 32, 40],
+        ['cardboard-box', 36, 32],
+        ['wheelie-bin', 36, 48],
+        ['container', 64, 34],
+        ['car', 64, 32],
+        ['truck', 80, 42],
+        ['warehouse', 80, 56],
+        ['cargo-ship', 100, 48],
     ];
 
     for (const [id, width, height] of sprites) {
