@@ -293,7 +293,21 @@
     &__presets {
         @include mixins.equal-grid(3);
 
+        .tooltip {
+            &:first-child .tooltip__content {
+                left: 0;
+                transform: none;
+            }
+
+            &:last-child .tooltip__content {
+                right: 0;
+                left: auto;
+                transform: none;
+            }
+        }
+
         button {
+            width: 100%;
             min-width: 0;
             padding-inline: var(--spacing-xs);
 
@@ -312,7 +326,7 @@
     }
 
     &__pair {
-        @include mixins.grid($columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)), $gap: var(--gap-md));
+        @include mixins.form-grid($columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)), $gap: var(--gap-md));
     }
 
     &__checkbox {
@@ -348,6 +362,16 @@
             text-align: right;
             overflow-wrap: anywhere;
             line-height: var(--line-height-relaxed);
+        }
+
+        .donation-widget__summary-message {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--gap-xs);
+
+            dd {
+                text-align: left;
+                white-space: pre-wrap;
+            }
         }
     }
 

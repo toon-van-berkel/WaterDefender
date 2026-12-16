@@ -6,6 +6,7 @@ use App\Livewire\Concerns\ProtectsAuthenticatedState;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Support\DonationCountries;
+use App\Support\PersonalNames;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
@@ -83,15 +84,20 @@ class ShowProfile extends Component
             ARRAY_FILTER_USE_BOTH,
         );
 
-        if ($changed === []) {
+        $this->validate([
+            'profile.first_name' => PersonalNames::rules(),
+            'profile.last_name' => PersonalNames::rules(),
+        ]);
+
+        if ($changed === [] && $user->first_name !== null && $user->last_name !== null) {
             $this->profileMessage = 'There are no profile changes to save.';
 
             return;
         }
 
         $rules = [
-            'profile.first_name' => ['nullable', 'string', 'max:255'],
-            'profile.last_name' => ['nullable', 'string', 'max:255'],
+            'profile.first_name' => PersonalNames::rules(),
+            'profile.last_name' => PersonalNames::rules(),
             'profile.email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'profile.country' => ['nullable', Rule::in(array_keys(DonationCountries::options()))],
             'profile.donor_type' => ['nullable', Rule::in(['personal', 'business'])],
@@ -124,13 +130,13 @@ class ShowProfile extends Component
             $attributes['company_name'] = null;
         }
 
-        if (array_key_exists('first_name', $changed) || array_key_exists('last_name', $changed)) {
+        if (array_key_exists('first_name', $changed) || array_key_exists('last_name', $changed) || $user->first_name === null || $user->last_name === null) {
             $firstName = trim((string) ($changed['first_name'] ?? $current['first_name']));
             $lastName = trim((string) ($changed['last_name'] ?? $current['last_name']));
             $attributes['first_name'] = $firstName;
             $attributes['last_name'] = $lastName;
 
-            $attributes['name'] = trim($firstName.' '.$lastName) ?: ($changed['email'] ?? $user->email);
+            $attributes['name'] = PersonalNames::fullName($firstName, $lastName);
         }
 
         $user->forceFill($attributes)->save();
@@ -180,10 +186,12 @@ class ShowProfile extends Component
     {
         $firstName = $user->first_name;
         $lastName = $user->last_name;
-        if ($firstName === null && $lastName === null) {
-            $nameParts = $user->name === $user->email ? [] : (preg_split('/\s+/', trim($user->name), 2) ?: []);
-            $firstName = $nameParts[0] ?? '';
-            $lastName = $nameParts[1] ?? '';
+
+        if ($firstName === null && $lastName === null && $user->name !== $user->email) {
+            $parts = preg_split('/\s+/u', trim((string) $user->name), 2) ?: [];
+            if (isset($parts[1])) {
+                [$firstName, $lastName] = $parts;
+            }
         }
 
         return [

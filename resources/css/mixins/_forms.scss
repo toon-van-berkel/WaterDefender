@@ -1,3 +1,9 @@
+@use 'layout' as layout;
+
+@mixin form-grid($columns, $gap: var(--gap-md)) {
+    @include layout.grid($columns: $columns, $gap: $gap, $align: start);
+}
+
 @mixin form-control($min-width: null) {
     width: 100%;
     min-width: $min-width;

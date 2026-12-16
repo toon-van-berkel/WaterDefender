@@ -4,11 +4,6 @@
         <p>All donations received, and how they are spread over the last 12 months.</p>
     </header>
 
-    <section class="admin-stat" aria-labelledby="total-donations-title">
-        <h2 id="total-donations-title" class="admin-stat__label">Total donations received</h2>
-        <p class="admin-stat__value">€{{ number_format($totalDonations, 2) }}</p>
-    </section>
-
     <section class="admin-charts" aria-label="Donation charts" wire:ignore x-data="adminCharts(@js($charts))">
         <section class="admin-charts__section" aria-labelledby="donation-sources-title">
             <h2 class="admin-charts__heading" id="donation-sources-title">Where the money comes from</h2>
@@ -16,6 +11,10 @@
                 <figcaption class="admin-chart__title">Personal vs business per month</figcaption>
                 <div class="admin-chart__comparison">
                     <dl class="admin-chart__stats">
+                        <div>
+                            <dt>Total donations received</dt>
+                            <dd>€{{ number_format($totalDonations, 2) }}</dd>
+                        </div>
                         <div>
                             <dt>Personal</dt>
                             <dd>€{{ number_format(array_sum($charts['personal']), 2) }}</dd>
@@ -74,6 +73,4 @@
             </details>
         </section>
     </section>
-
-    <x-button :href="route('admin.users')" wire:navigate>Manage users</x-button>
 </main>

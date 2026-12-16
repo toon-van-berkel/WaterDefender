@@ -28,23 +28,35 @@ return [
             'visual_size' => 60,
             'fact' => 'Loose waste can escape bins during storms and travel through drains into rivers and the sea.',
         ],
-        'container' => [
-            'name' => 'Container',
-            'bottles' => 10000,
-            'visual_size' => 78,
-            'fact' => 'Lost cargo containers can release large quantities of debris. Preventing losses helps keep that material out of the ocean.',
-        ],
         'car' => [
             'name' => 'Car',
+            'bottles' => 10000,
+            'visual_size' => 78,
+            'fact' => 'Tyres shed tiny particles as vehicles drive. Rain can carry these particles through stormwater systems into waterways.',
+        ],
+        'container' => [
+            'name' => 'Container',
             'bottles' => 100000,
             'visual_size' => 94,
-            'fact' => 'Tyres shed tiny particles as vehicles drive. Rain can carry these particles through stormwater systems into waterways.',
+            'fact' => 'Lost cargo containers can release large quantities of debris. Preventing losses helps keep that material out of the ocean.',
         ],
         'truck' => [
             'name' => 'Truck',
             'bottles' => 1000000,
             'visual_size' => 112,
             'fact' => 'Large vehicles also shed tyre particles. Road runoff can transport them into rivers and coastal waters.',
+        ],
+        'warehouse' => [
+            'name' => 'Warehouse',
+            'bottles' => 10000000,
+            'visual_size' => 132,
+            'fact' => 'Warehouses often store goods on plastic pallets or in plastic wrapping. Securing packaging helps prevent litter from reaching waterways.',
+        ],
+        'cargo-ship' => [
+            'name' => 'Cargo ship',
+            'bottles' => 100000000,
+            'visual_size' => 156,
+            'fact' => 'Cargo ships carry goods across oceans. Lost containers and unsecured cargo can introduce debris into marine habitats.',
         ],
     ],
 ];

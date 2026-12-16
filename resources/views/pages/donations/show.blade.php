@@ -1,10 +1,8 @@
-@if ($retryingDonation !== null)
-    <div>
+<div @class(['donation-management' => $retryingDonation === null])>
+    @if ($retryingDonation !== null)
         @include('pages.donations.partials.retry',
             ['retryCheckout' => $subscriptions->firstWhere('id', $retryingDonation)?->pendingCheckout])
-    </div>
-@else
-    <div class="donation-management">
+    @else
         <section class="donation-management__content">
             <x-donations.donation-header />
 
@@ -18,12 +16,13 @@
                     @if ($donationActionError)
                         <p role="alert" class="form-error">{{ $donationActionError }}</p>
                     @endif
-                    <p>Account holder: {{ auth()->user()->name }} · {{ auth()->user()->email }}</p>
+                    <p>Account email: {{ auth()->user()->email }}</p>
+                    @include('pages.donations.partials.payment-names')
                     <x-sepa-authorisation
                         consent-model="paymentDetailsConsent"
                         label="I confirm these details are correct and authorise future monthly SEPA Direct Debits."
                     />
-                    @if ($paymentDetailsConsent)
+                    @if ($paymentDetailsConsent && trim($paymentFirstName) !== '' && trim($paymentLastName) !== '')
                         @include('pages.donations.partials.stripe-payment', ['setup' => true])
                     @else
                         <x-button variant="alt" wire:click="closePaymentDetails">Return to donations</x-button>
@@ -45,5 +44,5 @@
                 <x-donations.donation-history :donations="$donations" />
             @endif
         </section>
-    </div>
-@endif
+    @endif
+</div>

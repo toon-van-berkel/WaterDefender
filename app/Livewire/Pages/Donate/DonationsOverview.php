@@ -8,9 +8,11 @@ use App\Livewire\Forms\Donations\DonationAmountForm;
 use App\Models\Donation;
 use App\Models\RecurringDonation;
 use App\Models\User;
+use App\Services\DonationReceiptService;
 use App\Services\Donations\DonationCheckoutService;
 use App\Services\Donations\DonationDraftService;
 use App\Services\StripeRecurringDonationService;
+use App\Support\PersonalNames;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Livewire\Attributes\Layout;
@@ -44,6 +46,10 @@ class DonationsOverview extends Component
 
     public bool $paymentDetailsConsent = false;
 
+    public string $paymentFirstName = '';
+
+    public string $paymentLastName = '';
+
     /** @var array<int, string> */
     public array $amountChanges = [];
 
@@ -61,8 +67,11 @@ class DonationsOverview extends Component
     {
 
         if ($retryDonation !== null) {
-            $this->manageableDonation($retryDonation, 'retry');
+            $donation = $this->manageableDonation($retryDonation, 'retry');
             $this->retryingDonation = $retryDonation;
+            $snapshot = $donation->pendingCheckout->snapshot;
+            $this->paymentFirstName = (string) ($snapshot['donor_first_name'] ?? $this->authenticatedDonor()->first_name ?? '');
+            $this->paymentLastName = (string) ($snapshot['donor_last_name'] ?? $this->authenticatedDonor()->last_name ?? '');
         }
 
         $sessionId = request()->query('payment_setup');
@@ -104,6 +113,7 @@ class DonationsOverview extends Component
                 'date' => $donation->created_at->format('Y-m-d'),
                 'amount' => $donation->amount,
                 'type' => $donation->type,
+                'hasReceipt' => app(DonationReceiptService::class)->canGenerate($donation),
             ])
             ->toArray();
     }
@@ -164,6 +174,10 @@ class DonationsOverview extends Component
         abort_if($this->retryingDonation === null, 404);
         $donation = $this->manageableDonation($this->retryingDonation, 'retry');
 
+        if ($this->retryConsent) {
+            $this->validate(['paymentFirstName' => PersonalNames::rules(), 'paymentLastName' => PersonalNames::rules()]);
+        }
+
         try {
             if (! $this->retryConsent) {
                 throw new DonationCheckoutBlocked('Authorise the monthly direct debit before retrying.');
@@ -176,7 +190,7 @@ class DonationsOverview extends Component
 
             return [
                 'clientSecret' => $session->client_secret,
-                'name' => trim(($snapshot['donor_first_name'] ?? '').' '.($snapshot['donor_last_name'] ?? '')) ?: $user->name,
+                'name' => PersonalNames::fullName($this->paymentFirstName, $this->paymentLastName),
                 'email' => $snapshot['donor_email'] ?? $user->email,
                 'country' => $snapshot['donor_country'] ?? 'NL',
             ];
@@ -238,13 +252,19 @@ class DonationsOverview extends Component
         $this->paymentDetailsMessage = null;
         $this->paymentDetailsFor = $id;
         $this->paymentDetailsConsent = false;
+        $this->paymentFirstName = (string) $this->authenticatedDonor()->first_name;
+        $this->paymentLastName = (string) $this->authenticatedDonor()->last_name;
     }
 
     /** @return array{clientSecret: string, name: string, email: string, country: string|null}|null */
     public function startPaymentDetails(StripeRecurringDonationService $subscriptions): ?array
     {
         abort_if($this->paymentDetailsFor === null, 404);
-        $this->validate(['paymentDetailsConsent' => ['accepted']]);
+        $this->validate([
+            'paymentDetailsConsent' => ['accepted'],
+            'paymentFirstName' => PersonalNames::rules(),
+            'paymentLastName' => PersonalNames::rules(),
+        ]);
 
         try {
             $user = $this->authenticatedDonor();
@@ -253,7 +273,7 @@ class DonationsOverview extends Component
 
             return [
                 'clientSecret' => $session->client_secret,
-                'name' => $user->name,
+                'name' => PersonalNames::fullName($this->paymentFirstName, $this->paymentLastName),
                 'email' => $user->email,
                 'country' => $user->country ? strtoupper($user->country) : null,
             ];

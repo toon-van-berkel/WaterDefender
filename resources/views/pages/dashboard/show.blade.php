@@ -1,7 +1,6 @@
 @php
     $user = auth()->user();
-    $firstName = trim((string) $user->first_name)
-        ?: \Illuminate\Support\Str::before(trim((string) $user->name), ' ');
+    $firstName = trim((string) $user->first_name) ?: \Illuminate\Support\Str::before(trim((string) $user->name), ' ');
 @endphp
 
 <div class="dashboard-page">

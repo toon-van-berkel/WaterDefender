@@ -9,6 +9,7 @@
                     <th scope="col">Date</th>
                     <th scope="col">Amount</th>
                     <th scope="col">Type</th>
+                    <th scope="col">Receipt</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,10 +34,15 @@
                                     : 'One-time donation'
                             }}
                         </td>
+                        <td>
+                            @if ($donation['hasReceipt'])
+                                <x-donations.download-receipt :donation="$donation['id']" />
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3">No donations found.</td>
+                        <td colspan="4">No donations found.</td>
                     </tr>
                 @endforelse
             </tbody>

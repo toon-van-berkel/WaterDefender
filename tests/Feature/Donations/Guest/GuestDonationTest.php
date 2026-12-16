@@ -38,7 +38,7 @@ it('records a guest donation, sends emails once, and preserves history on activa
     $url = $activation->activationUrl;
     $this->get($url)->assertOk();
     expect($user->refresh()->is_guest)->toBeTrue();
-    $this->post($url, ['password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!'])
+    $this->post($url, ['first_name' => 'Guest', 'last_name' => 'Donor', 'password' => 'StrongPassword123!', 'password_confirmation' => 'StrongPassword123!'])
         ->assertRedirect(route('login.show'));
     expect($user->refresh()->is_guest)->toBeFalse();
     expect($user->email_verified_at)->not->toBeNull();

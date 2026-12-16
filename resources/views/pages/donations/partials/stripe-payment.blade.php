@@ -17,6 +17,14 @@
     </div>
 
     <p x-show="error" x-text="error" class="form-error" role="alert"></p>
+    <x-button
+        variant="alt"
+        x-show="initializationFailed"
+        x-on:click="initialize()"
+        x-bind:disabled="loading{{ !$setup && $amountForm->frequency === 'monthly' ? ' || !$wire.monthlyConsent' : '' }}"
+    >
+        Retry loading payment
+    </x-button>
 
     @error('payment')
         <p class="form-error" role="alert">{{ $message }}</p>
@@ -47,7 +55,13 @@
             x-on:click="confirm()"
             x-bind:disabled="!ready || submitting{{ !$setup && $amountForm->frequency === 'monthly' ? ' || !$wire.monthlyConsent' : '' }}"
         >
-            <span x-show="!submitting">{{ $setup ? 'Save payment details' : 'Donate' }}</span>
+            <span x-show="!submitting">{{
+                $setup
+                    ? 'Save payment details'
+                    : ($amountForm->frequency === 'monthly'
+                        ? 'Continue with iDEAL →'
+                        : 'Donate')
+            }}</span>
             <span x-show="submitting">Processing...</span>
         </x-button>
     </div>

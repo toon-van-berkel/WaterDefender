@@ -7,6 +7,19 @@ use App\Services\StripeRecurringDonationService;
 use Livewire\Livewire;
 use Stripe\Checkout\Session;
 
+it('keeps a single unconditional root while retry authorization changes', function (): void {
+    $user = User::factory()->create();
+    [$donation] = createIncompleteOverviewCheckout($user);
+
+    $page = Livewire::actingAs($user)->test(DonationsOverview::class, ['retryDonation' => $donation->id]);
+
+    foreach ([true, false, true] as $consent) {
+        $page->set('retryConsent', $consent)->assertOk()->assertSet('retryConsent', $consent);
+        expect(trim($page->effects['html']))->toMatch('/^<div\s+wire:id=/');
+        $page->assertSeeHtml('wire:model.live="retryConsent"');
+    }
+});
+
 it('requires direct debit consent before starting a payment details setup', function (): void {
     $user = User::factory()->create();
     $donation = createOverviewSubscription($user, '15.00');
@@ -20,9 +33,51 @@ it('requires direct debit consent before starting a payment details setup', func
         ->assertHasErrors(['paymentDetailsConsent' => 'accepted']);
 });
 
-it('offers retry for an incomplete checkout and resumes the same session', function (): void {
+it('requires and forwards the account holder billing name for SEPA setup', function (): void {
+    $user = User::factory()->create();
+    $donation = createOverviewSubscription($user, '15.00');
+    $this->mock(StripeRecurringDonationService::class)->shouldReceive('createPaymentDetailsSetup')->once()
+        ->withArgs(fn (User $owner, int $id) => $owner->is($user) && $id === $donation->id)
+        ->andReturn(Session::constructFrom(['id' => 'cs_setup_test', 'client_secret' => 'setup_secret']));
+
+    Livewire::actingAs($user)->test(DonationsOverview::class)
+        ->call('updatePaymentDetails', $donation->id)
+        ->assertSeeHtml('for="paymentFirstName"')
+        ->set('paymentDetailsConsent', true)
+        ->set('paymentFirstName', '   ')
+        ->call('startPaymentDetails')
+        ->assertHasErrors(['paymentFirstName' => 'required'])
+        ->set('paymentFirstName', 'Actual')->set('paymentLastName', 'Account Holder')
+        ->call('startPaymentDetails')
+        ->assertHasNoErrors()
+        ->assertReturned([
+            'clientSecret' => 'setup_secret',
+            'name' => 'Actual Account Holder',
+            'email' => $user->email,
+            'country' => $user->country ? strtoupper($user->country) : null,
+        ]);
+});
+
+it('requires both names before resuming a legacy monthly checkout', function (): void {
     $user = User::factory()->create();
     [$donation, $checkout] = createIncompleteOverviewCheckout($user);
+    $checkout->update(['snapshot' => ['donor_email' => $user->email, 'donor_country' => 'NL']]);
+    $this->mock(StripePaymentService::class)->shouldNotReceive('retrieve');
+
+    Livewire::actingAs($user)->test(DonationsOverview::class, ['retryDonation' => $donation->id])
+        ->assertSeeHtml('for="paymentFirstName"')
+        ->set('paymentFirstName', '')->set('paymentLastName', '')
+        ->set('retryConsent', true)
+        ->call('donate')
+        ->assertHasErrors(['paymentFirstName' => 'required', 'paymentLastName' => 'required']);
+});
+
+it('offers retry for an incomplete checkout and resumes the same session', function (bool $hasName): void {
+    $user = User::factory()->create();
+    [$donation, $checkout] = createIncompleteOverviewCheckout($user);
+    if (! $hasName) {
+        $checkout->update(['snapshot' => ['donor_email' => $user->email, 'donor_country' => 'NL']]);
+    }
     $session = Session::constructFrom([
         'id' => $checkout->stripe_checkout_session_id,
         'mode' => 'subscription',
@@ -54,6 +109,7 @@ it('offers retry for an incomplete checkout and resumes the same session', funct
         ->assertSee('Complete your donation')
         ->assertSee('€15.00')
         ->set('retryConsent', true)
+        ->set('paymentFirstName', 'Test')->set('paymentLastName', 'Donor')
         ->call('donate')
         ->assertReturned([
             'clientSecret' => 'test_secret',
@@ -64,7 +120,10 @@ it('offers retry for an incomplete checkout and resumes the same session', funct
 
     $this->assertDatabaseCount('pending_checkouts', 1);
     $this->assertDatabaseCount('recurring_donations', 1);
-});
+})->with([
+    'with donor name' => true,
+    'without donor name' => false,
+]);
 
 it('requires authorisation for older retries without recorded consent', function (): void {
     $user = User::factory()->create();

@@ -78,18 +78,40 @@
 }
 
 @keyframes result-draw {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
 }
 
 @keyframes result-check-fade {
-    0%, 40% { opacity: 1; }
-    60%, 100% { opacity: 0; }
+    0%,
+    40% {
+        opacity: 1;
+    }
+    60%,
+    100% {
+        opacity: 0;
+    }
 }
 
 @keyframes result-heart {
-    0%, 40% { opacity: 0; transform: scale(0.8); }
-    65% { opacity: 1; transform: scale(1); }
-    80% { transform: scale(1.06); }
-    100% { opacity: 1; transform: scale(1); }
+    0%,
+    40% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    80% {
+        transform: scale(1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }

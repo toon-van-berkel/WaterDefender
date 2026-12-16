@@ -19,6 +19,11 @@ class UserPolicy
             : Response::allow();
     }
 
+    public function manageNames(User $user, User $target): bool
+    {
+        return $user->roles === Role::Admin;
+    }
+
     public function changeRole(User $user, User $target): bool
     {
         return $user->roles === Role::Admin
@@ -30,5 +35,13 @@ class UserPolicy
     public function disable(User $user, User $target): bool
     {
         return $user->roles === Role::Admin && $user->id !== $target->id;
+    }
+
+    public function revokeAdmin(User $user, User $target): bool
+    {
+        return $user->roles === Role::Admin
+            && $user->id !== $target->id
+            && $target->roles === Role::Admin
+            && ! $target->is_guest;
     }
 }

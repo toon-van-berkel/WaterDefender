@@ -30,7 +30,7 @@ class DonorProfileService
             'last_name' => $lastName,
             'name' => $preserveName && trim((string) $user->name) !== ''
                 ? $user->name
-                : $firstName.' '.$lastName,
+                : trim($firstName.' '.$lastName),
             'country' => $snapshot['donor_country'] ?? null,
             'donor_type' => $snapshot['donor_type'] ?? 'personal',
             'company_name' => ($snapshot['donor_type'] ?? 'personal') === 'business'

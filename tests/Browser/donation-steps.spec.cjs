@@ -15,6 +15,7 @@ test('exposes the monthly mandate as a keyboard-accessible disclosure', async ({
     await updated;
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.locator('#firstName').fill('Sandbox');
+    await page.locator('#lastName').fill('Donor');
     await page.locator('#email').fill('donor@example.com');
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
@@ -81,6 +82,8 @@ for (const viewport of [
         await page.getByRole('button', { name: 'Continue', exact: true }).click();
         await expect(page.getByRole('alert').first()).toBeVisible();
         await assertLayout();
+        await page.locator('#firstName').fill('Test');
+        await page.locator('#lastName').fill('Donor');
         await page.getByLabel(/Email address/).fill('donor@example.com');
         await page.getByRole('button', { name: 'Continue', exact: true }).click();
         await expect(page.getByRole('heading', { name: 'Overview and payment' })).toBeFocused();

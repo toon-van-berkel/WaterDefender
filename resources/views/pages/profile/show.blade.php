@@ -15,24 +15,28 @@
             @if ($editingProfile)
                 <div class="profile-page__form-grid">
                     <label class="profile-page__field">
-                        <span>First name</span>
+                        <span>First name <span class="profile-page__required" aria-hidden="true">*</span></span>
                         <input
                             class="form-control"
                             type="text"
                             wire:model="profile.first_name"
                             autocomplete="given-name"
+                            required
+                            maxlength="100"
                         />
                         @error('profile.first_name')
                             <span class="form-error">{{ $message }}</span>
                         @enderror
                     </label>
                     <label class="profile-page__field">
-                        <span>Last name</span>
+                        <span>Last name <span class="profile-page__required" aria-hidden="true">*</span></span>
                         <input
                             class="form-control"
                             type="text"
                             wire:model="profile.last_name"
                             autocomplete="family-name"
+                            required
+                            maxlength="100"
                         />
                         @error('profile.last_name')
                             <span class="form-error">{{ $message }}</span>

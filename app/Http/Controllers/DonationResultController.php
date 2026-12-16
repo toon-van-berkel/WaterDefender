@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Donation;
 use App\Models\PendingCheckout;
+use App\Services\DonationReceiptService;
 use App\Services\Donations\DonationDraftService;
 use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeDonationService;
@@ -68,6 +69,7 @@ class DonationResultController extends Controller
         }
 
         $confirmationSent = false;
+        $receiptDonation = null;
 
         if ($paid && ($checkout->frequency !== 'monthly' || $checkout->recurring_donation_id !== null)) {
             $donation = Donation::query()
@@ -78,6 +80,10 @@ class DonationResultController extends Controller
                 ->first();
 
             $confirmationSent = $donation?->confirmation_sent_at !== null;
+            if ($donation !== null && $request->user()?->can('view', $donation)
+                && app(DonationReceiptService::class)->canGenerate($donation)) {
+                $receiptDonation = $donation;
+            }
         }
 
         return response()->view('pages.donations.result', [
@@ -86,6 +92,7 @@ class DonationResultController extends Controller
             'amountInCents' => $checkout->amount_in_cents,
             'frequency' => $checkout->frequency,
             'confirmationSent' => $confirmationSent,
+            'receiptDonation' => $receiptDonation,
             ...$recovery,
         ])->header('Cache-Control', 'no-store, private')
             ->header('Referrer-Policy', 'no-referrer');

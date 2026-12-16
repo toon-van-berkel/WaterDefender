@@ -26,6 +26,8 @@ class GuestUserService
             ['email' => $email],
             [
                 'name' => trim($firstName.' '.$lastName),
+                'first_name' => trim($firstName),
+                'last_name' => trim($lastName),
                 'password' => null,
                 'is_guest' => true,
             ],

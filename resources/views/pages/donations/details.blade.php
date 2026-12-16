@@ -7,6 +7,9 @@
             </div>
             <x-button variant="alt" :href="route('dashboard.donations')" wire:navigate>Back to donations</x-button>
         </header>
+        @if (app(\App\Services\DonationReceiptService::class)->canGenerate($donation))
+            <x-donations.download-receipt :donation="$donation" />
+        @endif
 
         <section class="donation-management__section">
             <h2>Payment details</h2>

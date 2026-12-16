@@ -34,6 +34,6 @@ class ShowDonation extends Component
 
     public function render(): View
     {
-        return view('livewire.pages.donate.show-donation', ['donation' => $this->ownedDonation()]);
+        return view('pages.donations.details', ['donation' => $this->ownedDonation()]);
     }
 }

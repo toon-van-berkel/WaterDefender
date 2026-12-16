@@ -22,25 +22,17 @@
                     <p class="form-error" id="email-error">{{ $errors->first('email') }}</p>
                 @endif
             </div>
-            <div class="auth-form__field">
-                <label class="auth-form__label" for="password">Password</label>
-                <input
-                    class="auth-form__input form-control"
-                    type="password"
-                    id="password"
-                    name="password"
-                    autocomplete="new-password"
-                    placeholder="Create a password"
-                    wire:model="password"
-                    x-model="password"
-                    aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
-                    @if ($errors->has('password')) aria-describedby="password-error" @endif
-                    required
-                />
-                @if ($errors->has('password'))
-                    <p class="form-error" id="password-error">{{ $errors->first('password') }}</p>
-                @endif
-            </div>
+            <x-forms.input-field
+                name="password"
+                label="Password"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Create a password"
+                wire:model="password"
+                x-model="password"
+                required
+                requirements
+            />
             <div class="auth-form__actions">
                 <button
                     class="main-button auth-form__submit"

@@ -6,6 +6,7 @@
 @mixin page-title {
     font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
     line-height: var(--line-height-tight);
+    font-weight: bold;
 }
 
 @mixin form-title {

@@ -39,7 +39,7 @@ it('logs guest creation and successful activation once', function (): void {
         'emailHash' => GuestActivationService::emailHash($guest),
     ]);
     $this->post($url, [
-        'password' => 'StrongPassword123!',
+        'first_name' => 'Guest', 'last_name' => 'Donor', 'password' => 'StrongPassword123!',
         'password_confirmation' => 'StrongPassword123!',
     ])->assertRedirect();
 

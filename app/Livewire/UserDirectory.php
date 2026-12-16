@@ -2,14 +2,18 @@
 
 namespace App\Livewire;
 
+use App\Actions\Fortify\PasswordValidationRules;
 use App\Enums\Role;
 use App\Livewire\Concerns\ProtectsAuthenticatedState;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Support\PersonalNames;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -18,7 +22,7 @@ use Livewire\WithPagination;
 #[Layout('layouts.dashboard')]
 class UserDirectory extends Component
 {
-    use ProtectsAuthenticatedState;
+    use PasswordValidationRules, ProtectsAuthenticatedState;
 
     protected function requiredAbility(): ?string
     {
@@ -32,10 +36,32 @@ class UserDirectory extends Component
     public string $roleFilter = '';
 
     #[Locked]
+    public bool $editingAccount = false;
+
+    #[Locked]
+    public ?int $editingUserId = null;
+
+    public string $accountFirstName = '';
+
+    public string $accountLastName = '';
+
+    public string $accountEmail = '';
+
+    public string $accountPassword = '';
+
+    public string $accountPasswordConfirmation = '';
+
+    #[Locked]
     public bool $manage = false;
 
     #[Locked]
     public ?int $disablingUserId = null;
+
+    #[Locked]
+    public ?int $adminPermissionUserId = null;
+
+    #[Locked]
+    public bool $grantingAdminPermissions = false;
 
     public function mount(bool $manage = false): void
     {
@@ -57,15 +83,118 @@ class UserDirectory extends Component
         $this->resetPage();
     }
 
+    public function editAccount(?int $id = null): void
+    {
+        Gate::authorize('manage-support-roles');
+        $user = $id === null ? null : User::findOrFail($id);
+        if ($user !== null) {
+            $this->authorize('manageNames', $user);
+        }
+
+        $this->resetValidation();
+        $this->editingUserId = $id;
+        $this->accountFirstName = (string) $user?->first_name;
+        $this->accountLastName = (string) $user?->last_name;
+        $this->accountEmail = (string) $user?->email;
+        $this->accountPassword = '';
+        $this->accountPasswordConfirmation = '';
+        $this->editingAccount = true;
+    }
+
+    public function closeAccount(): void
+    {
+        $this->editingAccount = false;
+        $this->editingUserId = null;
+        $this->accountPassword = '';
+        $this->accountPasswordConfirmation = '';
+        $this->resetValidation();
+    }
+
+    public function saveAccount(): void
+    {
+        Gate::authorize('manage-support-roles');
+        $user = $this->editingUserId === null ? null : User::findOrFail($this->editingUserId);
+        if ($user !== null) {
+            $this->authorize('manageNames', $user);
+        }
+
+        $rules = [
+            'accountFirstName' => PersonalNames::rules(),
+            'accountLastName' => PersonalNames::rules(),
+        ];
+        if ($user === null) {
+            $rules['accountEmail'] = ['required', 'email', 'max:255', Rule::unique('users', 'email')];
+            $rules['accountPassword'] = $this->passwordRules(false);
+            $rules['accountPasswordConfirmation'] = ['required', 'same:accountPassword'];
+        }
+        $this->validate($rules);
+        $attributes = [
+            'first_name' => trim($this->accountFirstName),
+            'last_name' => trim($this->accountLastName),
+            'name' => PersonalNames::fullName($this->accountFirstName, $this->accountLastName),
+        ];
+
+        if ($user === null) {
+            User::create([...$attributes, 'email' => trim($this->accountEmail),
+                'password' => Hash::make($this->accountPassword), 'roles' => Role::User]);
+        } else {
+            $user->forceFill($attributes)->save();
+        }
+
+        $this->closeAccount();
+        session()->flash('status', 'Account saved.');
+    }
+
     public function changeRole(int $userId, int $role): void
     {
         Gate::authorize('manage-support-roles');
         $newRole = Role::tryFrom($role);
         abort_if($newRole === null, 422);
 
-        DB::transaction(function () use ($userId, $newRole): void {
+        $this->applyRoleChange($userId, $newRole, allowAdminChange: false);
+    }
+
+    public function requestAdminPermissions(int $userId, bool $grant): void
+    {
+        Gate::authorize('manage-support-roles');
+        $user = User::findOrFail($userId);
+        $this->authorize($grant ? 'changeRole' : 'revokeAdmin', $user);
+
+        $this->adminPermissionUserId = $user->id;
+        $this->grantingAdminPermissions = $grant;
+    }
+
+    public function cancelAdminPermissions(): void
+    {
+        $this->adminPermissionUserId = null;
+        $this->grantingAdminPermissions = false;
+    }
+
+    public function confirmAdminPermissions(): void
+    {
+        Gate::authorize('manage-support-roles');
+        abort_if($this->adminPermissionUserId === null, 404);
+
+        $this->applyRoleChange(
+            $this->adminPermissionUserId,
+            $this->grantingAdminPermissions ? Role::Admin : Role::User,
+            allowAdminChange: true,
+        );
+        $this->cancelAdminPermissions();
+    }
+
+    private function applyRoleChange(int $userId, Role $newRole, bool $allowAdminChange): void
+    {
+        DB::transaction(function () use ($userId, $newRole, $allowAdminChange): void {
             $user = User::query()->lockForUpdate()->findOrFail($userId);
-            $this->authorize('changeRole', $user);
+            abort_if(! $allowAdminChange && ($newRole === Role::Admin || $user->roles === Role::Admin), 403);
+            if ($allowAdminChange && ($newRole === Role::Admin) === ($user->roles === Role::Admin)) {
+                return;
+            }
+            $this->authorize(
+                $user->roles === Role::Admin && $newRole === Role::User ? 'revokeAdmin' : 'changeRole',
+                $user
+            );
             if ($user->roles === $newRole) {
                 return;
             }
@@ -122,7 +251,7 @@ class UserDirectory extends Component
             ->when($role !== null, fn (Builder $query) => $query->where('roles', $role->value))
             ->orderBy('name')->orderBy('id')->paginate(20);
 
-        return view('livewire.user-directory', [
+        return view('pages.user.directory', [
             'users' => $users,
             'roles' => array_values(array_filter(
                 Role::cases(),

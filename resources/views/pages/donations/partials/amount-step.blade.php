@@ -18,14 +18,24 @@
     </fieldset>
     <div class="donation-widget__presets">
         @foreach ([10, 25, 50] as $option)
-            <x-button
-                variant="alt"
-                x-on:click="$wire.$set('amountForm.amount', {{ $option }}, false)"
-                x-bind:aria-pressed="$wire.amountForm.amount == {{ $option }}"
-                x-bind:class="{ 'donation-widget__preset--selected': $wire.amountForm.amount == {{ $option }} }"
+            <x-tooltip
+                :id="'donation-preset-' . $option . '-tooltip'"
+                :text="
+                    'Equivalent to approximately ' .
+        number_format(\App\Support\DonationImpact::bottlesForEuros($option)) .
+        ' plastic bottles removed from the ocean.'
+                "
             >
-                €{{ $option }}
-            </x-button>
+                <x-button
+                    variant="alt"
+                    x-on:click="$wire.$set('amountForm.amount', {{ $option }}, false)"
+                    x-bind:aria-pressed="$wire.amountForm.amount == {{ $option }}"
+                    x-bind:class="{ 'donation-widget__preset--selected': $wire.amountForm.amount == {{ $option }} }"
+                    :aria-describedby="'donation-preset-' . $option . '-tooltip'"
+                >
+                    €{{ $option }}
+                </x-button>
+            </x-tooltip>
         @endforeach
     </div>
     <x-forms.amount-input

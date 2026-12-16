@@ -49,7 +49,9 @@
         <dl class="donation-result__summary">
             <div>
                 <dt>Donation amount</dt>
-                <dd class="donation-result__amount">€{{ number_format($amountInCents / 100, 2) }}{{ $frequency === 'monthly' ? ' / month' : '' }}</dd>
+                <dd class="donation-result__amount">
+                    €{{ number_format($amountInCents / 100, 2) }}{{ $frequency === 'monthly' ? ' / month' : '' }}
+                </dd>
             </div>
             <div>
                 <dt>Donation type</dt>
@@ -57,14 +59,18 @@
             </div>
             <div>
                 <dt>Payment status</dt>
-                <dd>{{ match ($status) {
-                    'paid' => 'Paid',
-                    'processing' => 'Processing',
-                    'pending' => 'Pending',
-                    'failed' => 'Failed',
-                    'expired' => 'Expired',
-                    default => 'Unverified',
-                } }}</dd>
+                <dd>
+                    {{
+                        match ($status) {
+                            'paid' => 'Paid',
+                            'processing' => 'Processing',
+                            'pending' => 'Pending',
+                            'failed' => 'Failed',
+                            'expired' => 'Expired',
+                            default => 'Unverified',
+                        }
+                    }}
+                </dd>
             </div>
         </dl>
 
@@ -74,6 +80,9 @@
 
         <nav class="donation-result__actions" aria-label="Donation navigation">
             @if ($status === 'paid')
+                @if ($receiptDonation !== null)
+                    <x-donations.download-receipt :donation="$receiptDonation" />
+                @endif
                 @auth
                     <x-button :href="route('dashboard.donations')" variant="cta">View my donations</x-button>
                     <x-button :href="route('home')" variant="alt">Back to homepage</x-button>
