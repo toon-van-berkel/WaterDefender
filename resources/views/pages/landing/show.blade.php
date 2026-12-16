@@ -132,63 +132,11 @@
         />
     </section>
 
-    <section class="section home__choices" aria-labelledby="choices-title">
-        <div class="container">
-            <div class="home__choices-heading scroll-reveal">
-                <p class="home__eyebrow">Your support. Your choices.</p>
-                <h2 id="choices-title">Support Water Defender on your terms.</h2>
-                <p>The supporter platform keeps your involvement organised, transparent and easy to manage as your connection to the mission grows.</p>
-            </div>
-            <div class="home__feature-rows scroll-reveal">
-                <x-feature-row label="01" title="Manage your donations">
-                    <x-slot:visual>
-                        <div class="feature-row__visual feature-row__visual--image">
-                            <img
-                                src="{{ asset('images/manage-your-donations.png') }}"
-                                alt="Preview of the donation management dashboard"
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        </div>
-                    </x-slot:visual>
-                    Review and manage your contributions in one place, so you can stay informed and in control of your
-                    support.
-                </x-feature-row>
-
-                <x-feature-row label="02" title="See your contribution" :reverse="true">
-                    <x-slot:visual>
-                        <div class="feature-row__visual feature-row__visual--playground">
-                            <x-playground :donated-amount="3333" :example="true" />
-                        </div>
-                    </x-slot:visual>
-                    Make the role of your support easier to understand by seeing how individual contributions connect to
-                    the wider mission.
-                </x-feature-row>
-
-                <x-feature-row label="03" title="Be part of the community">
-                    <x-slot:visual>
-                        <div class="feature-row__visual feature-row__visual--image">
-                            <img
-                                src="{{ asset('images/jar-boat-on-the-water.webp') }}"
-                                alt="Open water and a boat representing the wider Water Defender community"
-                                loading="lazy"
-                            />
-                        </div>
-                    </x-slot:visual>
-                    Stay connected to the people and purpose behind Water Defender as we work together towards cleaner
-                    waterways.
-                </x-feature-row>
-            </div>
-        </div>
-    </section>
-
-    <section class="home__account wave-section" style="--wave-color: var(--brand-dark)" aria-labelledby="account-title">
-        <x-svg.wave class="wave-section__wave" aria-hidden="true" />
-        <div class="home__account-content scroll-reveal container">
-            <p class="home__eyebrow">Become a Water Defender.</p>
-            <h2 id="account-title">Everyone is welcome on board.</h2>
-            <p>A donation is not required to create an account. Everyone who cares about cleaner waterways is welcome, and you can choose how you want to get involved.</p>
-
+    <section class="section about__cta" aria-labelledby="join-title">
+        <div class="about__cta-content scroll-reveal container">
+            <p class="home__eyebrow">Join the effort</p>
+            <h2 id="join-title">Everyone is welcome on board.</h2>
+            <p>You do not need to donate to be part of Water Defender. Choose how you want to get involved.</p>
             <div class="home__actions">
                 @auth
                     <a
