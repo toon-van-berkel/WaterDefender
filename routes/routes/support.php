@@ -14,4 +14,8 @@ Route::middleware(['auth', 'role:1'])->group(function () {
 
     Route::get('/dashboard/support/search/{supporter}', ShowSupporterProfile::class)
         ->name('supporter.profile');
+
+    Route::livewire('/dashboard/support/search/{supporter}/activity', ShowSupporterProfile::class)
+        ->withTrashed()
+        ->name('supporter.activity');
 });

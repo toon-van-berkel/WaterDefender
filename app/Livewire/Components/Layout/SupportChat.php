@@ -7,21 +7,29 @@ use App\Models\Message;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class SupportChat extends Component
 {
+    #[Locked]
     public string $chatId;
 
+    #[Locked]
     public int $targetRole = 1;
 
     public string $newMessage = '';
 
     /** @var array<int, array<string, mixed>> */
+    #[Locked]
     public array $messages = [];
 
     public function mount(): void
     {
+        if (session('chat_owner_id') !== Auth::id()) {
+            session()->forget('chat_uuid');
+        }
+        session()->put('chat_owner_id', Auth::id());
         $chatId = session()->get('chat_uuid');
 
         if (! $chatId && Auth::check()) {
@@ -44,6 +52,11 @@ class SupportChat extends Component
             ->get()
             ->map(fn (Message $message): array => $message->toArray())
             ->all();
+    }
+
+    public function hydrate(): void
+    {
+        abort_unless(session('chat_uuid') === $this->chatId && session('chat_owner_id') === Auth::id(), 403);
     }
 
     public function newChat(): void

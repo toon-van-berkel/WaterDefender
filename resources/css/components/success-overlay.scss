@@ -25,22 +25,34 @@ $auth-success-entrance-duration: 700ms;
     inset: 0;
     z-index: 100;
     @include mixins.grid($place: center);
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
     padding: var(--spacing-lg);
+    border: 0;
+    background: transparent;
     color: var(--brand-dark);
+
+    &::backdrop {
+        background: transparent;
+    }
+
+    &:not([open]) {
+        display: none;
+    }
 
     &__backdrop {
         position: absolute;
         inset: 0;
-        background: rgb(0 30 48 / 28%);
+        background: color-mix(in srgb, var(--background) 60%, transparent);
     }
 
     &__panel {
         position: relative;
         @include mixins.grid($width: min(100%, 24rem), $justify-items: center);
-        padding: var(--spacing-lg);
-        border-radius: var(--radius-sm);
-        background: var(--surface-light);
-        box-shadow: var(--shadow-lg);
+        overflow: visible;
         text-align: center;
         animation: auth-success-expand $auth-success-entrance-duration var(--motion-easing-decelerate) both;
     }

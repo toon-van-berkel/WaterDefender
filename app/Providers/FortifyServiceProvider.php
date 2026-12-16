@@ -36,11 +36,13 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
+        Fortify::requestPasswordResetLinkView(fn () => view('pages.user.forgot-password'));
+        Fortify::resetPasswordView(fn (Request $request) => view('pages.user.reset-password', ['request' => $request]));
 
         // Passkey authentication can bypass the standard authentication provider.
         // Guest accounts must remain inactive until registration is completed.
         Passkeys::authorizeLoginUsing(
-            fn (Request $request, mixed $user): bool => $user instanceof User && ! $user->is_guest
+            fn (Request $request, mixed $user): bool => $user instanceof User && ! $user->is_guest && ! $user->trashed()
         );
 
         RateLimiter::for('login', function (Request $request) {

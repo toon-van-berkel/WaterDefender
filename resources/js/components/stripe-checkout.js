@@ -1,9 +1,11 @@
 import { loadStripe } from '@stripe/stripe-js/pure';
 
-const stripeCheckout = (publishableKey, setup = false) => {
+const stripeCheckout = (publishableKey, setup = false, monthly = false) => {
     let paymentElement = null;
     let actions = null;
+    let stripe = null;
     let billingAddress = null;
+    let billingDetails = null;
     let destroyed = false;
 
     return {
@@ -11,10 +13,30 @@ const stripeCheckout = (publishableKey, setup = false) => {
         ready: false,
         submitting: false,
         error: '',
+        paymentStarted: false,
 
-        async init() {
+        init() {
+            if (monthly) {
+                this.$watch('$wire.monthlyConsent', (consent) => {
+                    if (consent && !this.paymentStarted) this.initialize();
+                });
+
+                if (!this.$wire.monthlyConsent) {
+                    this.loading = false;
+                    return;
+                }
+            }
+
+            this.initialize();
+        },
+
+        async initialize() {
+            if (this.paymentStarted) return;
+            this.paymentStarted = true;
+            this.loading = true;
+
             try {
-                const stripe = await loadStripe(publishableKey, {
+                stripe = await loadStripe(publishableKey, {
                     developerTools: {
                         assistant: {
                             enabled: false,
@@ -24,7 +46,8 @@ const stripeCheckout = (publishableKey, setup = false) => {
 
                 if (!stripe || destroyed) return;
 
-                const clientSecret = setup ? await this.$wire.startPaymentDetails() : await this.$wire.donate();
+                const payment = setup ? await this.$wire.startPaymentDetails() : await this.$wire.donate();
+                const clientSecret = setup ? payment?.clientSecret : payment;
 
                 if (destroyed) return;
 
@@ -33,15 +56,17 @@ const stripeCheckout = (publishableKey, setup = false) => {
                     return;
                 }
 
-                const donor = setup ? null : this.$wire.donor;
-                const fullName = donor ? [donor.firstName, donor.lastName].join(' ').trim() : '';
-
-                billingAddress = fullName
+                const donor = setup ? payment : this.$wire.donor;
+                const fullName = setup ? donor.name : donor ? [donor.firstName, donor.lastName].join(' ').trim() : '';
+                billingDetails = {
+                    ...(fullName ? { name: fullName } : {}),
+                    ...(donor?.email ? { email: donor.email } : {}),
+                    ...(donor?.country ? { address: { country: donor.country } } : {}),
+                };
+                billingAddress = donor?.country
                     ? {
-                          name: fullName,
-                          address: {
-                              country: donor.country || 'NL',
-                          },
+                          ...(fullName ? { name: fullName } : {}),
+                          address: { country: donor.country },
                       }
                     : null;
 
@@ -51,10 +76,8 @@ const stripeCheckout = (publishableKey, setup = false) => {
                         ? {
                               defaultValues: {
                                   billingAddress: {
-                                      name: fullName || null,
-                                      address: {
-                                          country: donor.country || 'NL',
-                                      },
+                                      ...(fullName ? { name: fullName } : {}),
+                                      ...(donor.country ? { address: { country: donor.country } } : {}),
                                   },
                               },
                           }
@@ -62,16 +85,18 @@ const stripeCheckout = (publishableKey, setup = false) => {
                 });
 
                 paymentElement = checkout.createPaymentElement({
+                    ...(setup || monthly ? { terms: { sepaDebit: 'never' } } : {}),
                     layout: {
                         type: 'accordion',
                         radios: 'always',
                     },
                     fields: {
                         billingDetails: {
-                            name: fullName ? 'never' : 'auto',
-                            address: {
-                                country: fullName ? 'never' : 'auto',
-                            },
+                            name: 'never',
+                            email: 'never',
+                            ...(setup
+                                ? { address: 'never' }
+                                : { address: { country: donor?.country ? 'never' : 'auto' } }),
                         },
                     },
                 });
@@ -95,6 +120,7 @@ const stripeCheckout = (publishableKey, setup = false) => {
             } finally {
                 if (!destroyed) {
                     this.loading = false;
+                    if (!this.ready) this.paymentStarted = false;
                 }
             }
         },
@@ -106,7 +132,21 @@ const stripeCheckout = (publishableKey, setup = false) => {
             this.error = '';
 
             try {
-                const result = await actions.confirm(billingAddress ? { billingAddress } : {});
+                let paymentMethod;
+                if (monthly) {
+                    const method = await stripe.createPaymentMethod({
+                        type: 'ideal',
+                        ideal: {},
+                        billing_details: billingDetails,
+                    });
+                    if (method.error) throw new Error(method.error.message);
+                    paymentMethod = method.paymentMethod.id;
+                }
+
+                const result = await actions.confirm({
+                    ...(paymentMethod ? { paymentMethod } : {}),
+                    ...(!paymentMethod && billingAddress ? { billingAddress } : {}),
+                });
 
                 if (result.type === 'error') {
                     this.error = result.error.message;
@@ -129,8 +169,60 @@ const stripeCheckout = (publishableKey, setup = false) => {
     };
 };
 
+const stripeDonationRetry = (publishableKey) => ({
+    submitting: false,
+    error: '',
+
+    async confirm() {
+        if (this.submitting) return;
+
+        this.submitting = true;
+        this.error = '';
+
+        try {
+            const stripe = await loadStripe(publishableKey);
+            if (!stripe) throw new Error('Unable to connect to Stripe.');
+
+            const payment = await this.$wire.donate();
+            if (!payment) {
+                this.submitting = false;
+                return;
+            }
+
+            const { clientSecret, name, email, country } = payment;
+            const checkout = stripe.initCheckoutElementsSdk({
+                clientSecret,
+                defaultValues: {
+                    email,
+                    billingAddress: { name, address: { country } },
+                },
+            });
+            const loaded = await checkout.loadActions();
+            if (loaded.type === 'error') throw new Error(loaded.error.message);
+
+            const method = await stripe.createPaymentMethod({
+                type: 'ideal',
+                ideal: {},
+                billing_details: { name, email, address: { country } },
+            });
+            if (method.error) throw new Error(method.error.message);
+
+            const result = await loaded.actions.confirm({
+                paymentMethod: method.paymentMethod.id,
+                email,
+                billingAddress: { name, address: { country } },
+            });
+            if (result.type === 'error') throw new Error(result.error.message);
+        } catch (error) {
+            this.error = error.message || 'Unable to retry payment. Please try again.';
+            this.submitting = false;
+        }
+    },
+});
+
 const register = () => {
     window.Alpine.data('stripeCheckout', stripeCheckout);
+    window.Alpine.data('stripeDonationRetry', stripeDonationRetry);
 };
 
 if (window.Alpine) {

@@ -21,6 +21,7 @@
     @php
         $sections['Administration'] = [
             ['Admin dashboard', 'overview', 'admin.show'],
+            ['Manage users', 'person', 'admin.users'],
             ['Activity', 'file-text', 'admin.activity'],
         ];
     @endphp

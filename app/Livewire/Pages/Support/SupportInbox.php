@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages\Support;
 
 use App\Events\ChatMessageSent;
+use App\Livewire\Concerns\ProtectsAuthenticatedState;
 use App\Models\Message;
 use App\Models\SupportConversation;
 use Illuminate\Support\Carbon;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -23,8 +25,13 @@ use Livewire\WithPagination;
 #[Layout('layouts.dashboard'), Title('Support Inbox')]
 class SupportInbox extends Component
 {
+    use ProtectsAuthenticatedState;
+
+    private const REQUIRED_ABILITY = 'access-support';
+
     use WithPagination;
 
+    #[Locked]
     public int $role = 1;
 
     public ?string $activeChatId = null;
@@ -44,9 +51,11 @@ class SupportInbox extends Component
     public string $assignmentMessage = '';
 
     /** @var array<string, ConversationData> */
+    #[Locked]
     public array $conversations = [];
 
     /** @var array<int, ConversationMeta> */
+    #[Locked]
     public array $conversationMeta = [];
 
     public int $conversationLimit = 20;

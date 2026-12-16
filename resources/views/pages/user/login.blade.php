@@ -30,7 +30,7 @@
             </div>
 
             <div class="auth-form__field">
-                <div class="auth-form__label-row">
+                <div class="auth-form__label-row" data-required-label>
                     <label class="auth-form__label" for="password">Password</label>
                     <a href="{{ route('password.request') }}" class="auth-link auth-link--brand" wire:navigate
                         >Forgot your password?</a

@@ -2,12 +2,12 @@
     <div>
         <dt>Donation</dt>
         <dd>
-            €{{ number_format((float) $amountForm->amount, 2) }} {{ $amountForm->currency }} · {{ $amountForm->frequency === 'monthly' ? 'Monthly' : 'One-time' }}
+            €{{ number_format((float) $amountForm->amount, 2) }} · {{ $amountForm->frequency === 'monthly' ? 'Monthly' : 'One-time' }}
         </dd>
     </div>
     <div>
         <dt>Donor</dt>
-        <dd>{{ $donor->firstName }} {{ $donor->lastName }}</dd>
+        <dd>{{ trim($donor->firstName.' '.$donor->lastName) ?: 'Guest' }}</dd>
     </div>
     @if ($donor->donorType === 'business' && $donor->companyName)
         <div>
@@ -43,10 +43,11 @@
             </dd>
         </div>
     @endif
-    @if ($billing->donationMessage)
-        <div>
-            <dt>Message</dt>
-            <dd>{{ $billing->donationMessage }}</dd>
-        </div>
-    @endif
 </dl>
+
+@if ($billing->donationMessage)
+    <section class="donation-widget__donor-message" aria-labelledby="donor-message-title">
+        <h3 id="donor-message-title">Message</h3>
+        <p>{{ $billing->donationMessage }}</p>
+    </section>
+@endif

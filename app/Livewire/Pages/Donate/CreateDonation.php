@@ -25,6 +25,9 @@ use Stripe\Exception\ApiErrorException;
 #[Layout('layouts.app'), Title('Donate')]
 class CreateDonation extends Component
 {
+    #[Locked]
+    public ?string $checkoutIdentity = null;
+
     public DonationAmountForm $amountForm;
 
     public DonorDetailsForm $donor;
@@ -42,12 +45,15 @@ class CreateDonation extends Component
 
     public bool $saveProfile = false;
 
+    public bool $monthlyConsent = false;
+
     /** @var list<string> */
     #[Locked]
     public array $draftEdits = [];
 
     public function mount(): void
     {
+        $this->checkoutIdentity = $this->currentCheckoutIdentity();
         $draft = app(DonationDraftService::class)->load();
         $this->draftEdits = $draft['_edited'] ?? [];
         $this->fill(Arr::only($draft, ['billingAddressOpen', 'residentialAddressOpen', 'messageOpen']));
@@ -80,6 +86,16 @@ class CreateDonation extends Component
                 $this->step = 1;
             }
         }
+    }
+
+    public function hydrate(): void
+    {
+        abort_unless($this->checkoutIdentity !== null && hash_equals($this->checkoutIdentity, $this->currentCheckoutIdentity()), 403);
+    }
+
+    private function currentCheckoutIdentity(): string
+    {
+        return hash_hmac('sha256', session()->getId().'|'.(auth()->id() ?? 'guest'), (string) config('app.key'));
     }
 
     public function updated(string $property): void
@@ -125,7 +141,7 @@ class CreateDonation extends Component
             $this->amountForm->validate();
             $this->step = 2;
         } elseif ($this->step === 2) {
-            $this->donor->validate();
+            $this->validateDonor();
             $this->billing->validate();
 
             if ($user !== null && $this->saveProfile) {
@@ -144,6 +160,7 @@ class CreateDonation extends Component
 
     public function previousStep(): void
     {
+        $this->monthlyConsent = false;
         $this->step = $this->step === 3 ? 2 : 1;
         $this->saveProfile = false;
         $this->saveDraft();
@@ -157,6 +174,11 @@ class CreateDonation extends Component
         $user = $this->authenticatedUser();
         $this->donor->syncIdentity($user);
         $this->validateCheckout();
+        $this->validate([
+            'monthlyConsent' => $this->amountForm->frequency === 'monthly' ? ['accepted'] : ['boolean'],
+        ], [
+            'monthlyConsent.accepted' => 'Authorise the monthly direct debit before continuing.',
+        ]);
 
         $rateLimitKey = 'stripe-checkout:'.request()->ip();
 
@@ -179,6 +201,7 @@ class CreateDonation extends Component
                 createAccount: $user === null && $this->donor->createAccount,
                 user: $user,
                 frequency: $this->amountForm->frequency,
+                monthlyConsent: $this->monthlyConsent,
             );
         } catch (DonationCheckoutBlocked $exception) {
             if ($exception->sessionId !== null) {
@@ -208,8 +231,20 @@ class CreateDonation extends Component
     protected function validateCheckout(): void
     {
         $this->amountForm->validate();
-        $this->donor->validate();
+        $this->validateDonor();
         $this->billing->validate();
+    }
+
+    private function validateDonor(): void
+    {
+        $this->donor->validate();
+
+        if ($this->amountForm->frequency === 'monthly'
+            && trim($this->donor->firstName.' '.$this->donor->lastName) === '') {
+            throw ValidationException::withMessages([
+                'donor.firstName' => 'iDEAL requires a billing name for monthly donations.',
+            ]);
+        }
     }
 
     protected function saveDraft(): void

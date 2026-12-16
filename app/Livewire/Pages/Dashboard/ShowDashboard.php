@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Dashboard;
 
+use App\Livewire\Concerns\ProtectsAuthenticatedState;
 use App\Models\Donation;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -11,6 +12,8 @@ use Livewire\Component;
 #[Layout('layouts::dashboard'), Title('Dashboard')]
 class ShowDashboard extends Component
 {
+    use ProtectsAuthenticatedState;
+
     public string $path;
 
     public int $donationAmount = 0;

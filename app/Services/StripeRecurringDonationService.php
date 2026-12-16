@@ -43,11 +43,8 @@ class StripeRecurringDonationService
 
         if (($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
             || ($metadata['type'] ?? null) !== 'monthly'
-            || $session->mode !== 'subscription'
             || $pending->frequency !== 'monthly'
-            || $pending->stripe_checkout_session_id !== $session->id
-            || $session->amount_total !== $pending->amount_in_cents
-            || strtoupper((string) $session->currency) !== $pending->currency
+            || ! $pending->matchesSession($session)
             || (string) $pending->recurring_donation_id !== (string) ($metadata['recurring_donation_id'] ?? '')
             || ($metadata['donor_type'] ?? null) !== ($pending->user_id === null ? 'guest' : 'authenticated')
             || ($metadata['user_id'] ?? null) !== ($pending->user_id === null ? null : (string) $pending->user_id)
@@ -58,7 +55,7 @@ class StripeRecurringDonationService
             throw new RuntimeException('Recurring Checkout Session does not match the pending donation.');
         }
 
-        $subscriptionId = $this->id($session->subscription ?? null);
+        $subscriptionId = StripePaymentService::resourceId($session->subscription ?? null);
 
         if ($subscriptionId === null) {
             throw new RuntimeException('Recurring Checkout Session is missing its subscription.');
@@ -74,7 +71,7 @@ class StripeRecurringDonationService
 
         $recurring = DB::transaction(function () use ($pending, $session, $subscription): RecurringDonation {
             $recurring = RecurringDonation::query()->lockForUpdate()->findOrFail($pending->recurring_donation_id);
-            $customerId = $this->id($subscription->customer);
+            $customerId = StripePaymentService::resourceId($subscription->customer);
 
             if ($recurring->stripe_subscription_id !== null && $recurring->stripe_subscription_id !== $subscription->id) {
                 throw new RuntimeException('Recurring donation already belongs to another subscription.');
@@ -99,7 +96,7 @@ class StripeRecurringDonationService
         // A redirect is not proof of payment. Recover only through the same
         // verified InvoicePayment path used by the signed webhook.
         if ($recoverPayment && $session->status === 'complete' && $session->payment_status === 'paid') {
-            $invoiceId = $this->id($subscription->latest_invoice ?? null);
+            $invoiceId = StripePaymentService::resourceId($subscription->latest_invoice ?? null);
             if ($invoiceId !== null) {
                 foreach ($this->payments->client()->invoicePayments->all(['invoice' => $invoiceId])->data as $payment) {
                     $this->recordInvoicePayment($payment, initialOnly: true);
@@ -119,7 +116,7 @@ class StripeRecurringDonationService
 
         $existing = Donation::withTrashed()->where('stripe_invoice_payment_id', $payment->id)->first();
         if ($existing !== null) {
-            if ($existing->stripe_invoice_id !== $this->id($payment->invoice)
+            if ($existing->stripe_invoice_id !== StripePaymentService::resourceId($payment->invoice)
                 || (int) round((float) $existing->amount * 100) !== $payment->amount_paid) {
                 throw new RuntimeException('Existing donation does not match the Stripe payment.');
             }
@@ -129,17 +126,17 @@ class StripeRecurringDonationService
             return $existing;
         }
 
-        $invoiceId = $this->id($payment->invoice);
+        $invoiceId = StripePaymentService::resourceId($payment->invoice);
         $paymentDetails = $payment->payment;
-        $paymentIntentId = $this->id($paymentDetails->payment_intent ?? null);
+        $paymentIntentId = StripePaymentService::resourceId($paymentDetails->payment_intent ?? null);
 
         if ($invoiceId === null || ($paymentDetails->type ?? null) !== 'payment_intent' || $paymentIntentId === null) {
             return null;
         }
 
         $invoice = $this->payments->client()->invoices->retrieve($invoiceId, []);
-        $subscriptionId = $this->id($invoice->parent->subscription_details->subscription ?? null);
-        $customerId = $this->id($invoice->customer);
+        $subscriptionId = StripePaymentService::resourceId($invoice->parent->subscription_details->subscription ?? null);
+        $customerId = StripePaymentService::resourceId($invoice->customer);
 
         if (($initialOnly && $invoice->billing_reason !== 'subscription_create')
             || $invoice->currency !== 'eur' || ($invoice->toArray()['paid_out_of_band'] ?? false)
@@ -155,7 +152,7 @@ class StripeRecurringDonationService
         if (($subscriptionMetadata['flow'] ?? null) !== 'waterdefender_donation_v1'
             || ! is_string($recurringId) || ! ctype_digit($recurringId)
             || ! is_string($pendingId) || ! Str::isUuid($pendingId)
-            || $this->id($subscription->customer) !== $customerId) {
+            || StripePaymentService::resourceId($subscription->customer) !== $customerId) {
             return null;
         }
 
@@ -163,7 +160,7 @@ class StripeRecurringDonationService
 
         if ($intent->status !== 'succeeded' || $intent->currency !== 'eur'
             || $intent->amount_received !== $payment->amount_paid
-            || $this->id($intent->customer) !== $customerId) {
+            || StripePaymentService::resourceId($intent->customer) !== $customerId) {
             return null;
         }
 
@@ -191,7 +188,7 @@ class StripeRecurringDonationService
             $session = $this->payments->retrieve((string) $pending->stripe_checkout_session_id);
             $sessionMetadata = $session->metadata->toArray();
             if ($session->mode !== 'subscription'
-                || $this->id($session->subscription) !== $subscriptionId
+                || StripePaymentService::resourceId($session->subscription) !== $subscriptionId
                 || ($sessionMetadata['pending_checkout_id'] ?? null) !== $pending->id
                 || ($sessionMetadata['recurring_donation_id'] ?? null) !== (string) $recurring->id) {
                 return null;
@@ -236,7 +233,7 @@ class StripeRecurringDonationService
 
             $recurring->update([
                 'user_id' => $user?->id,
-                'stripe_customer_id' => $this->id($subscription->customer),
+                'stripe_customer_id' => StripePaymentService::resourceId($subscription->customer),
                 'stripe_subscription_id' => $subscription->id,
                 'status' => $subscription->status,
             ]);
@@ -304,7 +301,7 @@ class StripeRecurringDonationService
 
         $pausedAt = $subscription->pause_collection === null ? null : ($recurring->paused_at ?? now());
         $recurring->update([
-            'stripe_customer_id' => $this->id($subscription->customer),
+            'stripe_customer_id' => StripePaymentService::resourceId($subscription->customer),
             'stripe_subscription_id' => $subscription->id,
             'status' => $subscription->status,
             'paused_at' => $pausedAt,
@@ -315,7 +312,7 @@ class StripeRecurringDonationService
 
     public function updateAmount(User $user, int $id, int $amountInCents): void
     {
-        abort_if($amountInCents < 100 || $amountInCents > 99999999, 422);
+        abort_if($amountInCents < StripeCheckoutService::MINIMUM_AMOUNT || $amountInCents > StripeCheckoutService::MAXIMUM_AMOUNT, 422);
         $recurring = $this->owned($user, $id);
         if ((int) round((float) $recurring->amount * 100) === $amountInCents) {
             $this->sendLifecycleEmail($recurring, 'amount_changed:'.$recurring->updated_at?->timestamp, 'Your monthly donation amount changed', 'Your new donation amount will apply from the next billing period.');
@@ -367,7 +364,17 @@ class StripeRecurringDonationService
     public function resume(User $user, int $id): void
     {
         $recurring = $this->owned($user, $id);
-        if ($recurring->paused_at !== null) {
+        if ($recurring->status === 'paused') {
+            $subscription = $this->payments->client()->subscriptions->resume($recurring->stripe_subscription_id, [
+                'billing_cycle_anchor' => 'unchanged',
+                'proration_behavior' => 'none',
+            ]);
+            $this->applySubscription($subscription, $recurring);
+            if ($subscription->status !== 'active') {
+                return;
+            }
+            $recurring->update(['last_resumed_at' => now()]);
+        } elseif ($recurring->paused_at !== null) {
             $this->payments->client()->subscriptions->update($recurring->stripe_subscription_id, ['pause_collection' => null]);
             $recurring->update(['paused_at' => null, 'last_resumed_at' => now()]);
             $recurring->refresh();
@@ -440,7 +447,7 @@ class StripeRecurringDonationService
 
         return Cache::lock('payment-details:'.$id, 120)->block(5, function () use ($stripe, $session, $recurring): bool {
             $subscription = $this->paymentDetailsSubscription($recurring);
-            if ($this->id($session->customer) !== $recurring->stripe_customer_id
+            if (StripePaymentService::resourceId($session->customer) !== $recurring->stripe_customer_id
                 || ($subscription->metadata->waterdefender_payment_setup ?? null) !== $session->id) {
                 return false;
             }
@@ -449,7 +456,7 @@ class StripeRecurringDonationService
                 return true;
             }
 
-            $intentId = $this->id($session->setup_intent);
+            $intentId = StripePaymentService::resourceId($session->setup_intent);
             if ($intentId === null) {
                 return false;
             }
@@ -457,10 +464,10 @@ class StripeRecurringDonationService
             if ($intent->status === 'processing') {
                 throw new RuntimeException('Payment setup is still processing.');
             }
-            $methodId = $this->id($intent->payment_method);
-            $mandateId = $this->id($intent->mandate);
+            $methodId = StripePaymentService::resourceId($intent->payment_method);
+            $mandateId = StripePaymentService::resourceId($intent->mandate);
             if ($intent->status !== 'succeeded' || $intent->usage !== 'off_session'
-                || $this->id($intent->customer) !== $recurring->stripe_customer_id
+                || StripePaymentService::resourceId($intent->customer) !== $recurring->stripe_customer_id
                 || $methodId === null || $mandateId === null) {
                 return false;
             }
@@ -470,9 +477,9 @@ class StripeRecurringDonationService
             if ($mandate->status === 'pending') {
                 throw new RuntimeException('Payment mandate is still pending.');
             }
-            if ($method->type !== 'sepa_debit' || $this->id($method->customer) !== $recurring->stripe_customer_id
+            if ($method->type !== 'sepa_debit' || StripePaymentService::resourceId($method->customer) !== $recurring->stripe_customer_id
                 || $mandate->status !== 'active' || $mandate->type !== 'multi_use'
-                || $this->id($mandate->payment_method) !== $methodId) {
+                || StripePaymentService::resourceId($mandate->payment_method) !== $methodId) {
                 return false;
             }
 
@@ -494,7 +501,7 @@ class StripeRecurringDonationService
 
         $subscription = $this->payments->client()->subscriptions->retrieve($recurring->stripe_subscription_id, []);
         $metadata = $subscription->metadata->toArray();
-        if ($this->id($subscription->customer) !== $recurring->stripe_customer_id
+        if (StripePaymentService::resourceId($subscription->customer) !== $recurring->stripe_customer_id
             || ($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
             || ($metadata['recurring_donation_id'] ?? null) !== (string) $recurring->id
             || in_array($subscription->status, ['canceled', 'incomplete_expired'], true)) {
@@ -507,7 +514,7 @@ class StripeRecurringDonationService
     public function synchronizeInvoiceFailure(Invoice $invoice): void
     {
         $invoice = $this->payments->client()->invoices->retrieve($invoice->id, []);
-        $subscriptionId = $this->id($invoice->parent->subscription_details->subscription ?? null);
+        $subscriptionId = StripePaymentService::resourceId($invoice->parent->subscription_details->subscription ?? null);
         if ($subscriptionId === null) {
             return;
         }
@@ -585,14 +592,5 @@ class StripeRecurringDonationService
         }
 
         return PendingCheckout::query()->whereKey($id)->firstOrFail();
-    }
-
-    private function id(mixed $resource): ?string
-    {
-        if (is_string($resource)) {
-            return $resource;
-        }
-
-        return is_object($resource) && is_string($resource->id ?? null) ? $resource->id : null;
     }
 }

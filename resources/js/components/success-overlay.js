@@ -16,7 +16,10 @@ function successOverlay() {
             this.navigating = false;
             this.clearTimers();
             this.open = true;
-            this.$nextTick(() => this.$refs.dialog.focus());
+            this.$nextTick(() => {
+                this.$refs.dialog.showModal();
+                this.$refs.dialog.focus();
+            });
 
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 this.beginCountdown();
@@ -49,6 +52,7 @@ function successOverlay() {
         finish() {
             if (!this.navigating) return;
 
+            this.$refs.dialog.close();
             this.open = false;
             this.navigating = false;
             this.clearTimers();

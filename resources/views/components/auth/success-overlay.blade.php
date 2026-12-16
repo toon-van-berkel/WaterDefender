@@ -1,4 +1,4 @@
-<div
+<dialog
     x-data="successOverlay"
     x-on:auth-success.window="start($event.detail)"
     x-on:livewire:navigated.window="finish()"
@@ -10,13 +10,12 @@
     x-cloak
     class="auth-success"
     tabindex="-1"
-    role="dialog"
-    aria-modal="true"
+    x-on:cancel.prevent="null"
     aria-labelledby="auth-success-heading"
     aria-describedby="auth-success-description"
 >
     <div class="auth-success__backdrop" aria-hidden="true"></div>
-    <section class="auth-success__panel">
+    <section class="popup auth-success__panel">
         <div class="auth-success__check-wrap" aria-hidden="true">
             <span class="auth-success__pulse"></span>
             <span class="auth-success__confetti">
@@ -45,4 +44,4 @@
             </button>
         </div>
     </section>
-</div>
+</dialog>

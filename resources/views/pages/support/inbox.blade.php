@@ -183,10 +183,13 @@
     </div>
 
     <form wire:submit="sendReply" class="support-inbox__form">
-        <input type="text" wire:model="replyMessage" placeholder="Write a reply..." aria-label="Reply" rows="3" />
+        <label class="support-inbox__reply-label" for="reply-message">
+            <span class="form-required-indicator">Reply</span>
+            <input id="reply-message" type="text" wire:model="replyMessage" placeholder="Write a reply..." required />
+        </label>
         <div class="support-inbox__form-actions">
             @error('replyMessage')
-                <span class="support-inbox__error">{{ $message }}</span>
+                <span class="form-error">{{ $message }}</span>
             @enderror
             <button type="submit" class="support-inbox__send">Send&nbsp;reply</button>
         </div>
@@ -197,38 +200,28 @@
     </section>
 
     @if ($showNewConversation)
-        <div class="support-inbox__modal" role="dialog" aria-modal="true" aria-labelledby="new-conversation-title">
-            <button
-                type="button"
-                class="support-inbox__modal-backdrop"
-                wire:click="closeNewConversation"
-                aria-label="Close new conversation"
-            ></button>
-            <form wire:submit="createConversation" class="support-inbox__modal-panel">
-                <header>
-                    <h2 id="new-conversation-title">New conversation</h2>
-                    <button type="button" wire:click="closeNewConversation" aria-label="Close">x</button>
-                </header>
-                <label>
-                    Recipient name
-                    <input type="text" wire:model="newRecipient" placeholder="Name or email" />
+        <x-popup id="new-conversation" title="New conversation" close-action="closeNewConversation" wire:key="new-conversation-modal">
+            <form wire:submit="createConversation" class="popup__form">
+                <label class="popup__field">
+                    <span>Recipient name</span>
+                    <input class="form-control" type="text" wire:model="newRecipient" placeholder="Name or email" autofocus required />
                     @error('newRecipient')
-                        <span class="support-inbox__error">{{ $message }}</span>
+                        <span class="form-error">{{ $message }}</span>
                     @enderror
                 </label>
-                <label>
-                    Message
-                    <textarea wire:model="newConversationMessage" rows="5" placeholder="Write a message..."></textarea>
+                <label class="popup__field">
+                    <span>Message</span>
+                    <textarea class="form-control" wire:model="newConversationMessage" rows="5" placeholder="Write a message..." required></textarea>
                     @error('newConversationMessage')
-                        <span class="support-inbox__error">{{ $message }}</span>
+                        <span class="form-error">{{ $message }}</span>
                     @enderror
                 </label>
-                <div class="support-inbox__modal-actions">
-                    <button type="button" wire:click="closeNewConversation">Cancel</button>
-                    <button type="submit" class="support-inbox__send">Start conversation</button>
+                <div class="popup__actions">
+                    <x-button variant="alt" wire:click="closeNewConversation">Cancel</x-button>
+                    <x-button type="submit">Start conversation</x-button>
                 </div>
             </form>
-        </div>
+        </x-popup>
     @endif
 </div>
 </div>

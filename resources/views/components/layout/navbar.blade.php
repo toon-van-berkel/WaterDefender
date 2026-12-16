@@ -3,6 +3,13 @@
     :class="{ 'navbar--mobile-open': mobileNavigationOpen }"
     aria-label="Main navigation"
 >
+    <div class="navbar__notice">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="M12 11v5m0-8v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>WaterDefender is a fictional educational project. No real donations are processed.</span>
+    </div>
     @if ($showWave)
         <div class="navbar__background" aria-hidden="true">
             <x-svg.wave

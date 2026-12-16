@@ -51,29 +51,29 @@ class StripeDonationService
         return $donation;
     }
 
-    public function synchronizeRefund(Refund $refund): void
+    public function synchronizeAdjustment(Refund|Dispute $adjustment): void
     {
-        $donation = $this->adjustedDonation($refund);
+        $donation = $this->adjustedDonation($adjustment);
         if ($donation === null) {
             return;
         }
 
-        DonationAdjustment::query()->updateOrCreate(['stripe_object_id' => $refund->id], [
+        DonationAdjustment::query()->updateOrCreate(['stripe_object_id' => $adjustment->id], [
             'donation_id' => $donation->id,
-            'type' => 'refund',
-            'status' => $refund->status ?? 'pending',
-            'amount' => $refund->amount ?? 0,
-            'currency' => $refund->currency ?? 'eur',
-            'reason' => $refund->toArray()['reason'] ?? null,
+            'type' => $adjustment instanceof Refund ? 'refund' : 'dispute',
+            'status' => $adjustment->status ?? 'pending',
+            'amount' => $adjustment->amount ?? 0,
+            'currency' => $adjustment->currency ?? 'eur',
+            'reason' => $adjustment->toArray()['reason'] ?? null,
         ]);
 
-        if ($refund->status === 'succeeded' && $donation->donor_email !== null) {
+        if ($adjustment instanceof Refund && $adjustment->status === 'succeeded' && $donation->donor_email !== null) {
             $this->emails->send(
-                'donation.refund:'.$refund->id,
+                'donation.refund:'.$adjustment->id,
                 'donation_refund',
                 $donation->donor_email,
                 'A donation refund was issued',
-                new DonationAdjustmentNotice($donation, 'A refund of €'.number_format(($refund->amount ?? 0) / 100, 2).' was issued for this donation.', 'A donation refund was issued'),
+                new DonationAdjustmentNotice($donation, 'A refund of €'.number_format(($adjustment->amount ?? 0) / 100, 2).' was issued for this donation.', 'A donation refund was issued'),
                 $donation->user,
                 $donation,
                 $donation->recurringDonation,
@@ -81,41 +81,15 @@ class StripeDonationService
         }
     }
 
-    public function synchronizeDispute(Dispute $dispute): void
-    {
-        $donation = $this->adjustedDonation($dispute);
-        if ($donation === null) {
-            return;
-        }
-
-        DonationAdjustment::query()->updateOrCreate(['stripe_object_id' => $dispute->id], [
-            'donation_id' => $donation->id,
-            'type' => 'dispute',
-            'status' => $dispute->status,
-            'amount' => $dispute->amount,
-            'currency' => $dispute->currency,
-            'reason' => $dispute->reason,
-        ]);
-    }
-
     private function adjustedDonation(Refund|Dispute $adjustment): ?Donation
     {
-        $intentId = $this->id($adjustment->payment_intent ?? null);
-        $chargeId = $this->id($adjustment->charge ?? null);
+        $intentId = StripePaymentService::resourceId($adjustment->payment_intent ?? null);
+        $chargeId = StripePaymentService::resourceId($adjustment->charge ?? null);
 
         if ($intentId === null && $chargeId !== null) {
-            $intentId = $this->id($this->payments->client()->charges->retrieve($chargeId, [])->payment_intent);
+            $intentId = StripePaymentService::resourceId($this->payments->client()->charges->retrieve($chargeId, [])->payment_intent);
         }
 
         return $intentId === null ? null : Donation::withTrashed()->where('stripe_payment_intent_id', $intentId)->first();
-    }
-
-    private function id(mixed $resource): ?string
-    {
-        if (is_string($resource)) {
-            return $resource;
-        }
-
-        return is_object($resource) && is_string($resource->id ?? null) ? $resource->id : null;
     }
 }

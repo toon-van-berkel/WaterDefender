@@ -1,0 +1,11 @@
+@use '../mixins' as mixins;
+
+.sepa-authorisation {
+    @include mixins.stack($gap: var(--gap-sm));
+
+    &__text {
+        @include mixins.stack($gap: var(--gap-sm));
+        padding-block: var(--spacing-xs) var(--spacing-md);
+        font-size: var(--font-size-sm);
+    }
+}

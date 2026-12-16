@@ -26,6 +26,25 @@
         background-color: var(--background);
     }
 
+    &__notice {
+        @include mixins.flex($align: center, $justify: center, $gap: var(--gap-sm));
+        position: relative;
+        z-index: 1;
+        min-height: var(--notice-height);
+        padding: var(--spacing-xs) var(--spacing-md);
+        background: var(--background);
+        color: var(--text);
+        text-align: center;
+        font-size: var(--font-size-sm);
+
+        svg {
+            width: 1.125rem;
+            height: 1.125rem;
+            flex-shrink: 0;
+            color: var(--brand);
+        }
+    }
+
     &__background {
         position: absolute;
         z-index: 0;

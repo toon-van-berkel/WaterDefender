@@ -1,5 +1,6 @@
 <section
     class="multi-step__slide"
+    wire:key="donation-step-details"
     aria-labelledby="details-step-title"
     aria-hidden="{{ $step === 2 ? 'false' : 'true' }}"
     @if ($step !== 2) inert @endif
@@ -42,6 +43,9 @@
             </div>
         </div>
     </div>
+    @if ($amountForm->frequency === 'monthly')
+        <p class="donation-widget__muted">iDEAL requires a billing name for monthly donations.</p>
+    @endif
     <div class="donation-widget__pair">
         <div class="donation-widget__field">
             <label for="firstName">First name</label
@@ -51,7 +55,6 @@
                 wire:model.live.debounce.750ms="donor.firstName"
                 type="text"
                 autocomplete="given-name"
-                required
                 aria-invalid="{{ $errors->has('donor.firstName') ? 'true' : 'false' }}"
             />
             @error('donor.firstName')
@@ -66,7 +69,6 @@
                 wire:model.live.debounce.750ms="donor.lastName"
                 type="text"
                 autocomplete="family-name"
-                required
                 aria-invalid="{{ $errors->has('donor.lastName') ? 'true' : 'false' }}"
             />
             @error('donor.lastName')
@@ -74,35 +76,37 @@
             @enderror
         </div>
     </div>
-    <div class="donation-widget__field">
-        <label for="email">Email address</label
-        ><input
-            id="email"
-            class="form-control"
-            wire:model.live.debounce.750ms="donor.email"
-            type="email"
-            autocomplete="email"
-            @if ($authenticated) readonly @endif
-            required
-            aria-invalid="{{ $errors->has('donor.email') ? 'true' : 'false' }}"
-        />
-        @error('donor.email')
-            <p class="form-error" role="alert">{{ $message }}</p>
-        @enderror
-    </div>
-    <div class="donation-widget__field">
-        <label for="country">Country</label
-        ><x-dropdown
-            name="donor.country"
-            label="Country"
-            placeholder="Select your country"
-            :options="\App\Support\DonationCountries::options()"
-            wire:model.live.debounce.500ms="donor.country"
-            required
-        />
-        @error('donor.country')
-            <p class="form-error" role="alert">{{ $message }}</p>
-        @enderror
+    <div class="donation-widget__pair">
+        <div class="donation-widget__field">
+            <label for="email">Email address</label
+            ><input
+                id="email"
+                class="form-control"
+                wire:model.live.debounce.750ms="donor.email"
+                type="email"
+                autocomplete="email"
+                @if ($authenticated) readonly @endif
+                required
+                aria-invalid="{{ $errors->has('donor.email') ? 'true' : 'false' }}"
+            />
+            @error('donor.email')
+                <p class="form-error" role="alert">{{ $message }}</p>
+            @enderror
+        </div>
+        <div class="donation-widget__field">
+            <label for="country">Country</label
+            ><x-dropdown
+                name="donor.country"
+                label="Country"
+                placeholder="Select your country"
+                :options="\App\Support\DonationCountries::options()"
+                wire:model.live.debounce.500ms="donor.country"
+                required
+            />
+            @error('donor.country')
+                <p class="form-error" role="alert">{{ $message }}</p>
+            @enderror
+        </div>
     </div>
     @include('pages.donations.partials.optional-details')
     <div class="donation-widget__actions">

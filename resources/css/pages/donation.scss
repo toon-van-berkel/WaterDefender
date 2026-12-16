@@ -1,100 +1,127 @@
 @use '../mixins' as mixins;
 
+.donation-retry {
+    @include mixins.stack($gap: var(--spacing-md));
+    width: min(100%, 32.5rem);
+    margin-inline: auto;
+    color: var(--brand-dark);
+
+    h1,
+    p {
+        margin: 0;
+    }
+
+    h1 {
+        margin-top: var(--spacing-sm);
+        font-size: var(--font-size-2xl);
+        line-height: var(--line-height-tight);
+    }
+
+    &__back {
+        justify-self: start;
+        font-size: var(--font-size-sm);
+    }
+
+    &__amount {
+        @include mixins.flex($align: baseline, $gap: var(--gap-sm));
+
+        strong {
+            font-size: var(--font-size-2xl);
+        }
+
+        span {
+            color: var(--secondary);
+            font-size: var(--font-size-sm);
+        }
+    }
+
+    &__confirmation {
+        @include mixins.stack($gap: var(--spacing-md));
+        margin-top: var(--spacing-sm);
+        padding-top: var(--spacing-lg);
+        border-top: var(--border-width-sm) solid var(--border-light);
+
+        .donation-widget__checkbox {
+            align-items: flex-start;
+            min-height: var(--button-min-height);
+            margin: 0;
+        }
+
+    }
+
+    &__security {
+        @include mixins.flex($align: center, $justify: center, $gap: var(--gap-sm));
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+    }
+}
+
 .donation-management {
-    min-height: 100vh;
-    padding: var(--spacing-3xl) var(--spacing-lg) var(--spacing-xl);
-    background: var(--surface-light);
+    width: min(100%, 64rem);
+    margin-inline: auto;
     color: var(--brand-dark);
 
     &__content {
-        @include mixins.stack($gap: var(--spacing-2xl));
-        max-width: 56rem;
+        @include mixins.stack($gap: var(--spacing-xl));
     }
 
-    &__header h1 {
-        @include mixins.form-title;
-    }
+    &__header {
+        @include mixins.flex($align: center, $justify: space-between, $gap: var(--gap-md));
+        flex-wrap: wrap;
 
-    &__eyebrow {
-        color: var(--brand);
-        font-weight: var(--font-weight-bold);
+        h1 {
+            @include mixins.page-title;
+            margin: 0;
+        }
+
+        p {
+            margin: var(--spacing-sm) 0 0;
+            color: var(--secondary);
+        }
     }
 
     &__section {
         @include mixins.stack($gap: var(--spacing-md));
+        padding-top: var(--spacing-xl);
+        border-top: var(--border-width-sm) solid var(--border);
 
         h2 {
-            font-size: var(--font-size-2xl);
+            margin: 0;
+            font-size: var(--font-size-xl);
             line-height: var(--line-height-tight);
         }
     }
 
-    &__card {
-        padding: var(--card-padding);
-        box-shadow: var(--shadow-sm);
-        border-color: var(--brand-dark);
-    }
-
-    &__entry,
-    &__status-row,
-    &__actions,
-    &__filters {
-        @include mixins.flex($align: center, $gap: var(--gap-md));
+    &__actions {
+        @include mixins.flex($align: flex-end, $gap: var(--gap-md));
         flex-wrap: wrap;
     }
 
-    &__entry {
-        align-items: flex-start;
-        gap: var(--gap-lg);
-    }
+    &__summary {
+        @include mixins.flex($align: center, $justify: space-between, $gap: var(--gap-md));
 
-    &__icon {
-        @include mixins.center;
-        @include mixins.square(var(--spacing-3xl));
-        border-radius: var(--radius-lg);
-        background: var(--text-dark);
-    }
+        flex-wrap: wrap;
+        padding: var(--spacing-md);
+        background: var(--surface-highlight);
+        border-radius: var(--radius-sm);
 
-    &__details {
-        @include mixins.stack($gap: var(--gap-sm));
-        flex: 1;
-        min-width: 0;
-    }
-
-    &__amount {
-        font-size: var(--font-size-3xl);
-        font-weight: var(--font-weight-bold);
-    }
-
-    &__status {
-        padding: var(--spacing-xs) var(--spacing-md);
-        border-radius: var(--radius-full);
-        background: var(--text-dark);
-        font-size: var(--font-size-xs);
-        font-weight: var(--font-weight-bold);
-
-        &--active {
-            background: var(--brand);
+        strong {
+            font-size: var(--font-size-xl);
         }
-    }
-
-    &__actions,
-    &__filters {
-        align-items: flex-end;
-    }
-
-    &__field {
-        @include mixins.stack($gap: var(--gap-xs));
-        font-size: var(--font-size-sm);
-        font-weight: var(--font-weight-bold);
     }
 
     &__table {
         overflow-x: auto;
+        border: var(--border-width-sm) solid var(--border-light);
+        border-radius: var(--radius-sm);
+
+        &:focus-visible {
+            @include mixins.focus-ring($color: var(--brand-dark), $width: var(--border-width-md), $offset: 3px);
+        }
 
         table {
             width: 100%;
-            min-width: 32rem;
+            min-width: 24rem;
             border-collapse: collapse;
             text-align: left;
             font-size: var(--font-size-sm);
@@ -104,16 +131,30 @@
         td {
             padding: var(--spacing-md);
             border-bottom: var(--border-width-sm) solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child > * {
+            border-bottom: 0;
         }
 
         thead {
             background: var(--brand-dark);
             color: var(--text);
         }
-    }
 
-    &__year {
-        background: var(--surface-highlight);
+        &--subscriptions {
+            table {
+                min-width: 36rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            th,
+            td {
+                padding: var(--spacing-sm);
+            }
+        }
     }
 }
 
@@ -123,6 +164,36 @@
     box-sizing: border-box;
     min-width: 0;
     padding-block: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl));
+}
+
+@media (min-width: 1025px) {
+    .wave-split--donation {
+        height: calc(100dvh - var(--navbar-height));
+        min-height: 0;
+        overflow: clip;
+
+        .wave-split__panel-shell,
+        .wave-split__panel {
+            height: 100%;
+            min-height: 0;
+        }
+
+        .wave-split__panel {
+            padding-bottom: 0;
+        }
+
+        .wave-split__content {
+            height: 100%;
+            min-height: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scrollbar-gutter: stable;
+        }
+
+        .multi-step {
+            --step-scroll-offset: var(--spacing-md);
+        }
+    }
 }
 
 @media (max-width: 1024px) {
@@ -155,22 +226,6 @@
                 calc(var(--spacing-3xl) + var(--spacing-lg));
         }
 
-        .multi-step,
-        .multi-step__viewport {
-            overflow-x: clip;
-            overflow-y: visible;
-        }
-
-        .multi-step__viewport {
-            height: auto;
-            max-height: none;
-            scrollbar-gutter: auto;
-        }
-
-        .multi-step__slide[aria-hidden='true'] {
-            max-height: 0;
-            overflow: hidden;
-        }
     }
 }
 
@@ -187,6 +242,25 @@
         h1 {
             @include mixins.form-title;
         }
+    }
+
+    &__thank-you {
+        &--paid {
+            @include mixins.grid($columns: minmax(0, 1fr) auto, $align: center, $gap: var(--spacing-xl));
+
+            > div {
+                min-width: 0;
+            }
+        }
+    }
+
+    .thank-you-heart {
+        display: block;
+        width: clamp(4rem, 20vw, 8rem);
+        height: auto;
+        color: var(--brand);
+        transform-origin: center;
+        animation: heart-pulse 2s ease-in-out 2;
     }
 
     .multi-step__slide h2 {
@@ -259,7 +333,7 @@
     }
 
     &__pair {
-        @include mixins.equal-grid(2);
+        @include mixins.grid($columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)), $gap: var(--gap-md));
     }
 
     &__checkbox {
@@ -282,12 +356,36 @@
         border-radius: var(--radius-sm);
 
         div {
-            @include mixins.flex($justify: space-between, $gap: var(--gap-md));
+            @include mixins.grid($columns: minmax(0, 0.8fr) minmax(0, 1.2fr), $align: start, $gap: var(--spacing-md));
+        }
+
+        dt {
+            font-weight: var(--font-weight-semibold);
         }
 
         dd {
             min-width: 0;
+            margin: 0;
             text-align: right;
+            overflow-wrap: anywhere;
+            line-height: var(--line-height-relaxed);
+        }
+    }
+
+    &__donor-message {
+        margin-top: var(--spacing-xl);
+        padding-top: var(--spacing-lg);
+        border-top: var(--border-width-sm) solid var(--border-light);
+
+        h3 {
+            margin: 0 0 var(--spacing-sm);
+            font-size: var(--font-size-lg);
+            line-height: var(--line-height-tight);
+        }
+
+        p {
+            margin: 0;
+            line-height: var(--line-height-relaxed);
             overflow-wrap: anywhere;
         }
     }
@@ -331,12 +429,6 @@
         @include mixins.flex($direction: column, $gap: var(--gap-sm));
     }
 
-    @media (max-width: 420px) {
-        &__pair {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
     @media (max-width: 360px) {
         &__actions {
             flex-direction: column-reverse;
@@ -354,5 +446,28 @@
         &__business-field .donation-widget__field {
             transition: none;
         }
+    }
+}
+
+@keyframes heart-pulse {
+    0%,
+    30%,
+    60%,
+    100% {
+        transform: scale(1);
+    }
+
+    15% {
+        transform: scale(1.08);
+    }
+
+    45% {
+        transform: scale(1.05);
+    }
+}
+
+@include mixins.reduced-motion {
+    .donation-widget .thank-you-heart {
+        animation: none;
     }
 }

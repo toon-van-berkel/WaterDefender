@@ -1,3 +1,17 @@
+@use '../mixins' as mixins;
+
+.user-directory {
+    &__filters {
+        @include mixins.flex($align: end, $gap: var(--gap-md));
+        flex-wrap: wrap;
+        margin-bottom: var(--spacing-lg);
+
+        label {
+            @include mixins.stack($gap: var(--gap-xs));
+        }
+    }
+}
+
 .admin-page {
     width: min(100%, 64rem);
     margin-inline: auto;
@@ -13,8 +27,7 @@
         }
 
         h1 {
-            font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-3xl));
-            line-height: var(--line-height-tight);
+            @include mixins.page-title;
         }
 
         h2 {
@@ -97,23 +110,6 @@
     }
 }
 
-.role-badge {
-    display: inline-block;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--radius-full);
-    background-color: var(--site-shell-background);
-    color: var(--secondary-dark);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
-
-    &--support {
-        background-color: var(--surface-highlight);
-        color: var(--brand-dark);
-        box-shadow: inset 0 0 0 var(--border-width-sm) var(--brand);
-    }
-}
-
-
 .admin-stat {
     display: inline-flex;
     flex-direction: column;
@@ -141,18 +137,20 @@
 
 
 .admin-charts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    @media (max-width: 48rem) {
-        grid-template-columns: 1fr;
-    }
-    gap: var(--spacing-lg);
+    @include mixins.stack($gap: var(--spacing-xl));
     margin-bottom: var(--spacing-xl);
 
-    &__table {
-        grid-column: 1 / -1;
+    &__section {
+        @include mixins.stack($gap: var(--spacing-md));
+    }
 
+    &__heading {
+        margin: 0;
+        font-size: var(--font-size-xl);
+        line-height: var(--line-height-tight);
+    }
+
+    &__table {
         summary {
             cursor: pointer;
             font-weight: var(--font-weight-semibold);
@@ -179,5 +177,33 @@
     &__canvas {
         position: relative;
         height: 24rem;
+        min-width: 0;
+    }
+
+    &__comparison {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        align-items: center;
+        gap: var(--spacing-lg);
+
+        @media (max-width: 48rem) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__stats {
+        @include mixins.stack($gap: var(--spacing-md));
+        margin: 0;
+
+        dt {
+            color: var(--secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        dd {
+            margin: 0;
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+        }
     }
 }

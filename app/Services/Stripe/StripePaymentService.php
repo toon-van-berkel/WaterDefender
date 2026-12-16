@@ -11,6 +11,15 @@ use Stripe\StripeClient;
 
 class StripePaymentService
 {
+    public static function resourceId(mixed $resource): ?string
+    {
+        if (is_string($resource)) {
+            return $resource;
+        }
+
+        return is_object($resource) && is_string($resource->id ?? null) ? $resource->id : null;
+    }
+
     public function retrieve(string $sessionId): Session
     {
         $stripe = $this->client();
@@ -35,14 +44,7 @@ class StripePaymentService
     public function recoveryOptions(PendingCheckout $checkout, string $sessionId): array
     {
         $session = $this->retrieve($sessionId);
-        $metadata = $session->metadata->toArray();
-
-        if ($checkout->stripe_checkout_session_id !== $session->id
-            || ($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
-            || ($metadata['pending_checkout_id'] ?? null) !== $checkout->id
-            || $session->mode !== ($checkout->frequency === 'monthly' ? 'subscription' : 'payment')
-            || $session->amount_total !== $checkout->amount_in_cents
-            || strtoupper((string) $session->currency) !== $checkout->currency) {
+        if (! $checkout->matchesSession($session)) {
             throw new RuntimeException('Pending checkout does not match the Stripe session.');
         }
 

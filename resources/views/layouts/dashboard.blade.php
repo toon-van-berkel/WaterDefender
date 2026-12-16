@@ -52,9 +52,11 @@
             <livewire:components.layout.sidebar />
 
             <div class="site-content" :inert="mobileNavigationOpen">
-                <div class="site-breadcrumbs">
-                    <livewire:components.layout.breadcrumbs />
-                </div>
+                @unless (request()->routeIs('dashboard.donations.retry', 'dashboard.profile.edit'))
+                    <div class="site-breadcrumbs">
+                        <livewire:components.layout.breadcrumbs />
+                    </div>
+                @endunless
                 <main class="site-main" id="main-content">{{ $slot }}</main>
             </div>
             <livewire:components.layout.supportChat />

@@ -1,0 +1,25 @@
+.badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-full);
+    background-color: var(--site-shell-background);
+    color: var(--secondary-dark);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+
+    &--active {
+        background-color: color-mix(in srgb, var(--success-border) 16%, var(--surface-light));
+        color: var(--success-background);
+    }
+
+    &--deactivated,
+    &--admin {
+        background-color: var(--error-background);
+        color: var(--error-text);
+    }
+
+    &--support {
+        background-color: color-mix(in srgb, var(--info-border) 16%, var(--surface-light));
+        color: var(--info-background);
+    }
+}
