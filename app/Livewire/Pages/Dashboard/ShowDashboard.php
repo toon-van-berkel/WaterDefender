@@ -27,7 +27,7 @@ class ShowDashboard extends Component
         $temp = Donation::where('user_id', $userId)->sum('amount');
 
         if ($temp > 0) {
-            $this->donationAmount = (int) $temp;
+            $this->donationAmount = (int) $temp * 53;
         }
 
         return view('pages.dashboard.show');
