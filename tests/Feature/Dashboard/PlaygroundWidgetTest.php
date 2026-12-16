@@ -14,9 +14,11 @@ it('uses consecutive decimal bottle equivalents for the object guide', function 
         'Small bag' => 10,
         'Cardboard box' => 100,
         'Wheelie bin' => 1000,
-        'Container' => 10000,
-        'Car' => 100000,
+        'Car' => 10000,
+        'Container' => 100000,
         'Truck' => 1000000,
+        'Warehouse' => 10000000,
+        'Cargo ship' => 100000000,
     ]);
 });
 
@@ -57,5 +59,5 @@ it('only renders objects represented in the playground', function (int $amount, 
     'one bottle' => [1, ['bottle'], true],
     'one bin' => [1000, ['wheelie-bin'], true],
     'mixed' => [7155, ['bottle', 'bag', 'cardboard-box', 'wheelie-bin'], true],
-    'all types' => [1111111, ['bottle', 'bag', 'cardboard-box', 'wheelie-bin', 'container', 'car', 'truck'], false],
+    'all types' => [111111111, ['bottle', 'bag', 'cardboard-box', 'wheelie-bin', 'car', 'container', 'truck', 'warehouse', 'cargo-ship'], false],
 ]);

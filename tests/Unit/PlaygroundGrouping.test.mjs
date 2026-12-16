@@ -3,7 +3,7 @@ import test from 'node:test';
 import { groupObjects } from '../../resources/js/components/playground/objects/grouping/grouping.js';
 import { createPhysicsBody } from '../../resources/js/components/playground/physics/physics.bodies.js';
 
-const types = [1, 10, 100, 1000, 10000, 100000, 1000000].map((bottleCount) => ({ bottleCount }));
+const types = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000].map((bottleCount) => ({ bottleCount }));
 const totalOf = (groups) => groups.reduce((total, { type, quantity }) => total + type.bottleCount * quantity, 0);
 
 test('decomposes the requested example into decimal denominations', () => {
@@ -65,6 +65,7 @@ test('all collision hulls stay inside their rotated sprite bounds', () => {
     const sprites = [
         ['bottle', 16, 38], ['bag', 32, 40], ['cardboard-box', 36, 32],
         ['wheelie-bin', 36, 48], ['container', 64, 34], ['car', 64, 32], ['truck', 80, 42],
+        ['warehouse', 80, 56], ['cargo-ship', 100, 48],
     ];
 
     for (const [id, width, height] of sprites) {

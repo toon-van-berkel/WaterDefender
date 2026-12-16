@@ -2,8 +2,10 @@ import bagTemplate from '../assets/svg/bag.svg?raw';
 import bottleTemplate from '../assets/svg/bottle.svg?raw';
 import cardboardBoxTemplate from '../assets/svg/cardboard-box.svg?raw';
 import carTemplate from '../assets/svg/car.svg?raw';
+import cargoShipTemplate from '../assets/svg/cargo-ship.svg?raw';
 import containerTemplate from '../assets/svg/container.svg?raw';
 import truckTemplate from '../assets/svg/truck.svg?raw';
+import warehouseTemplate from '../assets/svg/warehouse.svg?raw';
 import wheelieBinTemplate from '../assets/svg/wheelie-bin.svg?raw';
 
 const DEFAULT_APPEARANCE_MAPPINGS = {
@@ -140,6 +142,40 @@ export const OBJECT_REGISTRY = [
             cabColor: [['[data-cab]', 'fill']],
             windowColor: [['[data-window]', 'fill']],
             wheelColor: [['[data-wheels]', 'fill']],
+        },
+    },
+    {
+        id: 'warehouse',
+        template: warehouseTemplate,
+        width: 80,
+        height: 56,
+        defaults: {
+            bodyColor: '#5a91b3',
+            doorColor: '#39454b',
+            outlineColor: '#3b6b88',
+        },
+        appearanceAttributes: {
+            ...DEFAULT_APPEARANCE_MAPPINGS,
+            doorColor: [['[data-door]', 'fill']],
+            outlineColor: [['[data-body]', 'stroke'], ['[data-ribs]', 'stroke']],
+        },
+    },
+    {
+        id: 'cargo-ship',
+        template: cargoShipTemplate,
+        width: 100,
+        height: 48,
+        defaults: {
+            hullColor: '#3b6b88',
+            bridgeColor: '#c9e6f4',
+            cargoColor: '#65a77b',
+            upperCargoColor: '#e5a84e',
+        },
+        appearanceAttributes: {
+            hullColor: [['[data-hull]', 'fill']],
+            bridgeColor: [['[data-bridge]', 'fill']],
+            cargoColor: [['[data-cargo]', 'fill']],
+            upperCargoColor: [['[data-upper-cargo]', 'fill']],
         },
     },
 ];
