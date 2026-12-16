@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\Pages\Admin\ShowDonationHistory;
+use App\Livewire\Pages\Support\ShowSupporterProfile;
 use App\Models\Donation;
 use App\Models\User;
 use Livewire\Livewire;
@@ -31,12 +31,13 @@ it('shows only this supporter\'s donations', function (): void {
     $supporter = User::factory()->create();
     $someoneElse = User::factory()->create();
 
-    Donation::factory()->count(3)->create(['user_id' => $supporter->id]);
-    Donation::factory()->count(2)->create(['user_id' => $someoneElse->id]);
+    $ownedDonations = Donation::factory()->count(3)->create(['user_id' => $supporter->id]);
+    $otherDonations = Donation::factory()->count(2)->create(['user_id' => $someoneElse->id]);
 
     Livewire::actingAs($admin)
-        ->test(ShowDonationHistory::class, ['supporter' => $supporter])
-        ->assertViewHas('donations', fn ($donations) => $donations->count() === 3);
+        ->test(ShowSupporterProfile::class, ['supporter' => $supporter])
+        ->assertViewHas('donations', fn ($donations) => $donations->getCollection()->pluck('id')->sort()->values()->all() === $ownedDonations->pluck('id')->sort()->values()->all()
+            && $donations->getCollection()->pluck('id')->intersect($otherDonations->modelKeys())->isEmpty());
 });
 
 it('still shows donations of a deleted supporter', function (): void {

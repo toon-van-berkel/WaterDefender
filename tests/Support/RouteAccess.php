@@ -76,15 +76,38 @@ class RouteAccess
         return $cases;
     }
 
+    /** @return array<string, array{string, int}> */
+    public static function datasetForRole(?Role $role): array
+    {
+        $label = match ($role) {
+            null => 'guest',
+            Role::User => 'user',
+            Role::Support => 'support',
+            Role::Admin => 'admin',
+        };
+
+        $cases = [];
+
+        foreach (self::pages() as $name => $statuses) {
+            $cases[$name] = [$name, $statuses[$label]];
+        }
+
+        return $cases;
+    }
+
     public static function request(TestCase $test, string $name, ?Role $role): TestResponse
     {
-        if ($role !== null) {
+        if ($role === null) {
+            $test->actingAsGuest();
+            $test->assertGuest('web');
+        } else {
             $user = match ($role) {
                 Role::User => User::factory()->create(),
                 Role::Support => User::factory()->support()->create(),
                 Role::Admin => User::factory()->admin()->create(),
             };
-            $test->actingAs($user);
+            $test->actingAs($user, 'web');
+            $test->assertAuthenticatedAs($user, 'web');
         }
 
         if ($name === 'guest.activate.show') {
