@@ -21,7 +21,10 @@ class ShowSupporterProfile extends Component
 {
     use ProtectsAuthenticatedState;
 
-    private const REQUIRED_ABILITY = 'view-donation-history';
+    protected function requiredAbility(): ?string
+    {
+        return 'view-donation-history';
+    }
 
     use WithPagination;
 

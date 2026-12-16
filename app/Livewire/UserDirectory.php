@@ -21,7 +21,10 @@ class UserDirectory extends Component
 {
     use ProtectsAuthenticatedState;
 
-    private const REQUIRED_ABILITY = 'access-support';
+    protected function requiredAbility(): ?string
+    {
+        return 'access-support';
+    }
 
     use WithPagination;
 
@@ -69,7 +72,7 @@ class UserDirectory extends Component
             }
             $user->roles = $newRole;
             $user->save();
-            app(ActivityLogger::class)->log('user.role_updated', auth()->id(), $user);
+            app(ActivityLogger::class)->log('user.role_updated', (int) auth()->id(), $user);
             session()->flash('status', "{$user->name} now has the {$newRole->name} role.");
         });
     }
@@ -98,7 +101,7 @@ class UserDirectory extends Component
             $user->remember_token = null;
             $user->save();
             $user->delete();
-            app(ActivityLogger::class)->log('user.disabled', auth()->id(), $user);
+            app(ActivityLogger::class)->log('user.disabled', (int) auth()->id(), $user);
             session()->flash('status', "{$user->name}'s account has been disabled.");
         });
 

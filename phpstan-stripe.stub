@@ -1,0 +1,19 @@
+<?php
+
+namespace Stripe\Service;
+
+class SubscriptionService
+{
+    /**
+     * @param string $id
+     * @param null|array{billing_cycle_anchor?: 'now'|'unchanged', expand?: array<string>, payment_behavior?: string, proration_behavior?: string, proration_date?: int} $params
+     * @param mixed $opts
+     * @return \Stripe\Subscription
+     */
+    public function resume($id, $params = null, $opts = null) {}
+}
+
+namespace Stripe;
+
+class Subscription {}
+

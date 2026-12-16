@@ -16,7 +16,10 @@ class ShowAdmin extends Component
 {
     use ProtectsAuthenticatedState;
 
-    private const REQUIRED_ABILITY = 'manage-support-roles';
+    protected function requiredAbility(): ?string
+    {
+        return 'manage-support-roles';
+    }
 
     public function render(): View
     {

@@ -18,8 +18,8 @@ trait ProtectsAuthenticatedState
     {
         abort_unless(auth()->check(), 403);
 
-        if (defined(static::class.'::REQUIRED_ABILITY')) {
-            Gate::authorize(static::REQUIRED_ABILITY);
+        if (($ability = $this->requiredAbility()) !== null) {
+            Gate::authorize($ability);
         }
     }
 
@@ -41,6 +41,11 @@ trait ProtectsAuthenticatedState
                 && hash_equals($this->componentSession, $this->authenticatedSessionFingerprint()),
             403,
         );
+    }
+
+    protected function requiredAbility(): ?string
+    {
+        return null;
     }
 
     private function authenticatedSessionFingerprint(): string

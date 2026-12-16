@@ -27,7 +27,10 @@ class SupportInbox extends Component
 {
     use ProtectsAuthenticatedState;
 
-    private const REQUIRED_ABILITY = 'access-support';
+    protected function requiredAbility(): ?string
+    {
+        return 'access-support';
+    }
 
     use WithPagination;
 
