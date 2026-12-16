@@ -14,7 +14,7 @@ beforeEach(function (): void {
 
 it('enforces route access for guest', function (string $route, int $status): void {
     RouteAccess::assertAccess($this, $route, $status, null);
-})->with(fn () => RouteAccess::dataset(null));
+})->with(fn () => RouteAccess::datasetForRole(null));
 
 it('rejects expired activation links', function (): void {
     $guest = User::factory()->create(['is_guest' => true, 'password' => null]);

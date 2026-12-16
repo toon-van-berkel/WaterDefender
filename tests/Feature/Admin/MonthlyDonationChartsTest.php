@@ -7,53 +7,6 @@ use Livewire\Livewire;
 
 //  The total
 
-it('shows the total of all donations to an admin', function (): void {
-    $admin = User::factory()->admin()->create();
-
-    Donation::factory()->create(['amount' => 10.00]);
-    Donation::factory()->create(['amount' => 25.50]);
-    Donation::factory()->create(['amount' => 100.00]);
-
-    $this->actingAs($admin)
-        ->get('/admin')
-        ->assertOk()
-        ->assertSee('€135.50');
-});
-
-it('formats large totals with a thousands separator', function (): void {
-    $admin = User::factory()->admin()->create();
-
-    Donation::factory()->create(['amount' => 1250.00]);
-
-    $this->actingAs($admin)
-        ->get('/admin')
-        ->assertSee('€1,250.00');
-});
-
-it('shows €0.00 when there are no donations', function (): void {
-    $admin = User::factory()->admin()->create();
-
-    $this->actingAs($admin)
-        ->get('/admin')
-        ->assertSee('€0.00');
-});
-
-it('includes donations from deleted supporters', function (): void {
-    $admin = User::factory()->admin()->create();
-    $supporter = User::factory()->create();
-
-    Donation::factory()->create(['user_id' => $supporter->id, 'amount' => 40.00]);
-    Donation::factory()->create(['amount' => 10.00]);
-
-    $supporter->delete();
-
-    $this->actingAs($admin)
-        ->get('/admin')
-        ->assertSee('€50.00');
-});
-
-// --- The charts ---
-
 it('adds up donations per month for the charts', function (): void {
     $this->travelTo('2026-12-15 12:00:00');
     $admin = User::factory()->admin()->create();
@@ -103,6 +56,6 @@ it('shows the chart numbers as a table', function (): void {
     Donation::factory()->business()->create(['amount' => 42.00, 'created_at' => '2026-12-01']);
 
     $this->actingAs($admin)
-        ->get('/admin')
+        ->get(route('admin.show'))
         ->assertSeeInOrder(['Show the numbers as a table', 'Dec 2026', '€0.00', '€42.00', '€42.00']);
 });

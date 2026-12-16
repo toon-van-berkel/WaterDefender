@@ -7,42 +7,49 @@ use App\Services\Donations\DonationDraftService;
 use App\Services\Stripe\StripePaymentService;
 use App\Services\StripeCheckoutService;
 use Stripe\Checkout\Session;
-use Tests\Support\StripeCheckoutFixtures;
 
-function reuseTestSession(PendingCheckout $pending, string $status = 'open', string $paymentStatus = 'unpaid', ?string $intentStatus = null): Session
-{
-    return StripeCheckoutFixtures::createStripeCheckoutSession([
-        'id' => $pending->stripe_checkout_session_id ?? 'cs_test_'.$pending->id,
-        'amount_total' => $pending->amount_in_cents,
-        'customer_email' => $pending->snapshot['donor_email'],
-        'client_secret' => 'test_client_secret',
-        'status' => $status,
-        'payment_status' => $paymentStatus,
-        'metadata' => [
-            'flow' => 'waterdefender_donation_v1',
-            'pending_checkout_id' => $pending->id,
-            'donor_type' => 'guest',
-            'create_account' => $pending->create_account ? 'true' : 'false',
-        ],
-        'payment_intent' => $intentStatus === null ? null : [
-            'id' => 'pi_test_'.$pending->id,
-            'object' => 'payment_intent',
-            'status' => $intentStatus,
-        ],
-    ]);
-}
+it('records monthly consent against the amount before creating the Stripe checkout', function (): void {
+    $stripe = $this->mock(StripeCheckoutService::class);
+    $stripe->shouldReceive('create')->once()->andReturnUsing(function (string $email, int $amount, bool $createAccount, mixed $user, string $pendingId) {
+        $pending = PendingCheckout::findOrFail($pendingId);
+        expect($pending->monthly_consented_at)->not->toBeNull()
+            ->and($pending->monthly_consent_version)->toBe('sepa-monthly-v1')
+            ->and($pending->amount_in_cents)->toBe(1500);
 
-function reuseTestPending(): PendingCheckout
-{
-    return PendingCheckout::create([
-        'checkout_scope' => app(DonationDraftService::class)->checkoutScope(),
-        'amount_in_cents' => 1000,
-        'currency' => 'EUR',
-        'snapshot' => ['donor_email' => 'donor@example.com'],
-        'stripe_checkout_session_id' => 'cs_test_existing',
-        'status' => 'pending',
-    ]);
-}
+        return Session::constructFrom(['id' => 'cs_test_monthly_consent']);
+    });
+
+    $this->mock(StripePaymentService::class)->shouldReceive('retrieve')->once()->andReturnUsing(function () {
+        $pending = PendingCheckout::query()->sole();
+
+        return Session::constructFrom([
+            'id' => 'cs_test_monthly_consent',
+            'mode' => 'subscription',
+            'status' => 'open',
+            'payment_status' => 'unpaid',
+            'payment_intent' => null,
+            'amount_total' => 1500,
+            'currency' => 'eur',
+            'customer_email' => 'donor@example.com',
+            'client_secret' => 'test_secret',
+            'metadata' => [
+                'flow' => 'waterdefender_donation_v1',
+                'pending_checkout_id' => $pending->id,
+                'recurring_donation_id' => (string) $pending->recurring_donation_id,
+                'donor_type' => 'guest',
+                'create_account' => 'false',
+            ],
+        ]);
+    });
+
+    app(DonationCheckoutService::class)->start(
+        ['donor_email' => 'donor@example.com'], 1500, false, null, 'monthly', true,
+    );
+
+    $pending = PendingCheckout::query()->sole();
+    $pending->update(['snapshot' => [], 'snapshot_purged_at' => now()]);
+    expect($pending->refresh()->monthly_consented_at)->not->toBeNull();
+});
 
 it('reuses the same Stripe session for unchanged donor details and amount', function () {
     $pending = reuseTestPending();

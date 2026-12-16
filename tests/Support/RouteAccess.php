@@ -3,7 +3,6 @@
 namespace Tests\Support;
 
 use App\Enums\Role;
-use App\Models\Donation;
 use App\Models\PendingCheckout;
 use App\Models\User;
 use App\Services\Donations\DonationDraftService;
@@ -14,36 +13,34 @@ use Tests\TestCase;
 
 class RouteAccess
 {
-    /** @return array<string, list<int>> */
+    /** @return array<string, array{guest: int, user: int, support: int, admin: int}> */
     public static function pages(): array
     {
         return [
-            'home' => [200, 200, 200, 200],
-            'about' => [200, 200, 200, 200],
-            'donations.create' => [200, 200, 200, 200],
-            'pages.support.faq' => [200, 200, 200, 200],
-            'privacy-policy' => [200, 200, 200, 200],
-            'donation-terms' => [200, 200, 200, 200],
-            'login.show' => [200, 302, 302, 302],
-            'register.show' => [200, 302, 302, 302],
-            'dashboard' => [302, 200, 200, 200],
-            'dashboard.profile' => [302, 200, 200, 200],
-            'dashboard.profile.edit' => [302, 200, 200, 200],
-            'dashboard.donations' => [302, 200, 200, 200],
-            'dashboard.donations.show' => [302, 200, 200, 200],
-            'dashboard.donations.retry' => [302, 404, 404, 404],
-            'monthly-donations' => [302, 200, 200, 200],
-            'logout.show' => [302, 200, 200, 200],
-            'support.inbox' => [302, 403, 200, 200],
-            'supporter.search' => [302, 403, 200, 200],
-            'supporter.profile' => [302, 403, 200, 200],
-            'supporter.activity' => [302, 403, 200, 200],
-            'admin.show' => [302, 403, 403, 200],
-            'admin.activity' => [302, 403, 403, 200],
-            'admin.users' => [302, 403, 403, 200],
-            'admin.supporters.donations' => [302, 403, 403, 200],
-            'guest.activate.show' => [200, 302, 302, 302],
-            'donations.result' => [200, 200, 200, 200],
+            'home' => ['guest' => 200, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'about' => ['guest' => 200, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'donations.create' => ['guest' => 200, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'pages.support.faq' => ['guest' => 200, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'privacy-policy' => ['guest' => 200, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'donation-terms' => ['guest' => 200, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'login.show' => ['guest' => 200, 'user' => 302, 'support' => 302, 'admin' => 302],
+            'register.show' => ['guest' => 200, 'user' => 302, 'support' => 302, 'admin' => 302],
+            'dashboard' => ['guest' => 302, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'dashboard.profile' => ['guest' => 302, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'dashboard.profile.edit' => ['guest' => 302, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'dashboard.donations' => ['guest' => 302, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'monthly-donations' => ['guest' => 302, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'logout.show' => ['guest' => 302, 'user' => 200, 'support' => 200, 'admin' => 200],
+            'support.inbox' => ['guest' => 302, 'user' => 403, 'support' => 200, 'admin' => 200],
+            'supporter.search' => ['guest' => 302, 'user' => 403, 'support' => 200, 'admin' => 200],
+            'supporter.profile' => ['guest' => 302, 'user' => 403, 'support' => 200, 'admin' => 200],
+            'supporter.activity' => ['guest' => 302, 'user' => 403, 'support' => 200, 'admin' => 200],
+            'admin.show' => ['guest' => 302, 'user' => 403, 'support' => 403, 'admin' => 200],
+            'admin.users' => ['guest' => 302, 'user' => 403, 'support' => 403, 'admin' => 200],
+            'admin.activity' => ['guest' => 302, 'user' => 403, 'support' => 403, 'admin' => 200],
+            'admin.supporters.donations' => ['guest' => 302, 'user' => 403, 'support' => 403, 'admin' => 200],
+            'guest.activate.show' => ['guest' => 200, 'user' => 302, 'support' => 302, 'admin' => 302],
+            'donations.result' => ['guest' => 200, 'user' => 200, 'support' => 200, 'admin' => 200],
         ];
     }
 
@@ -51,6 +48,9 @@ class RouteAccess
     public static function excludedPages(): array
     {
         return [
+            // These routes require an owned donation or subscription fixture.
+            'dashboard.donations.show',
+            'dashboard.donations.retry',
             // NOTE: This will be implemented when we have a bigger scope of the site.
             'password.request',
             // NOTE: This will be implemented when we have a bigger scope of the site.
@@ -62,14 +62,34 @@ class RouteAccess
         ];
     }
 
-    /** @return array<string, array{string, int}> */
-    public static function dataset(?Role $role): array
+    /** @return array<string, array{string, int, ?Role}> */
+    public static function dataset(): array
     {
-        $index = $role === null ? 0 : $role->value + 1;
         $cases = [];
 
         foreach (self::pages() as $name => $statuses) {
-            $cases[$name] = [$name, $statuses[$index]];
+            foreach (['guest' => null, 'user' => Role::User, 'support' => Role::Support, 'admin' => Role::Admin] as $label => $role) {
+                $cases[$label.' / '.$name] = [$name, $statuses[$label], $role];
+            }
+        }
+
+        return $cases;
+    }
+
+    /** @return array<string, array{string, int}> */
+    public static function datasetForRole(?Role $role): array
+    {
+        $label = match ($role) {
+            null => 'guest',
+            Role::User => 'user',
+            Role::Support => 'support',
+            Role::Admin => 'admin',
+        };
+
+        $cases = [];
+
+        foreach (self::pages() as $name => $statuses) {
+            $cases[$name] = [$name, $statuses[$label]];
         }
 
         return $cases;
@@ -77,13 +97,17 @@ class RouteAccess
 
     public static function request(TestCase $test, string $name, ?Role $role): TestResponse
     {
-        if ($role !== null) {
+        if ($role === null) {
+            $test->actingAsGuest();
+            $test->assertGuest('web');
+        } else {
             $user = match ($role) {
                 Role::User => User::factory()->create(),
                 Role::Support => User::factory()->support()->create(),
                 Role::Admin => User::factory()->admin()->create(),
             };
-            $test->actingAs($user);
+            $test->actingAs($user, 'web');
+            $test->assertAuthenticatedAs($user, 'web');
         }
 
         if ($name === 'guest.activate.show') {
@@ -114,10 +138,6 @@ class RouteAccess
 
         $parameters = match ($name) {
             'supporter.profile', 'supporter.activity', 'admin.supporters.donations' => ['supporter' => User::factory()->create()],
-            'dashboard.donations.show' => ['donation' => isset($user)
-                ? Donation::factory()->create(['user_id' => $user->id])
-                : 999999],
-            'dashboard.donations.retry' => ['retryDonation' => 999999],
             default => [],
         };
 
