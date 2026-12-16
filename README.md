@@ -410,7 +410,7 @@ Shared interface components
 
 | Component | Purpose |
 | :-------- | :------ |
-| [Confirmation modal](resources/views/components/confirmation-modal.blade.php) | Use `<x-confirmation-modal>` with `title`, `message`, a Livewire `action` and a trigger label as the slot. Optional labels and `variant="destructive"` customize the dialog. |
+| [Popup](resources/views/components/popup.blade.php) | Use `<x-popup>` with `id`, `title`, `close-action` and a content slot. Add confirmation buttons or forms in the slot. |
 | [Button](resources/views/components/button.blade.php) | Use `<x-button>` for consistent controls, including the `danger` variant. |
 
 ### Payment details

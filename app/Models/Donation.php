@@ -62,6 +62,36 @@ class Donation extends Model
         };
     }
 
+    public function paymentStatusLabel(): string
+    {
+        $disputes = $this->adjustments->where('type', 'dispute');
+
+        if ($disputes->isNotEmpty()) {
+            $dispute = $disputes->sortByDesc('created_at')->first();
+
+            return match ($dispute->status) {
+                'won' => 'Dispute won',
+                'lost' => 'Dispute lost',
+                default => 'Disputed',
+            };
+        }
+
+        $refunds = $this->adjustments->where('type', 'refund');
+        $refundedAmount = $refunds->where('status', 'succeeded')->sum('amount');
+
+        if ($refundedAmount >= (int) round((float) $this->amount * 100)) {
+            return $refundedAmount > 0 ? 'Refunded' : 'Paid';
+        }
+
+        if ($refundedAmount > 0) {
+            return 'Partially refunded';
+        }
+
+        return $refunds->contains(fn (DonationAdjustment $refund): bool => $refund->status === 'pending')
+            ? 'Refund pending'
+            : 'Paid';
+    }
+
     /** @return MorphMany<ActivityLog, $this> */
     public function activities(): MorphMany
     {

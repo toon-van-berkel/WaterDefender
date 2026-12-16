@@ -13,6 +13,8 @@ class StripeCheckoutService
 {
     public const MINIMUM_AMOUNT = 100;
 
+    public const MAXIMUM_AMOUNT = 99999999;
+
     public function __construct(private StripePaymentService $payments) {}
 
     public function create(
@@ -112,6 +114,8 @@ class StripeCheckoutService
                 'flow' => 'waterdefender_donation_v1',
                 'type' => 'payment_details_setup',
                 'recurring_donation_id' => (string) $recurring->id,
+                'consent_version' => 'sepa-payment-details-v1',
+                'consented_at' => (string) now()->timestamp,
             ],
             'return_url' => route('dashboard.donations').'?payment_setup={CHECKOUT_SESSION_ID}',
         ]);

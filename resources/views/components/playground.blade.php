@@ -1,6 +1,6 @@
 @props(['donatedAmount', 'width' => null, 'height' => null])
 
-<div class="bg-primary-dark flex flex-col rounded-3xl p-4 text-white lg:flex-row ">
+<div class="bg-primary-dark flex flex-col rounded-3xl p-4 text-white lg:flex-row">
     <div class="flex flex-1 flex-col gap-3 p-4 px-6 pb-8 lg:pb-4">
         <h2 class="font-bold">Contribution</h2>
         <div>

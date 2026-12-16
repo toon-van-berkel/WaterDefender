@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -29,6 +30,54 @@ use Illuminate\Support\Carbon;
 class RecurringDonation extends Model
 {
     use SoftDeletes;
+
+    public function managementStatus(): string
+    {
+        if ($this->isHistorical()) {
+            return $this->status === 'canceled' ? 'canceled' : 'expired';
+        }
+
+        return $this->status === 'active' && $this->paused_at !== null ? 'paused' : $this->status;
+    }
+
+    public function isHistorical(): bool
+    {
+        return in_array($this->status, ['canceled', 'incomplete_expired', 'expired'], true);
+    }
+
+    public function statusPriority(): int
+    {
+        return match ($this->managementStatus()) {
+            'active' => 0,
+            'paused' => 1,
+            default => $this->isHistorical() ? 3 : 2,
+        };
+    }
+
+    /** @return list<string> */
+    public function managementActions(): array
+    {
+        if ($this->managementStatus() === 'incomplete') {
+            return $this->pendingCheckout?->status === 'pending'
+                && $this->pendingCheckout->checkout_scope !== null ? ['retry'] : [];
+        }
+
+        if ($this->stripe_subscription_id === null || $this->isHistorical()) {
+            return [];
+        }
+
+        return match ($this->managementStatus()) {
+            'active' => ['change', 'pause', 'stop'],
+            'paused' => ['change', 'resume', 'stop'],
+            default => ['change', 'stop'],
+        };
+    }
+
+    /** @return HasOne<PendingCheckout, $this> */
+    public function pendingCheckout(): HasOne
+    {
+        return $this->hasOne(PendingCheckout::class)->latestOfMany();
+    }
 
     /**
      * @return BelongsTo<User, $this>

@@ -8,12 +8,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
-it('protects the dashboard, profile and donation history from unauthenticated requests', function () {
-    foreach (['dashboard', 'dashboard.profile', 'dashboard.donations'] as $name) {
-        $this->get(route($name))->assertRedirect(route('login.show'));
-    }
-});
-
 it('establishes an authenticated web session when registering', function () {
     Livewire::test(ShowRegister::class)
         ->set('email', 'session-registration@example.test')

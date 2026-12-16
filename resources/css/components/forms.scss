@@ -11,17 +11,28 @@
         border-color: var(--error-border);
 
         &:focus-visible {
-            outline-color: var(--error-border);
+            outline-color: var(--error-text);
         }
     }
 }
 
 label:has(+ input:required)::after,
 label:has(+ textarea:required)::after,
+label:has(+ select:required)::after,
 label:has(+ .amount-input__control input:required)::after,
-label:has(+ .dropdown[data-required='true'])::after {
+label:has(+ .dropdown[data-required='true'])::after,
+[data-required-label] .auth-form__label::after,
+.popup__field > span:has(+ input:required)::after,
+.popup__field > span:has(+ textarea:required)::after,
+label:has(> input:required)::after {
     margin-inline-start: var(--spacing-xs);
-    color: var(--error-border);
+    color: var(--error-text);
+    content: '*';
+}
+
+.form-required-indicator::after {
+    margin-inline-start: var(--spacing-xs);
+    color: var(--error-text);
     content: '*';
 }
 
@@ -29,6 +40,10 @@ label:has(+ .dropdown[data-required='true'])::after {
     margin: var(--spacing-xs) 0 0;
     color: var(--secondary);
     font-size: var(--font-size-sm);
+
+    span {
+        color: var(--error-text);
+    }
 }
 
 input:is([type='checkbox'], [type='radio']) {
@@ -42,7 +57,7 @@ input:is([type='checkbox'], [type='radio']) {
 
 .form-error {
     margin: 0;
-    color: var(--error-background);
+    color: var(--error-text);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-normal);

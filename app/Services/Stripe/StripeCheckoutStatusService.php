@@ -26,12 +26,7 @@ class StripeCheckoutStatusService
 
         $pending = PendingCheckout::query()->findOrFail($id);
 
-        if (
-            $pending->stripe_checkout_session_id !== $session->id
-            || $pending->amount_in_cents !== $session->amount_total
-            || $pending->currency !== strtoupper((string) $session->currency)
-            || $session->mode !== ($pending->frequency === 'monthly' ? 'subscription' : 'payment')
-        ) {
+        if (! $pending->matchesSession($session)) {
             throw new RuntimeException('Pending checkout does not match the Stripe session.');
         }
 

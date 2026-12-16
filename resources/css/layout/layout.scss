@@ -1,23 +1,19 @@
 @use '../mixins' as mixins;
 
-html,
-.sidebar-content {
+html {
     scrollbar-color: var(--border-light) var(--background);
     scrollbar-width: thin;
 }
 
-html::-webkit-scrollbar,
-.sidebar-content::-webkit-scrollbar {
+html::-webkit-scrollbar {
     width: 8px;
 }
 
-html::-webkit-scrollbar-track,
-.sidebar-content::-webkit-scrollbar-track {
+html::-webkit-scrollbar-track {
     background: var(--background);
 }
 
-html::-webkit-scrollbar-thumb,
-.sidebar-content::-webkit-scrollbar-thumb {
+html::-webkit-scrollbar-thumb {
     background-color: var(--border-light);
     border: 2px solid var(--background);
     border-radius: var(--radius-full);
@@ -58,13 +54,21 @@ html::-webkit-scrollbar-thumb,
 }
 
 .site-shell {
+    --footer-wave-clearance: clamp(3.25rem, 7vw, 7rem);
+
     @include mixins.stack($gap: null);
     min-height: 100vh;
     min-height: 100dvh;
 
     > .site-main {
+        position: relative;
         flex: 1 1 auto;
         min-width: 0;
+        padding-bottom: var(--footer-wave-clearance);
+
+        &:has(> .wave-split) {
+            padding-bottom: 0;
+        }
     }
 }
 
@@ -72,7 +76,7 @@ html::-webkit-scrollbar-thumb,
     flex: 1;
     min-width: 0;
     @include mixins.container($padding: null);
-    padding: var(--spacing-xl) var(--container-padding) var(--spacing-3xl);
+    padding: var(--spacing-xl) var(--container-padding) var(--footer-wave-clearance);
 }
 
 .site-workspace {
@@ -91,7 +95,45 @@ html::-webkit-scrollbar-thumb,
 
 .site-breadcrumbs {
     @include mixins.container($padding: null);
-    padding: var(--spacing-lg) var(--container-padding) 0;
+    padding: var(--spacing-3xl) var(--container-padding) 0;
+
+    &__nav {
+        color: var(--secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    &__list {
+        @include mixins.flex($align: center, $gap: var(--spacing-sm));
+        @include mixins.reset-list;
+        flex-wrap: wrap;
+    }
+
+    &__item {
+        @include mixins.flex($align: center, $gap: var(--spacing-sm));
+    }
+
+    &__link {
+        color: var(--secondary-dark);
+        text-decoration: none;
+        transition: color var(--transition-fast);
+
+        &:hover {
+            color: var(--brand-dark);
+        }
+
+        &:focus-visible {
+            @include mixins.focus-ring($color: var(--brand), $width: var(--border-width-md), $offset: 2px);
+        }
+    }
+
+    &__separator {
+        color: var(--text-muted);
+    }
+
+    &__current {
+        color: var(--brand-dark);
+        font-weight: var(--font-weight-semibold);
+    }
 }
 
 @media (max-width: 768px) {
@@ -102,7 +144,7 @@ html::-webkit-scrollbar-thumb,
     }
 
     .site-breadcrumbs {
-        padding-top: var(--spacing-md);
+        padding-top: var(--spacing-xl);
     }
 
     .site-workspace .site-main {

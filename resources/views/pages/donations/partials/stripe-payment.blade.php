@@ -1,10 +1,14 @@
 <section
     wire:key="stripe-payment-{{ $setup ? 'setup' : 'donation' }}"
-    x-data="stripeCheckout(@js(config('services.stripe.key')), @js($setup))"
+    x-data="stripeCheckout(@js(config('services.stripe.key')), @js($setup), @js(!$setup && $amountForm->frequency === 'monthly'))"
     class="donation-widget__payment"
     aria-labelledby="payment-title"
 >
     <h3 id="payment-title">Payment method</h3>
+
+    @if (!$setup && $amountForm->frequency === 'monthly')
+        <p x-show="!paymentStarted">iDEAL for the initial payment, then SEPA Direct Debit.</p>
+    @endif
 
     <p x-show="loading" role="status">Loading payment methods...</p>
 
@@ -18,11 +22,16 @@
         <p class="form-error" role="alert">{{ $message }}</p>
     @enderror
 
-    @if ($setup)
-        <p class="donation-widget__muted">Your new bank account will be used for future monthly donations after you authorize the SEPA Direct Debit mandate.</p>
-    @else
+    @unless ($setup)
+        @if ($amountForm->frequency === 'monthly')
+            <p class="donation-widget__muted">Monthly donations recur until cancelled. <a class="auth-link" href="{{ route('monthly-donations') }}" wire:navigate>Learn more about monthly donations</a>.</p>
+            <x-sepa-authorisation consent-model="monthlyConsent" :amount="(float) $amountForm->amount" />
+            @error('monthlyConsent')
+                <p class="form-error" role="alert">{{ $message }}</p>
+            @enderror
+        @endif
         <p class="donation-widget__muted">By donating, you agree to the <a class="auth-link" href="{{ route('donation-terms') }}" wire:navigate>Donation Terms</a>.</p>
-    @endif
+    @endunless
 
     <div class="donation-widget__actions">
         @if ($setup)
@@ -33,7 +42,11 @@
             <x-button variant="alt" wire:click="previousStep" x-bind:disabled="submitting"> Back </x-button>
         @endif
 
-        <x-button variant="cta" x-on:click="confirm()" x-bind:disabled="!ready || submitting">
+        <x-button
+            variant="cta"
+            x-on:click="confirm()"
+            x-bind:disabled="!ready || submitting{{ !$setup && $amountForm->frequency === 'monthly' ? ' || !$wire.monthlyConsent' : '' }}"
+        >
             <span x-show="!submitting">{{ $setup ? 'Save payment details' : 'Donate' }}</span>
             <span x-show="submitting">Processing...</span>
         </x-button>

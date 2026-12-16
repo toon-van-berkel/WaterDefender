@@ -72,6 +72,15 @@ html[data-auth-navigation] #nprogress {
         border-radius: var(--radius-sm);
     }
 
+    &__success {
+        margin: 0 0 var(--spacing-lg);
+        padding: var(--spacing-sm) var(--spacing-md);
+        border: var(--border-width-sm) solid var(--success-border);
+        border-radius: var(--radius-sm);
+        background: color-mix(in srgb, var(--success-border) 10%, var(--surface-light));
+        color: var(--brand-dark);
+    }
+
     &__label {
         font-weight: var(--font-weight-semibold);
     }
@@ -81,11 +90,8 @@ html[data-auth-navigation] #nprogress {
     }
 
     &__input {
-        @include mixins.form-control;
-
         &:focus-visible {
             border-color: var(--brand-dark);
-            @include mixins.focus-ring($color: var(--brand-dark), $width: 2px, $offset: 2px);
         }
     }
 

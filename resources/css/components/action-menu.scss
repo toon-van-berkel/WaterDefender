@@ -1,0 +1,59 @@
+@use '../mixins' as mixins;
+
+.action-menu {
+    display: inline-block;
+
+    &__panel {
+        min-width: 11rem;
+        padding: var(--spacing-xs);
+        border: var(--border-width-sm) solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface-light);
+        color: var(--brand-dark);
+        box-shadow: var(--shadow-sm);
+
+        @supports (position-area: bottom span-left) {
+            position: fixed;
+            inset: auto;
+            position-area: bottom span-left;
+            position-try-fallbacks:
+                flip-block,
+                flip-inline,
+                flip-block flip-inline;
+            margin: var(--spacing-xs) 0;
+        }
+    }
+
+    &__item {
+        @include mixins.flex($align: center, $width: 100%);
+        min-height: var(--button-min-height);
+        padding: var(--spacing-xs) var(--spacing-sm);
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover {
+            background: var(--surface-highlight);
+        }
+
+        &:focus-visible {
+            @include mixins.focus-ring($color: var(--brand-dark), $width: var(--border-width-md), $offset: 2px);
+        }
+
+        &--danger {
+            color: var(--error-text);
+        }
+    }
+
+    &__divider {
+        margin: var(--spacing-xs) 0;
+        border: 0;
+        border-top: var(--border-width-sm) solid var(--border);
+    }
+}

@@ -33,14 +33,7 @@ class ExpiredCheckoutCleanup
             }
 
             $session = $this->payments->retrieve($checkout->stripe_checkout_session_id);
-            $metadata = $session->metadata->toArray();
-
-            if ($session->id !== $checkout->stripe_checkout_session_id
-                || ($metadata['flow'] ?? null) !== 'waterdefender_donation_v1'
-                || ($metadata['pending_checkout_id'] ?? null) !== $checkout->id
-                || $session->mode !== ($checkout->frequency === 'monthly' ? 'subscription' : 'payment')
-                || $session->amount_total !== $checkout->amount_in_cents
-                || strtoupper((string) $session->currency) !== $checkout->currency) {
+            if (! $checkout->matchesSession($session)) {
                 throw new RuntimeException('Pending checkout does not match the Stripe session.');
             }
 

@@ -1,6 +1,5 @@
 import './components/navbar.js';
 import './components/playground/main.js';
-import './components/sidebar.js';
 import './components/success-overlay.js';
 import './components/multi-step.js';
 import './components/stripe-checkout.js';

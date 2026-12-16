@@ -2,19 +2,33 @@
 
 use App\Livewire\Pages\Dashboard\ShowDashboard;
 use App\Livewire\Pages\Donate\DonationsOverview;
+use App\Livewire\Pages\Donate\ShowDonation;
 use App\Livewire\Pages\Profile\ShowProfile;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', ShowDashboard::class)
+Route::middleware('auth')->prefix('dashboard')->group(function () {
+    Route::get('/', ShowDashboard::class)
         ->name('dashboard');
 
-    Route::get('/dashboard/profile', ShowProfile::class)
-        ->name('dashboard.profile');
+    Route::name('dashboard.')->group(function () {
+        Route::get('/profile', ShowProfile::class)
+            ->name('profile');
 
-    Route::get('/dashboard/donations', DonationsOverview::class)
-        ->name('dashboard.donations');
+        Route::get('/profile/edit', ShowProfile::class)
+            ->name('profile.edit');
 
-    Route::view('/dashboard/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
+        Route::get('/donations', DonationsOverview::class)
+            ->name('donations');
+
+        Route::get('/donations/{retryDonation}/retry', DonationsOverview::class)
+            ->whereNumber('retryDonation')
+            ->name('donations.retry');
+
+        Route::get('/donations/{donation}', ShowDonation::class)
+            ->whereNumber('donation')
+            ->name('donations.show');
+    });
+
+    Route::view('/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
         ->name('monthly-donations');
 });

@@ -56,9 +56,10 @@
 .danger-button {
     @include mixins.button(
         var(--error-background),
-        var(--text),
-        $hover-background: var(--error-background),
-        $hover-border: var(--error-border)
+        var(--error-text),
+        $border: var(--error-border),
+        $hover-background: color-mix(in srgb, var(--error-border) 18%, var(--error-background)),
+        $hover-border: color-mix(in srgb, var(--error-text) 15%, var(--error-border))
     );
 }
 

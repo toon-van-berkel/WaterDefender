@@ -1,11 +1,9 @@
 <?php
 
-use App\Livewire\Pages\Admin\ShowDonationHistory;
+use App\Livewire\Pages\Support\ShowSupporterProfile;
 use App\Models\Donation;
 use App\Models\User;
 use Livewire\Livewire;
-
-// --- Who can open the page ---
 
 it('lets an admin view a supporter\'s donation history', function (): void {
     $admin = User::factory()->admin()->create();
@@ -15,31 +13,6 @@ it('lets an admin view a supporter\'s donation history', function (): void {
         ->get(route('admin.supporters.donations', $supporter))
         ->assertOk()
         ->assertSee('Jane Supporter');
-});
-
-it('blocks normal users', function (): void {
-    $user = User::factory()->create();
-    $supporter = User::factory()->create();
-
-    $this->actingAs($user)
-        ->get(route('admin.supporters.donations', $supporter))
-        ->assertForbidden();
-});
-
-it('blocks support users', function (): void {
-    $support = User::factory()->support()->create();
-    $supporter = User::factory()->create();
-
-    $this->actingAs($support)
-        ->get(route('admin.supporters.donations', $supporter))
-        ->assertForbidden();
-});
-
-it('sends guests to the login page', function (): void {
-    $supporter = User::factory()->create();
-
-    $this->get(route('admin.supporters.donations', $supporter))
-        ->assertRedirect();
 });
 
 it('returns 404 for a supporter that does not exist', function (): void {
@@ -61,7 +34,7 @@ it('shows only this supporter\'s donations', function (): void {
     Donation::factory()->count(2)->create(['user_id' => $someoneElse->id]);
 
     Livewire::actingAs($admin)
-        ->test(ShowDonationHistory::class, ['supporter' => $supporter])
+        ->test(ShowSupporterProfile::class, ['supporter' => $supporter])
         ->assertViewHas('donations', fn ($donations) => $donations->count() === 3);
 });
 

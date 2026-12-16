@@ -21,7 +21,7 @@ class DonationResultController extends Controller
 
         $checkout = PendingCheckout::query()
             ->where('stripe_checkout_session_id', $sessionId)
-            ->where('user_id', auth()->id())
+            ->where('user_id', auth()->user()?->getAuthIdentifier())
             ->firstOrFail();
 
         $unavailable = false;

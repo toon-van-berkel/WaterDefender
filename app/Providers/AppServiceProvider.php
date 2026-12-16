@@ -101,8 +101,5 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('access-support', fn (User $user): bool => in_array($user->roles, [Role::Support, Role::Admin], true)
         );
-
-        Gate::define('view-donation-history', fn (User $user): bool => $user->roles === Role::Admin);
-
     }
 }

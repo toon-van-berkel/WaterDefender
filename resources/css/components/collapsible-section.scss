@@ -7,6 +7,12 @@
         border-top: var(--border-width-sm) solid var(--text-dark);
         text-align: left;
         font-weight: var(--font-weight-medium);
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
 
         svg {
             transform: rotate(90deg);
@@ -15,15 +21,17 @@
     }
 
     &__content {
-        max-height: 0;
-        overflow: hidden;
+        display: none;
+        grid-template-rows: 0fr;
+        overflow: clip;
         opacity: 0;
         transition:
-            max-height var(--transition-normal),
+            grid-template-rows var(--transition-normal),
             opacity var(--transition-fast);
 
         &--expanded {
-            max-height: 50rem;
+            display: grid;
+            grid-template-rows: 1fr;
             opacity: 1;
 
             .collapsible-section__content-inner {
@@ -35,6 +43,8 @@
 
     &__content-inner {
         @include mixins.grid($gap: var(--gap-md));
+        min-height: 0;
+        overflow: clip;
         padding-block: var(--spacing-xs) var(--spacing-md);
         opacity: 0;
         transform: translateY(-0.75rem);
@@ -43,7 +53,8 @@
             transform var(--transition-normal);
     }
 
-    &:has(&__trigger[aria-expanded='true']) &__trigger svg {
+    &:has(> &__trigger[aria-expanded='true']) > &__trigger svg,
+    &[open] > &__trigger svg {
         transform: rotate(-90deg);
     }
 

@@ -5,6 +5,7 @@ use App\Models\RecurringDonation;
 use App\Services\Donations\ExpiredCheckoutCleanup;
 use App\Services\Stripe\StripePaymentService;
 use Stripe\Checkout\Session;
+use Tests\Support\StripeCheckoutFixtures;
 
 function cleanupPending(): PendingCheckout
 {
@@ -23,11 +24,8 @@ function cleanupPending(): PendingCheckout
 
 function cleanupSession(PendingCheckout $checkout, string $status, string $paymentStatus, ?string $intentStatus): Session
 {
-    return Session::constructFrom([
+    return StripeCheckoutFixtures::createStripeCheckoutSession([
         'id' => $checkout->stripe_checkout_session_id,
-        'object' => 'checkout.session',
-        'mode' => 'payment',
-        'currency' => 'eur',
         'amount_total' => 1000,
         'status' => $status,
         'payment_status' => $paymentStatus,
@@ -114,11 +112,9 @@ it('marks a recurring donation incomplete when its expired Checkout is purged', 
         'stripe_checkout_session_id' => 'cs_test_monthly_expired',
     ]);
     $checkout->forceFill(['created_at' => now()->subDays(8)])->save();
-    $session = Session::constructFrom([
+    $session = StripeCheckoutFixtures::createStripeCheckoutSession([
         'id' => $checkout->stripe_checkout_session_id,
-        'object' => 'checkout.session',
         'mode' => 'subscription',
-        'currency' => 'eur',
         'amount_total' => 1000,
         'status' => 'expired',
         'payment_status' => 'unpaid',

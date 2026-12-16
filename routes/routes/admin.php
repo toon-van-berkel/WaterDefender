@@ -2,17 +2,21 @@
 
 use App\Livewire\Pages\Admin\ActivityIndex;
 use App\Livewire\Pages\Admin\ShowAdmin;
-use App\Livewire\Pages\Admin\ShowDonationHistory;
+use App\Livewire\Pages\Support\ShowSupporterProfile;
+use App\Livewire\UserDirectory;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'role:2'])->group(function () {
-    Route::get('/admin/activity', ActivityIndex::class)
-        ->name('admin.activity');
+Route::middleware(['auth', 'role:2'])->prefix('dashboard/admin')->name('admin.')->group(function () {
+    Route::get('/activity', ActivityIndex::class)
+        ->name('activity');
 
-    Route::livewire('/admin', ShowAdmin::class)
-        ->name('admin.show');
+    Route::livewire('/', ShowAdmin::class)
+        ->name('show');
 
-    Route::livewire('/admin/supporters/{supporter}/donations', ShowDonationHistory::class)
+    Route::livewire('/users', UserDirectory::class)
+        ->name('users');
+
+    Route::livewire('/supporters/{supporter}/donations', ShowSupporterProfile::class)
         ->withTrashed()
-        ->name('admin.supporters.donations');
+        ->name('supporters.donations');
 });

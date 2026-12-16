@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Stripe\Checkout\Session;
 
 /**
  * @property string $id
@@ -37,11 +38,25 @@ use Illuminate\Support\Carbon;
     'stripe_checkout_session_id',
     'completed_at',
     'snapshot_purged_at',
+    'monthly_consented_at',
+    'monthly_consent_version',
 ])]
 #[Hidden(['snapshot', 'checkout_scope'])]
 class PendingCheckout extends Model
 {
     use HasUuids;
+
+    public function matchesSession(Session $session): bool
+    {
+        $metadata = $session->metadata?->toArray() ?? [];
+
+        return $this->stripe_checkout_session_id === $session->id
+            && ($metadata['flow'] ?? null) === 'waterdefender_donation_v1'
+            && ($metadata['pending_checkout_id'] ?? null) === $this->id
+            && $session->mode === ($this->frequency === 'monthly' ? 'subscription' : 'payment')
+            && $session->amount_total === $this->amount_in_cents
+            && strtoupper((string) $session->currency) === $this->currency;
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
@@ -63,6 +78,7 @@ class PendingCheckout extends Model
             'snapshot' => 'encrypted:array',
             'completed_at' => 'datetime',
             'snapshot_purged_at' => 'datetime',
+            'monthly_consented_at' => 'datetime',
         ];
     }
 }

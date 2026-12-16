@@ -42,3 +42,5 @@ yarn-error.log
 getByName(logout))
 vite.config.local.js
 /.ai
+.env.dev
+.env.main

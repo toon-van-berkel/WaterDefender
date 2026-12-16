@@ -1,0 +1,47 @@
+@use '../mixins' as mixins;
+
+.faq-item {
+    border-bottom: var(--border-width-sm) solid var(--border-light);
+
+    &__question {
+        @include mixins.flex($align: center, $justify: space-between, $gap: var(--spacing-md));
+        padding-block: var(--spacing-lg);
+        color: var(--brand-dark);
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:focus-visible {
+            @include mixins.focus-ring($color: var(--brand-dark), $width: var(--border-width-md), $offset: 2px);
+        }
+    }
+
+    &__indicator {
+        flex: 0 0 auto;
+        font-size: var(--font-size-xl);
+        font-weight: var(--font-weight-normal);
+        line-height: 1;
+        transition: transform var(--transition-fast);
+    }
+
+    &[open] &__indicator {
+        transform: rotate(45deg);
+    }
+
+    &__answer {
+        padding: 0 0 var(--spacing-lg);
+        color: var(--brand-dark);
+        line-height: var(--line-height-relaxed);
+    }
+
+    @include mixins.reduced-motion {
+        &__indicator {
+            transition: none;
+        }
+    }
+}

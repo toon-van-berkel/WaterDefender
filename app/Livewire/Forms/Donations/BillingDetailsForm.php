@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms\Donations;
 
 use App\Models\User;
+use App\Services\Donations\DonationDraftService;
 use Livewire\Form;
 
 class BillingDetailsForm extends Form
@@ -41,8 +42,7 @@ class BillingDetailsForm extends Form
             'residentialPostalCode' => 'residential_postal_code',
             'residentialCity' => 'place_of_residence',
         ] as $field => $column) {
-            if (! array_key_exists($field, $draft)
-                || (($draft[$field] ?? '') === '' && ! in_array($field, $edited, true))) {
+            if (! DonationDraftService::hasFieldValue($draft, $edited, $field)) {
                 $profile[$field] = (string) $user->getAttribute($column);
             }
         }

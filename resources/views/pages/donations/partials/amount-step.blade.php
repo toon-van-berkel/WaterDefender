@@ -1,5 +1,6 @@
 <section
     class="multi-step__slide"
+    wire:key="donation-step-amount"
     x-data
     aria-labelledby="donation-step-title"
     aria-hidden="{{ $step === 1 ? 'false' : 'true' }}"

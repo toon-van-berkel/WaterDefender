@@ -23,7 +23,7 @@
         id="support-chat-dialog"
         closedby="any"
         x-on:toggle="$nextTick(() => ($refs.messages.scrollTop = $refs.messages.scrollHeight))"
-        class="support-chat__dialog"
+        class="popup support-chat__dialog"
         aria-labelledby="support-chat-title"
     >
         <div class="support-chat__layout">
@@ -38,7 +38,7 @@
                 </button>
                 <h3 id="support-chat-title" class="support-chat__title">Support</h3>
                 <button
-                    class="support-chat__close"
+                    class="support-chat__button support-chat__close"
                     type="button"
                     popovertarget="support-chat-dialog"
                     popovertargetaction="hide"

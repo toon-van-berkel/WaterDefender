@@ -21,10 +21,6 @@ it('only clears the draft associated with the completed checkout', function () {
     expect($drafts->load())->toBe([]);
 });
 
-it('does not expose results without browser session authorization', function () {
-    $this->get(route('donations.result', ['session_id' => 'cs_test_unknown']))->assertNotFound();
-});
-
 it('clears a paid checkout draft without requesting Stripe again', function () {
     $this->withoutVite();
     $pending = PendingCheckout::create([

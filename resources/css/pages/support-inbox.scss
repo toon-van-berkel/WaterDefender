@@ -464,6 +464,18 @@
         border-top: 1px solid #dce7ea;
     }
 
+    &__reply-label {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        align-items: center;
+        gap: var(--spacing-sm);
+
+        input {
+            flex: 1;
+        }
+    }
+
     &__form input {
         width: 100%;
         resize: none;
@@ -496,11 +508,6 @@
         font-weight: var(--font-weight-bold);
     }
 
-    &__error {
-        color: #b42318;
-        font-size: var(--font-size-xs);
-    }
-
     &__select-conversation {
         display: grid;
         flex: 1;
@@ -516,73 +523,6 @@
         p {
             margin-top: var(--spacing-xs);
         }
-    }
-
-    &__modal {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        display: grid;
-        place-items: center;
-    }
-
-    &__modal-backdrop {
-        position: absolute;
-        inset: 0;
-        border: 0;
-        background: rgb(0 30 48 / 65%);
-    }
-
-    &__modal-panel {
-        position: relative;
-        z-index: 1;
-        width: min(520px, calc(100vw - 2rem));
-        padding: var(--spacing-lg);
-        border-radius: var(--radius-lg);
-        background: var(--surface-light);
-        box-shadow: var(--shadow-xl);
-
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: var(--spacing-md);
-
-            h2 {
-                margin: 0;
-            }
-
-            button {
-                border: 0;
-                background: transparent;
-            }
-        }
-
-        label {
-            display: grid;
-            gap: var(--spacing-xs);
-            margin-top: var(--spacing-md);
-            color: var(--brand-dark);
-            font-size: var(--font-size-sm);
-            font-weight: var(--font-weight-semibold);
-        }
-
-        input,
-        textarea {
-            width: 100%;
-            padding: var(--spacing-sm) var(--spacing-md);
-            border: 1px solid #d7e3e7;
-            border-radius: var(--radius-sm);
-            color: var(--brand-dark);
-        }
-    }
-
-    &__modal-actions button {
-        min-height: 42px;
-        padding-inline: var(--spacing-md);
-        border: 1px solid #d7e3e7;
-        border-radius: var(--radius-sm);
-        background: var(--surface-light);
     }
 
     @media (max-width: 1180px) {

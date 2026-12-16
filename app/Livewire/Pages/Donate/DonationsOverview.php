@@ -2,8 +2,14 @@
 
 namespace App\Livewire\Pages\Donate;
 
+use App\Exceptions\DonationCheckoutBlocked;
+use App\Livewire\Concerns\ProtectsAuthenticatedState;
+use App\Livewire\Forms\Donations\DonationAmountForm;
 use App\Models\Donation;
+use App\Models\RecurringDonation;
 use App\Models\User;
+use App\Services\Donations\DonationCheckoutService;
+use App\Services\Donations\DonationDraftService;
 use App\Services\StripeRecurringDonationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -18,10 +24,25 @@ use Throwable;
 #[Layout('layouts.dashboard'), Title('My Donations')]
 class DonationsOverview extends Component
 {
-    public float $monthlyAmount = 0;
+    use ProtectsAuthenticatedState;
 
-    /** @var array<int, array{id: int, amount: string, status: string, paused: bool, canceled: bool, manageable: bool}> */
-    public array $recurringDonations = [];
+    public bool $showHistorical = false;
+
+    #[Locked]
+    public ?int $changingDonation = null;
+
+    #[Locked]
+    public ?int $stoppingDonation = null;
+
+    #[Locked]
+    public ?int $pausingDonation = null;
+
+    #[Locked]
+    public ?int $retryingDonation = null;
+
+    public bool $retryConsent = false;
+
+    public bool $paymentDetailsConsent = false;
 
     /** @var array<int, string> */
     public array $amountChanges = [];
@@ -36,19 +57,13 @@ class DonationsOverview extends Component
 
     public ?string $paymentDetailsMessage = null;
 
-    /**
-     * @var array<int, array{
-     *     id: int,
-     *     date: string,
-     *     amount: float|string,
-     *     type: string
-     * }>
-     */
-    public array $donations = [];
-
-    public function mount(): void
+    public function mount(?int $retryDonation = null): void
     {
-        $this->loadDonations();
+
+        if ($retryDonation !== null) {
+            $this->manageableDonation($retryDonation, 'retry');
+            $this->retryingDonation = $retryDonation;
+        }
 
         $sessionId = request()->query('payment_setup');
         if (is_string($sessionId) && str_starts_with($sessionId, 'cs_')) {
@@ -72,7 +87,8 @@ class DonationsOverview extends Component
         $this->paymentDetailsMessage = session('payment_details_message');
     }
 
-    public function loadDonations(): void
+    /** @return array<int, array{id: int, date: string, amount: float|string, type: string}> */
+    private function ownDonations(): array
     {
         $user = auth()->user();
 
@@ -80,22 +96,7 @@ class DonationsOverview extends Component
             abort(403);
         }
 
-        $recurring = $user->recurringDonations()->latest('id')->get();
-        $this->recurringDonations = $recurring->map(fn ($donation) => [
-            'id' => $donation->id,
-            'amount' => (string) $donation->amount,
-            'status' => $donation->status,
-            'paused' => $donation->paused_at !== null,
-            'canceled' => in_array($donation->status, ['canceled', 'incomplete_expired'], true),
-            'manageable' => $donation->stripe_subscription_id !== null && ! in_array($donation->status, ['canceled', 'incomplete_expired'], true),
-        ])->all();
-        $this->amountChanges = $recurring->mapWithKeys(fn ($donation) => [$donation->id => (string) $donation->amount])->all();
-        $this->monthlyAmount = (float) $recurring
-            ->where('status', 'active')
-            ->whereNull('paused_at')
-            ->sum('amount');
-
-        $this->donations = $user->donations()
+        return $user->donations()
             ->latest('created_at')
             ->get()
             ->map(fn (Donation $donation) => [
@@ -107,49 +108,155 @@ class DonationsOverview extends Component
             ->toArray();
     }
 
+    public function changeDonation(int $id): void
+    {
+        $donation = $this->manageableDonation($id, 'change');
+        $this->amountChanges = [$id => (string) $donation->amount];
+        $this->changingDonation = $id;
+        $this->stoppingDonation = null;
+        $this->pausingDonation = null;
+        $this->donationActionError = null;
+    }
+
+    public function closeChange(): void
+    {
+        $this->changingDonation = null;
+        $this->resetValidation();
+    }
+
+    public function stopDonation(int $id): void
+    {
+        $this->manageableDonation($id, 'stop');
+        $this->stoppingDonation = $id;
+        $this->changingDonation = null;
+        $this->pausingDonation = null;
+        $this->donationActionError = null;
+    }
+
+    public function closeStop(): void
+    {
+        $this->stoppingDonation = null;
+    }
+
+    public function requestPause(int $id): void
+    {
+        $this->manageableDonation($id, 'pause');
+        $this->pausingDonation = $id;
+        $this->stoppingDonation = null;
+        $this->changingDonation = null;
+        $this->donationActionError = null;
+    }
+
+    public function closePause(): void
+    {
+        $this->pausingDonation = null;
+    }
+
+    public function retryDonation(int $id): void
+    {
+        $this->manageableDonation($id, 'retry');
+        $this->redirectRoute('dashboard.donations.retry', ['retryDonation' => $id], navigate: true);
+    }
+
+    /** @return array{clientSecret: string, name: string, email: string, country: string}|null */
+    public function donate(DonationCheckoutService $checkout, DonationDraftService $drafts): ?array
+    {
+        abort_if($this->retryingDonation === null, 404);
+        $donation = $this->manageableDonation($this->retryingDonation, 'retry');
+
+        try {
+            if (! $this->retryConsent) {
+                throw new DonationCheckoutBlocked('Authorise the monthly direct debit before retrying.');
+            }
+
+            $user = $this->authenticatedDonor();
+            $session = $checkout->resumeMonthly($donation, $user, $this->retryConsent);
+            $drafts->allowResult($session->id);
+            $snapshot = $donation->pendingCheckout->snapshot;
+
+            return [
+                'clientSecret' => $session->client_secret,
+                'name' => trim(($snapshot['donor_first_name'] ?? '').' '.($snapshot['donor_last_name'] ?? '')) ?: $user->name,
+                'email' => $snapshot['donor_email'] ?? $user->email,
+                'country' => $snapshot['donor_country'] ?? 'NL',
+            ];
+        } catch (DonationCheckoutBlocked $exception) {
+            $this->donationActionError = $exception->getMessage();
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->donationActionError = 'Unable to resume payment. Please try again or contact support.';
+        }
+
+        return null;
+    }
+
+    public function closeDonationRetry(): void
+    {
+        $this->redirectRoute('dashboard.donations', navigate: true);
+    }
+
     public function saveAmount(int $id, StripeRecurringDonationService $subscriptions): void
     {
+        $this->manageableDonation($id, 'change');
         $field = 'amountChanges.'.$id;
         $validated = $this->validate([
-            $field => ['required', 'numeric', 'decimal:0,2', 'min:1', 'max:999999.99'],
+            $field => DonationAmountForm::amountRules(),
         ]);
 
-        $this->performDonationAction(fn (User $user) => $subscriptions->updateAmount($user, $id, (int) round((float) $validated['amountChanges'][$id] * 100)));
+        if ($this->performDonationAction(fn (User $user) => $subscriptions->updateAmount($user, $id, (int) round((float) $validated['amountChanges'][$id] * 100)))) {
+            $this->closeChange();
+        }
     }
 
     public function pauseDonation(int $id, StripeRecurringDonationService $subscriptions): void
     {
-        $this->performDonationAction(fn (User $user) => $subscriptions->pause($user, $id));
+        $this->manageableDonation($id, 'pause');
+        if ($this->performDonationAction(fn (User $user) => $subscriptions->pause($user, $id))) {
+            $this->closeStop();
+            $this->closePause();
+        }
     }
 
     public function resumeDonation(int $id, StripeRecurringDonationService $subscriptions): void
     {
+        $this->manageableDonation($id, 'resume');
         $this->performDonationAction(fn (User $user) => $subscriptions->resume($user, $id));
     }
 
     public function cancelDonation(int $id, StripeRecurringDonationService $subscriptions): void
     {
-        $this->performDonationAction(fn (User $user) => $subscriptions->cancel($user, $id));
+        $this->manageableDonation($id, 'stop');
+        if ($this->performDonationAction(fn (User $user) => $subscriptions->cancel($user, $id))) {
+            $this->closeStop();
+        }
     }
 
     public function updatePaymentDetails(int $id): void
     {
-        $recurring = $this->authenticatedDonor()->recurringDonations()->findOrFail($id);
-        abort_unless($recurring->stripe_subscription_id !== null && ! in_array($recurring->status, ['canceled', 'incomplete_expired'], true), 404);
+        $this->manageableDonation($id, 'change');
         $this->donationActionError = null;
         $this->paymentDetailsMessage = null;
         $this->paymentDetailsFor = $id;
+        $this->paymentDetailsConsent = false;
     }
 
-    public function startPaymentDetails(StripeRecurringDonationService $subscriptions): ?string
+    /** @return array{clientSecret: string, name: string, email: string, country: string|null}|null */
+    public function startPaymentDetails(StripeRecurringDonationService $subscriptions): ?array
     {
         abort_if($this->paymentDetailsFor === null, 404);
+        $this->validate(['paymentDetailsConsent' => ['accepted']]);
 
         try {
-            $session = $subscriptions->createPaymentDetailsSetup($this->authenticatedDonor(), $this->paymentDetailsFor);
+            $user = $this->authenticatedDonor();
+            $session = $subscriptions->createPaymentDetailsSetup($user, $this->paymentDetailsFor);
             $this->paymentSetupSessionId = $session->id;
 
-            return $session->client_secret;
+            return [
+                'clientSecret' => $session->client_secret,
+                'name' => $user->name,
+                'email' => $user->email,
+                'country' => $user->country ? strtoupper($user->country) : null,
+            ];
         } catch (HttpExceptionInterface|ModelNotFoundException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
@@ -177,6 +284,7 @@ class DonationsOverview extends Component
 
         $this->paymentDetailsFor = null;
         $this->paymentSetupSessionId = null;
+        $this->paymentDetailsConsent = false;
         $this->donationActionError = null;
     }
 
@@ -196,6 +304,7 @@ class DonationsOverview extends Component
             : 'Your payment details are being verified. Please check again shortly.';
         $this->paymentDetailsFor = null;
         $this->paymentSetupSessionId = null;
+        $this->paymentDetailsConsent = false;
     }
 
     private function authenticatedDonor(): User
@@ -206,19 +315,23 @@ class DonationsOverview extends Component
         return $user;
     }
 
-    private function reloadDonations(): void
+    private function manageableDonation(int $id, string $action): RecurringDonation
     {
-        $this->loadDonations();
+        $donation = $this->authenticatedDonor()->recurringDonations()->findOrFail($id);
+        abort_unless(in_array($action, $donation->managementActions(), true), 404);
+
+        return $donation;
     }
 
     /** @param callable(User): void $action */
-    private function performDonationAction(callable $action): void
+    private function performDonationAction(callable $action): bool
     {
         $this->donationActionError = null;
 
         try {
             $action($this->authenticatedDonor());
-            $this->reloadDonations();
+
+            return true;
         } catch (ApiErrorException $exception) {
             report($exception);
             $this->donationActionError = 'Unable to update your monthly donation. Please try again or contact support.';
@@ -228,13 +341,24 @@ class DonationsOverview extends Component
             throw $exception;
         } catch (Throwable $exception) {
             report($exception);
-            $this->reloadDonations();
             $this->donationActionError = 'Your latest donation status is shown. If it has not changed, please try again.';
         }
+
+        return false;
     }
 
     public function render(): View
     {
-        return view('pages.donations.show');
+        $subscriptions = $this->authenticatedDonor()->recurringDonations()
+            ->with('pendingCheckout')->latest('id')->get()->sortBy(fn (RecurringDonation $donation) => $donation->statusPriority());
+        $active = $subscriptions->filter(fn (RecurringDonation $donation) => $donation->managementStatus() === 'active');
+
+        return view('pages.donations.show', [
+            'donations' => $this->ownDonations(),
+            'subscriptions' => $subscriptions,
+            'activeCount' => $active->count(),
+            'monthlyAmount' => $active->sum(fn (RecurringDonation $donation) => (int) round((float) $donation->amount * 100)) / 100,
+            'historicalCount' => $subscriptions->filter(fn (RecurringDonation $donation) => $donation->isHistorical())->count(),
+        ]);
     }
 }

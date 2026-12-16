@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Admin;
 
+use App\Livewire\Concerns\ProtectsAuthenticatedState;
 use App\Models\ActivityLog;
 use App\Models\Donation;
 use App\Models\User;
@@ -18,6 +19,13 @@ use Livewire\WithPagination;
 #[Layout('layouts.dashboard'), Title('Activity')]
 class ActivityIndex extends Component
 {
+    use ProtectsAuthenticatedState;
+
+    protected function requiredAbility(): ?string
+    {
+        return 'manage-support-roles';
+    }
+
     use WithPagination;
 
     public string $search = '';

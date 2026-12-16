@@ -1,4 +1,4 @@
-@props(['image' => asset('background-profile.jpg'), 'imageSide' => 'left'])
+@props(['image' => asset('images/sailcom-sail-boat.webp'), 'imageSide' => 'left'])
 
 @php
     $imageSide = in_array($imageSide, ['left', 'right'], true) ? $imageSide : 'left';
