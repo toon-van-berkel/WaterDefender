@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Enums\Role;
+use App\Models\Donation;
 use App\Models\PendingCheckout;
 use App\Models\User;
 use App\Services\Donations\DonationDraftService;
@@ -27,14 +28,19 @@ class RouteAccess
             'register.show' => [200, 302, 302, 302],
             'dashboard' => [302, 200, 200, 200],
             'dashboard.profile' => [302, 200, 200, 200],
+            'dashboard.profile.edit' => [302, 200, 200, 200],
             'dashboard.donations' => [302, 200, 200, 200],
+            'dashboard.donations.show' => [302, 200, 200, 200],
+            'dashboard.donations.retry' => [302, 404, 404, 404],
             'monthly-donations' => [302, 200, 200, 200],
             'logout.show' => [302, 200, 200, 200],
             'support.inbox' => [302, 403, 200, 200],
             'supporter.search' => [302, 403, 200, 200],
             'supporter.profile' => [302, 403, 200, 200],
+            'supporter.activity' => [302, 403, 200, 200],
             'admin.show' => [302, 403, 403, 200],
             'admin.activity' => [302, 403, 403, 200],
+            'admin.users' => [302, 403, 403, 200],
             'admin.supporters.donations' => [302, 403, 403, 200],
             'guest.activate.show' => [200, 302, 302, 302],
             'donations.result' => [200, 200, 200, 200],
@@ -107,7 +113,11 @@ class RouteAccess
         }
 
         $parameters = match ($name) {
-            'supporter.profile', 'admin.supporters.donations' => ['supporter' => User::factory()->create()],
+            'supporter.profile', 'supporter.activity', 'admin.supporters.donations' => ['supporter' => User::factory()->create()],
+            'dashboard.donations.show' => ['donation' => isset($user)
+                ? Donation::factory()->create(['user_id' => $user->id])
+                : 999999],
+            'dashboard.donations.retry' => ['retryDonation' => 999999],
             default => [],
         };
 

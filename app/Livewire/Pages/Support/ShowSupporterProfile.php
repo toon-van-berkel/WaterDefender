@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Pages\Support;
 
-use App\Enums\Role;
 use App\Livewire\Concerns\ProtectsAuthenticatedState;
 use App\Models\ActivityLog;
 use App\Models\User;
@@ -10,7 +9,6 @@ use App\Support\ActivityPresenter;
 use App\Support\DonationCountries;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -23,7 +21,7 @@ class ShowSupporterProfile extends Component
 
     protected function requiredAbility(): ?string
     {
-        return 'view-donation-history';
+        return 'access-support';
     }
 
     use WithPagination;
@@ -72,11 +70,6 @@ class ShowSupporterProfile extends Component
 
     private function authorizeSupporterAccess(): void
     {
-        Gate::authorize('view-donation-history');
-
-        abort_if(
-            auth()->user()?->roles === Role::Support && $this->supporter->roles === Role::Admin,
-            404,
-        );
+        $this->authorize('viewDonationHistory', $this->supporter);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\Pages\Admin\ShowDonationHistory;
+use App\Livewire\Pages\Support\ShowSupporterProfile;
 use App\Models\Donation;
 use App\Models\User;
 use Livewire\Livewire;
@@ -34,7 +34,7 @@ it('shows only this supporter\'s donations', function (): void {
     Donation::factory()->count(2)->create(['user_id' => $someoneElse->id]);
 
     Livewire::actingAs($admin)
-        ->test(ShowDonationHistory::class, ['supporter' => $supporter])
+        ->test(ShowSupporterProfile::class, ['supporter' => $supporter])
         ->assertViewHas('donations', fn ($donations) => $donations->count() === 3);
 });
 

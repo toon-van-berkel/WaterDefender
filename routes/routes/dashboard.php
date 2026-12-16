@@ -6,27 +6,29 @@ use App\Livewire\Pages\Donate\ShowDonation;
 use App\Livewire\Pages\Profile\ShowProfile;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', ShowDashboard::class)
+Route::middleware('auth')->prefix('dashboard')->group(function () {
+    Route::get('/', ShowDashboard::class)
         ->name('dashboard');
 
-    Route::get('/dashboard/profile', ShowProfile::class)
-        ->name('dashboard.profile');
+    Route::name('dashboard.')->group(function () {
+        Route::get('/profile', ShowProfile::class)
+            ->name('profile');
 
-    Route::get('/dashboard/profile/edit', ShowProfile::class)
-        ->name('dashboard.profile.edit');
+        Route::get('/profile/edit', ShowProfile::class)
+            ->name('profile.edit');
 
-    Route::get('/dashboard/donations', DonationsOverview::class)
-        ->name('dashboard.donations');
+        Route::get('/donations', DonationsOverview::class)
+            ->name('donations');
 
-    Route::get('/dashboard/donations/{retryDonation}/retry', DonationsOverview::class)
-        ->whereNumber('retryDonation')
-        ->name('dashboard.donations.retry');
+        Route::get('/donations/{retryDonation}/retry', DonationsOverview::class)
+            ->whereNumber('retryDonation')
+            ->name('donations.retry');
 
-    Route::get('/dashboard/donations/{donation}', ShowDonation::class)
-        ->whereNumber('donation')
-        ->name('dashboard.donations.show');
+        Route::get('/donations/{donation}', ShowDonation::class)
+            ->whereNumber('donation')
+            ->name('donations.show');
+    });
 
-    Route::view('/dashboard/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
+    Route::view('/monthly-donations', 'pages.information', ['title' => 'Managing and Cancelling Monthly Donations'])
         ->name('monthly-donations');
 });

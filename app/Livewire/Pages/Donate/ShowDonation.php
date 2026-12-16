@@ -27,7 +27,7 @@ class ShowDonation extends Component
     private function ownedDonation(): Donation
     {
         $donation = Donation::findOrFail($this->donationId);
-        abort_unless($donation->user_id !== null && (int) $donation->user_id === (int) auth()->id(), 403);
+        $this->authorize('view', $donation);
 
         return $donation;
     }

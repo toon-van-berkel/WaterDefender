@@ -12,11 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Layout('layouts.dashboard'), Title('Users')]
+#[Layout('layouts.dashboard')]
 class UserDirectory extends Component
 {
     use ProtectsAuthenticatedState;
@@ -66,7 +65,7 @@ class UserDirectory extends Component
 
         DB::transaction(function () use ($userId, $newRole): void {
             $user = User::query()->lockForUpdate()->findOrFail($userId);
-            abort_if($user->roles === Role::Admin || $user->is_guest || $user->id === auth()->id(), 403);
+            $this->authorize('changeRole', $user);
             if ($user->roles === $newRole) {
                 return;
             }
@@ -81,7 +80,7 @@ class UserDirectory extends Component
     {
         Gate::authorize('manage-support-roles');
         $user = User::findOrFail($userId);
-        abort_if($user->id === auth()->id(), 403);
+        $this->authorize('disable', $user);
         $this->disablingUserId = $user->id;
     }
 
@@ -97,7 +96,7 @@ class UserDirectory extends Component
 
         DB::transaction(function (): void {
             $user = User::query()->lockForUpdate()->findOrFail($this->disablingUserId);
-            abort_if($user->id === auth()->id(), 403);
+            $this->authorize('disable', $user);
             $user->remember_token = null;
             $user->save();
             $user->delete();
@@ -130,6 +129,6 @@ class UserDirectory extends Component
                 fn (Role $role): bool => $this->manage || ! in_array($role, [Role::Support, Role::Admin], true),
             )),
             'disablingUser' => $this->disablingUserId === null ? null : User::find($this->disablingUserId),
-        ]);
+        ])->title($this->manage ? 'Manage users' : 'Search Supporters');
     }
 }
