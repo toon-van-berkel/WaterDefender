@@ -36,9 +36,11 @@
                     type="text"
                     autocomplete="organization"
                     @if ($donor->donorType === 'business') required @endif
+                    aria-invalid="{{ $errors->has('donor.companyName') ? 'true' : 'false' }}"
+                    @if ($errors->has('donor.companyName')) aria-describedby="companyName-error" @endif
                 />
                 @error('donor.companyName')
-                    <p class="form-error" role="alert">{{ $message }}</p>
+                    <p id="companyName-error" class="form-error" role="alert">{{ $message }}</p>
                 @enderror
             </div>
         </div>
@@ -55,9 +57,10 @@
                 required
                 maxlength="100"
                 aria-invalid="{{ $errors->has('donor.firstName') ? 'true' : 'false' }}"
+                @if ($errors->has('donor.firstName')) aria-describedby="firstName-error" @endif
             />
             @error('donor.firstName')
-                <p class="form-error" role="alert">{{ $message }}</p>
+                <p id="firstName-error" class="form-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
         <div class="donation-widget__field">
@@ -71,9 +74,10 @@
                 required
                 maxlength="100"
                 aria-invalid="{{ $errors->has('donor.lastName') ? 'true' : 'false' }}"
+                @if ($errors->has('donor.lastName')) aria-describedby="lastName-error" @endif
             />
             @error('donor.lastName')
-                <p class="form-error" role="alert">{{ $message }}</p>
+                <p id="lastName-error" class="form-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -89,23 +93,27 @@
                 @if ($authenticated) readonly @endif
                 required
                 aria-invalid="{{ $errors->has('donor.email') ? 'true' : 'false' }}"
+                @if ($errors->has('donor.email')) aria-describedby="email-error" @endif
             />
             @error('donor.email')
-                <p class="form-error" role="alert">{{ $message }}</p>
+                <p id="email-error" class="form-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
         <div class="donation-widget__field">
             <label for="country">Country</label
             ><x-dropdown
+                id="country"
                 name="donor.country"
                 label="Country"
                 placeholder="Select your country"
                 :options="\App\Support\DonationCountries::options()"
                 wire:model.live.debounce.500ms="donor.country"
                 required
+                :aria-invalid="$errors->has('donor.country') ? 'true' : 'false'"
+                :aria-describedby="$errors->has('donor.country') ? 'country-error' : null"
             />
             @error('donor.country')
-                <p class="form-error" role="alert">{{ $message }}</p>
+                <p id="country-error" class="form-error" role="alert">{{ $message }}</p>
             @enderror
         </div>
     </div>

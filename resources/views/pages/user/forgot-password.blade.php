@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => 'Forgot password'])
 
 @section('content')
     <x-layouts.wave-split>

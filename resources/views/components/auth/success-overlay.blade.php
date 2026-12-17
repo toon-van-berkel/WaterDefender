@@ -10,7 +10,7 @@
     x-cloak
     class="auth-success"
     tabindex="-1"
-    x-on:cancel.prevent="null"
+    x-on:cancel.prevent="continueNavigation()"
     aria-labelledby="auth-success-heading"
     aria-describedby="auth-success-description"
 >
@@ -27,13 +27,10 @@
                 <x-icon name="check" size="28" />
             </span>
         </div>
-        <div class="auth-success__content" x-on:animationend.self="beginCountdown()">
+        <div class="auth-success__content">
             <h2 id="auth-success-heading" x-text="heading"></h2>
             <p id="auth-success-description" x-text="description"></p>
-            <p class="auth-success__countdown" aria-live="polite">
-                <span x-show="!navigating">Redirecting you to your page in <span x-text="seconds"></span>…</span>
-                <span x-show="navigating">Preparing your page…</span>
-            </p>
+            <p class="auth-success__countdown" role="status" x-show="navigating">Preparing your page…</p>
             <button
                 type="button"
                 class="main-button auth-success__continue"

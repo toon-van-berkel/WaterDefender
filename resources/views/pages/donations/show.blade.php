@@ -35,6 +35,7 @@
                     :monthly-amount="$monthlyAmount"
                     :historical-count="$historicalCount"
                     :show-historical="$showHistorical"
+                    :pause-automatic-updates="$pauseAutomaticUpdates"
                     :changing-donation="$changingDonation"
                     :stopping-donation="$stoppingDonation"
                     :pausing-donation="$pausingDonation"

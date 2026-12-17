@@ -16,17 +16,19 @@ The following aspects were tested:
 
 Identified accessibility issues were resolved and tested again. The final automated accessibility tests reported no violations.
 
+Full WCAG Level A compliance has not been independently verified.
+
 ## Usability
 
 A participant was asked to complete the following tasks:
 
-| Task | Result |
-|---|---|
-| Make a donation | Successful |
-| Create an account and log in | Successful |
-| Find a previous donation | Successful |
-| Change or cancel a monthly donation | Successful |
-| Contact support | Successful |
+| Task                                    | Result                    |
+| --------------------------------------- | ------------------------- |
+| Make a donation                         | Successful                |
+| Create an account and log in            | Successful                |
+| Find a previous donation                | Successful                |
+| Change or cancel a monthly donation     | Successful                |
+| Contact support                         | Successful                |
 | Understand the purpose of WaterDefender | Successful, with feedback |
 
 The participant indicated that the purpose of WaterDefender could be communicated more clearly on the homepage. After reading the FAQ, the purpose became considerably clearer.

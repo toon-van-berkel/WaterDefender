@@ -86,6 +86,7 @@ document.addEventListener('alpine:init', () => {
 
             const container = error.closest('.donation-widget__field, .amount-input');
             const field = container?.querySelector('input, textarea, select') || container?.querySelector('button');
+            field?.focus({ preventScroll: true });
             this.scrollAfterTransition(animated, field || error, 'nearest');
         },
 

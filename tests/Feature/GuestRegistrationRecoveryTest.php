@@ -20,7 +20,7 @@ function recoveryGuest(): User
 
 function recoveryRegistration(): array
 {
-    return ['email' => 'recovery@example.test', 'password' => 'StrongPassword123!'];
+    return ['first_name' => 'Jane', 'last_name' => 'Donor', 'email' => 'recovery@example.test', 'password' => 'StrongPassword123!'];
 }
 
 it('replaces expired and still valid links without changing donation ownership', function (bool $expired): void {

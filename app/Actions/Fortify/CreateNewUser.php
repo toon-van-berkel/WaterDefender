@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Models\User;
 use App\Services\GuestActivationService;
+use App\Support\PersonalNames;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -25,6 +26,8 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input): User
     {
         Validator::make($input, [
+            'first_name' => PersonalNames::rules(),
+            'last_name' => PersonalNames::rules(),
             'email' => [
                 'required',
                 'string',
@@ -47,7 +50,9 @@ class CreateNewUser implements CreatesNewUsers
         $user = User::firstOrCreate(
             ['email' => $email],
             [
-                'name' => $email,
+                'first_name' => trim($input['first_name']),
+                'last_name' => trim($input['last_name']),
+                'name' => PersonalNames::fullName($input['first_name'], $input['last_name']),
                 'password' => Hash::make($input['password']),
             ],
         );

@@ -44,7 +44,7 @@
         wire:model.live.debounce.750ms="amountForm.amount"
         :min="\App\Services\StripeCheckoutService::MINIMUM_AMOUNT / 100"
         aria-invalid="{{ $errors->has('amountForm.amount') ? 'true' : 'false' }}"
-        aria-describedby="amount-error"
+        :aria-describedby="$errors->has('amountForm.amount') ? 'amount-error' : null"
         required
     >
         <x-slot:currency>

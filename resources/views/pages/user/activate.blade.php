@@ -4,14 +4,13 @@
     <x-layouts.wave-split image-side="right" data-auth-transition="true">
         <section class="wave-split__content auth-page" aria-labelledby="activation-title">
             <h1 class="auth-page__title" id="activation-title">Activate your account</h1>
-            <p class="auth-page__subtitle">Choose a password to activate your WaterDefender account.</p>
+            <p class="auth-page__subtitle">Confirm your name and choose a password to activate your WaterDefender account.</p>
 
             <form method="POST" action="{{ request()->fullUrl() }}" class="auth-form">
                 @csrf
 
-                @if ($errors->hasAny(['first_name', 'last_name']))
-                    <p class="form-error" role="alert">Your account is missing a first or last name. Please contact support to activate it.</p>
-                @endif
+                <x-forms.input-field name="first_name" label="First name" autocomplete="given-name" :value="old('first_name', $firstName)" required />
+                <x-forms.input-field name="last_name" label="Last name" autocomplete="family-name" :value="old('last_name', $lastName)" required />
                 <x-forms.input-field
                     name="password"
                     label="Password"

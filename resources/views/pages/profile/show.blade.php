@@ -1,4 +1,4 @@
-<main class="profile-page" aria-labelledby="profile-title">
+<div class="profile-page">
     <header class="profile-page__header">
         @if ($editingProfile)
             <a class="auth-link" href="{{ route('dashboard.profile') }}" wire:navigate>← Back to profile</a>
@@ -125,4 +125,4 @@
             </div>
         @endif
     </form>
-</main>
+</div>

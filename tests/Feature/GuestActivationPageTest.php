@@ -5,7 +5,7 @@ use App\Models\User;
 use App\Services\GuestActivationService;
 use Illuminate\Support\Facades\URL;
 
-it('activates using the stored names without showing donation information', function () {
+it('activates with entered names without showing donation information', function () {
     $user = User::factory()->unverified()->create([
         'name' => 'Guest',
         'first_name' => null,
@@ -35,13 +35,15 @@ it('activates using the stored names without showing donation information', func
     $this->get($url)
         ->assertOk()
         ->assertSeeInOrder(['Activate your account', 'Confirm password', 'Activate account'])
-        ->assertDontSee('name="first_name"', false)
-        ->assertDontSee('name="last_name"', false)
+        ->assertSee('name="first_name"', false)
+        ->assertSee('name="last_name"', false)
         ->assertDontSee('Import donation information into my profile')
         ->assertDontSee('Review donation information')
         ->assertDontSee('Alexandra Review');
 
     $this->post($url, [
+        'first_name' => 'Jane',
+        'last_name' => 'Donor',
         'password' => 'StrongPassword123!',
         'password_confirmation' => 'DifferentPassword123!',
     ])->assertSessionHasErrors('password');
@@ -49,13 +51,15 @@ it('activates using the stored names without showing donation information', func
     expect($user->refresh()->is_guest)->toBeTrue();
 
     $this->post($url, [
+        'first_name' => 'Jane',
+        'last_name' => 'Donor',
         'password' => 'StrongPassword123!',
         'password_confirmation' => 'StrongPassword123!',
     ])->assertRedirect(route('login.show'));
 
     expect($user->refresh()->is_guest)->toBeFalse()
-        ->and($user->first_name)->toBe('Alexandra')
-        ->and($user->last_name)->toBe('Review');
+        ->and($user->first_name)->toBe('Jane')
+        ->and($user->last_name)->toBe('Donor');
 });
 
 it('requires stored names when activating without name fields', function () {

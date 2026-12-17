@@ -17,15 +17,17 @@ it('requires nonblank personal names and accepts international names', function 
     'punctuation' => ['O’Connor-Smith', true],
 ]);
 
-it('registers without collecting personal names', function (): void {
+it('registers with both personal names', function (): void {
     $user = app(CreateNewUser::class)->create([
+        'first_name' => 'Jane',
+        'last_name' => 'Doe',
         'email' => 'names@example.test',
         'password' => 'StrongPassword123!',
     ]);
 
-    expect($user->first_name)->toBeNull()
-        ->and($user->last_name)->toBeNull()
-        ->and($user->name)->toBe('names@example.test');
+    expect($user->first_name)->toBe('Jane')
+        ->and($user->last_name)->toBe('Doe')
+        ->and($user->name)->toBe('Jane Doe');
 });
 
 it('lets administrators create and edit names with authorization', function (): void {

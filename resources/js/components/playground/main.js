@@ -15,6 +15,9 @@ const resetPlaygroundUi = (element = activeElement) => {
     getPlayButton(element)?.removeAttribute('hidden');
     wrapper?.classList.remove('is-playing');
     wrapper?.querySelector('.playground-hint')?.setAttribute('hidden', '');
+    element?.setAttribute('tabindex', '-1');
+    const status = wrapper?.querySelector('[data-playground-status]');
+    if (status) status.textContent = '';
 };
 
 export async function initializePlayground(focusScene = false) {
@@ -71,6 +74,7 @@ export async function initializePlayground(focusScene = false) {
         pendingResizeObserver = null;
         playgroundInstance = buildPlayground(donatedAmount);
         activeElement = playgroundElement;
+        playgroundElement.setAttribute('tabindex', '0');
 
         if (focusScene) {
             playgroundElement.focus();
