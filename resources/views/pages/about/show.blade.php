@@ -1,4 +1,4 @@
-<main class="about">
+<div class="about">
     <x-site-hero
         class="about__hero"
         background="{{ asset('images/on-the-water-sailing-new-25.webp') }}"
@@ -41,7 +41,7 @@
                 <x-editorial-card
                     href="#how-we-work"
                     image="{{ asset('images/on-the-water-sailing-new-25.webp') }}"
-                    image-alt="Water Defender team working from a rescue boat"
+                    image-alt="Dutch flag on a boat overlooking open water"
                     title="On the water"
                     action="Our approach"
                     >We stay close to the waterways we want to protect, turning care into practical
@@ -50,7 +50,7 @@
                 <x-editorial-card
                     href="#principles-title"
                     image="{{ asset('images/on-the-water-sailing-25.webp') }}"
-                    image-alt="A group of young sailors working together on open water"
+                    image-alt="Small sailboats scattered across open water"
                     title="Our community"
                     action="People make it possible"
                     >Supporters, volunteers and people on the water make the shared effort possible.</x-editorial-card
@@ -58,7 +58,7 @@
                 <x-editorial-card
                     href="#why-title"
                     image="{{ asset('images/why-it-matters-waterfront-25.webp') }}"
-                    image-alt="Open water seen from above with a boat in the distance"
+                    image-alt="Sun setting over open water"
                     title="Why it matters"
                     action="The bigger picture"
                     >Cleaner waterways support life, communities and the future we share.</x-editorial-card
@@ -99,9 +99,22 @@
             <h2 id="join-title">Everyone is welcome on board.</h2>
             <p>You do not need to donate to be part of Water Defender. Choose how you want to get involved.</p>
             <div class="home__actions">
-                <a class="cta-button" href="{{ route('donations.create') }}" wire:navigate.hover>Support the mission</a
-                ><a class="main-button" href="{{ route('register.show') }}" wire:navigate.hover>Create an account</a>
+                @auth
+                    <a
+                        class="cta-button"
+                        href="{{ auth()->check() ? route('dashboard') : route('login.show') }}"
+                        wire:navigate.hover
+                    >
+                        My account
+                    </a>
+                @else
+                    <a class="blank-button" href="{{ route('register.show') }}" wire:navigate.hover
+                        >Create an account</a
+                    >
+
+                    <a class="cta-button" href="{{ route('login.show') }}" wire:navigate.hover>Log in</a>
+                @endauth
             </div>
         </div>
     </section>
-</main>
+</div>

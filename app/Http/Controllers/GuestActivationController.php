@@ -28,8 +28,13 @@ class GuestActivationController extends Controller
 
         // Opening the activation link must not activate the account.
         // Email security scanners may open links automatically.
+        $donation = (! $user->first_name || ! $user->last_name) ? $this->eligibleDonation($user) : null;
+
         return response()
-            ->view('pages.user.activate')
+            ->view('pages.user.activate', [
+                'firstName' => $user->first_name ?: $donation?->donor_first_name,
+                'lastName' => $user->last_name ?: $donation?->donor_last_name,
+            ])
             ->header('Cache-Control', 'no-store')
             ->header('Referrer-Policy', 'no-referrer');
     }
@@ -40,14 +45,6 @@ class GuestActivationController extends Controller
         string $emailHash,
     ): RedirectResponse {
         $this->ensureActivatable($user, $emailHash);
-
-        if (! $request->has('first_name') || ! $request->has('last_name')) {
-            $donation = (! $user->first_name || ! $user->last_name) ? $this->eligibleDonation($user) : null;
-            $request->merge([
-                'first_name' => $request->input('first_name', $user->first_name ?: $donation?->donor_first_name),
-                'last_name' => $request->input('last_name', $user->last_name ?: $donation?->donor_last_name),
-            ]);
-        }
 
         // Reuse Fortify's existing password requirements to keep
         // regular registration and guest activation consistent.

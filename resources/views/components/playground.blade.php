@@ -48,6 +48,7 @@
                         role="region"
                         tabindex="-1"
                         aria-label="Interactive playground showing illustrative bottle equivalents"
+                        aria-describedby="playground-instructions"
                         data-donated-amount="{{ $donatedAmount }}"
                         data-impact-objects="{{ json_encode($discovered) }}"
                         wire:ignore
@@ -78,7 +79,8 @@
                         </x-button>
                     </div>
                 </div>
-                <p class="playground-hint" hidden>Drag objects to move them. Hover or tap to explore. × labels show grouped objects.</p>
+                <p class="playground-hint" id="playground-instructions" hidden>Drag objects to move them. With the playground focused, use Page Up or Page Down to select an object and the arrow keys to move it. × labels show grouped objects.</p>
+                <p class="sr-only" role="status" data-playground-status></p>
                 <x-button variant="ex" size="sm" class="playground-stop" type="button" data-playground-stop>
                     Close playground
                 </x-button>

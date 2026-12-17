@@ -30,6 +30,8 @@ class DonationsOverview extends Component
 
     public bool $showHistorical = false;
 
+    public bool $pauseAutomaticUpdates = false;
+
     #[Locked]
     public ?int $changingDonation = null;
 

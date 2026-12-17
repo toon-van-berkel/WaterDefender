@@ -33,11 +33,17 @@
             <span x-show="mobileNavigationOpen" aria-hidden="true">×</span>
         </button>
 
-        <a class="navbar__brand" href="{{ route('home') }}" wire:navigate aria-label="Water Defender home">
+        <a
+            class="navbar__brand"
+            href="{{ route('home') }}"
+            wire:navigate
+            aria-label="Water Defender home"
+            :inert="mobileNavigationOpen"
+        >
             <x-svg.full-logo class="navbar__logo" aria-hidden="true" focusable="false" />
         </a>
 
-        <ul class="navbar__links">
+        <ul class="navbar__links" :inert="mobileNavigationOpen">
             @include('components.layout.public-navigation-links')
         </ul>
 
@@ -82,7 +88,7 @@
             </nav>
         </div>
 
-        <ul class="navbar__actions">
+        <ul class="navbar__actions" :inert="mobileNavigationOpen">
             <li>
                 <a class="cta-button" href="{{ route('donations.create') }}" wire:navigate.hover> Donate now </a>
             </li>

@@ -31,6 +31,7 @@ export function calculateThrowVelocity(samples) {
 export function installInteractions(engine, render, bodies) {
     const canvas = render.canvas;
     let activeDrag = null;
+    let selectedBody = null;
 
     // Convert CSS pixels to Matter.js world coordinates.
     function getPointerPosition(event) {
@@ -51,6 +52,40 @@ export function installInteractions(engine, render, bodies) {
                 }),
             );
         }
+    }
+
+    function handleKeyboard(event) {
+        const keys = ['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+        if (!keys.includes(event.key) || !bodies.length) {
+            return;
+        }
+
+        event.preventDefault();
+        const index = bodies.indexOf(selectedBody);
+        if (event.key === 'PageUp' || event.key === 'PageDown' || index === -1) {
+            const direction = event.key === 'PageUp' ? -1 : 1;
+            selectedBody = bodies[index === -1 ? 0 : (index + direction + bodies.length) % bodies.length];
+            showObjectInformation(selectedBody);
+            const status = canvas.closest('.playground-wrapper')?.querySelector('[data-playground-status]');
+            if (status) {
+                status.textContent = `Selected ${selectedBody.plugin.object.definition.name}.`;
+            }
+            return;
+        }
+
+        const offsets = {
+            ArrowUp: [0, -20],
+            ArrowDown: [0, 20],
+            ArrowLeft: [-20, 0],
+            ArrowRight: [20, 0],
+        };
+        const [x, y] = offsets[event.key];
+        const { position, bounds } = selectedBody;
+        const dx = Math.max(-bounds.min.x, Math.min(x, render.options.width - bounds.max.x));
+        const dy = Math.max(-bounds.min.y, Math.min(y, render.options.height - bounds.max.y));
+        Sleeping.set(selectedBody, false);
+        Body.setPosition(selectedBody, { x: position.x + dx, y: position.y + dy });
+        Body.setVelocity(selectedBody, { x: 0, y: 0 });
     }
 
     function handleObjectHover(event) {
@@ -167,6 +202,8 @@ export function installInteractions(engine, render, bodies) {
     const handleWindowBlur = () => releaseObject();
 
     canvas.addEventListener('pointerdown', handlePointerDown);
+    const scene = canvas.parentElement;
+    scene.addEventListener('keydown', handleKeyboard);
     canvas.addEventListener('pointermove', handleObjectHover);
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerup', handlePointerUp);
@@ -178,6 +215,7 @@ export function installInteractions(engine, render, bodies) {
         release: () => releaseObject(),
         destroy() {
             releaseObject();
+            scene.removeEventListener('keydown', handleKeyboard);
             canvas.removeEventListener('pointerdown', handlePointerDown);
             canvas.removeEventListener('pointermove', handleObjectHover);
             canvas.removeEventListener('pointermove', handlePointerMove);

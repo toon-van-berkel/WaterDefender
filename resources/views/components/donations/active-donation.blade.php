@@ -4,14 +4,30 @@
     'monthlyAmount',
     'historicalCount',
     'showHistorical',
+    'pauseAutomaticUpdates',
     'changingDonation',
     'stoppingDonation',
     'pausingDonation',
     'donationActionError' => null,
 ])
 
-<section class="donation-management__section" aria-labelledby="monthly-donations-title" wire:poll.30s.visible>
+<section
+    class="donation-management__section"
+    aria-labelledby="monthly-donations-title"
+    @unless ($pauseAutomaticUpdates) wire:poll.30s.visible @endunless
+>
     <h2 id="monthly-donations-title">Monthly donations</h2>
+
+    <div>
+        <x-button
+            variant="alt"
+            size="sm"
+            wire:click="$toggle('pauseAutomaticUpdates')"
+            :aria-pressed="$pauseAutomaticUpdates ? 'true' : 'false'"
+        >
+            Pause automatic updates
+        </x-button>
+    </div>
 
     @if ($activeCount >= 2)
         <p class="donation-management__summary">
