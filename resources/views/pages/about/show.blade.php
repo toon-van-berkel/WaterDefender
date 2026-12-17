@@ -99,8 +99,21 @@
             <h2 id="join-title">Everyone is welcome on board.</h2>
             <p>You do not need to donate to be part of Water Defender. Choose how you want to get involved.</p>
             <div class="home__actions">
-                <a class="cta-button" href="{{ route('donations.create') }}" wire:navigate.hover>Support the mission</a
-                ><a class="main-button" href="{{ route('register.show') }}" wire:navigate.hover>Create an account</a>
+                @auth
+                    <a
+                        class="cta-button"
+                        href="{{ auth()->check() ? route('dashboard') : route('login.show') }}"
+                        wire:navigate.hover
+                    >
+                        My account
+                    </a>
+                @else
+                    <a class="blank-button" href="{{ route('register.show') }}" wire:navigate.hover
+                        >Create an account</a
+                    >
+
+                    <a class="cta-button" href="{{ route('login.show') }}" wire:navigate.hover>Log in</a>
+                @endauth
             </div>
         </div>
     </section>
