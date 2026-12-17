@@ -254,14 +254,6 @@
     }
 }
 
-@media (min-width: 1025px) {
-    .home__mission .image-gallery {
-        width: calc(100% + var(--layout-gap));
-        max-width: none;
-        margin-right: calc(-1 * var(--layout-gap));
-    }
-}
-
 @media (max-width: 1024px) {
     .home__hero {
         min-height: 600px;
