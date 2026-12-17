@@ -19,10 +19,6 @@ use Symfony\Component\HttpFoundation\InputBag;
 #[Layout('layouts.app'), Title('Register')]
 class ShowRegister extends Component
 {
-    public string $firstName = '';
-
-    public string $lastName = '';
-
     public string $email = '';
 
     public string $password = '';
@@ -40,8 +36,6 @@ class ShowRegister extends Component
         // Do not mutate the original Livewire request's JSON input bag.
         $request->setJson(new InputBag);
         $request->replace([
-            'first_name' => $this->firstName,
-            'last_name' => $this->lastName,
             'email' => Str::lower(trim($this->email)),
             'password' => $this->password,
         ]);

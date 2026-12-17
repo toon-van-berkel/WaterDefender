@@ -3,20 +3,6 @@
         <h1 class="auth-page__title">Make Account</h1>
         <p class="auth-page__subtitle">Create your account and get started</p>
         <form x-data="{ email: '', password: '' }" wire:submit="register" class="auth-form" novalidate>
-            <x-forms.input-field
-                name="first_name"
-                label="First name"
-                autocomplete="given-name"
-                wire:model="firstName"
-                required
-            />
-            <x-forms.input-field
-                name="last_name"
-                label="Last name"
-                autocomplete="family-name"
-                wire:model="lastName"
-                required
-            />
             <div class="auth-form__field">
                 <label class="auth-form__label" for="email">E-mail</label>
                 <input
