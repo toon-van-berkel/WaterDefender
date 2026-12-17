@@ -9,8 +9,20 @@
             <form method="POST" action="{{ request()->fullUrl() }}" class="auth-form">
                 @csrf
 
-                <x-forms.input-field name="first_name" label="First name" autocomplete="given-name" :value="old('first_name', $firstName)" required />
-                <x-forms.input-field name="last_name" label="Last name" autocomplete="family-name" :value="old('last_name', $lastName)" required />
+                <x-forms.input-field
+                    name="first_name"
+                    label="First name"
+                    autocomplete="given-name"
+                    :value="old('first_name', $firstName)"
+                    required
+                />
+                <x-forms.input-field
+                    name="last_name"
+                    label="Last name"
+                    autocomplete="family-name"
+                    :value="old('last_name', $lastName)"
+                    required
+                />
                 <x-forms.input-field
                     name="password"
                     label="Password"

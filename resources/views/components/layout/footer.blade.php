@@ -71,18 +71,10 @@
             <small class="footer__copyright">&copy; {{ now()->year }} Water Defender. All rights reserved.</small>
 
             <div class="footer__socials" aria-hidden="true">
-                <span class="footer__social-placeholder"
-                    ><x-svg.overview aria-hidden="true"
-                /></span>
-                <span class="footer__social-placeholder"
-                    ><x-svg.person aria-hidden="true"
-                /></span>
-                <span class="footer__social-placeholder"
-                    ><x-svg.hand-heart aria-hidden="true"
-                /></span>
-                <span class="footer__social-placeholder"
-                    ><x-svg.wallet aria-hidden="true"
-                /></span>
+                <span class="footer__social-placeholder"><x-svg.overview aria-hidden="true" /></span>
+                <span class="footer__social-placeholder"><x-svg.person aria-hidden="true" /></span>
+                <span class="footer__social-placeholder"><x-svg.hand-heart aria-hidden="true" /></span>
+                <span class="footer__social-placeholder"><x-svg.wallet aria-hidden="true" /></span>
             </div>
 
             <a class="footer__back-to-top" href="#main-content">
