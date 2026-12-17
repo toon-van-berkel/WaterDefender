@@ -5,6 +5,19 @@ use App\Models\User;
 use App\Services\StripeRecurringDonationService;
 use Livewire\Livewire;
 
+it('allows supporters to pause automatic donation updates', function (): void {
+    $user = User::factory()->create();
+    createOverviewSubscription($user, '12.50');
+
+    Livewire::actingAs($user)->test(DonationsOverview::class)
+        ->assertSeeHtml('wire:poll.30s.visible')
+        ->set('pauseAutomaticUpdates', true)
+        ->assertDontSeeHtml('wire:poll.30s.visible')
+        ->assertSee('Pause automatic updates')
+        ->set('pauseAutomaticUpdates', false)
+        ->assertSeeHtml('wire:poll.30s.visible');
+});
+
 it('shows the combined summary only for multiple active subscriptions', function (int $activeCount, bool $showSummary): void {
     $user = User::factory()->create();
     for ($index = 0; $index < $activeCount; $index++) {
