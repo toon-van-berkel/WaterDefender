@@ -24,7 +24,7 @@ label:has(+ .dropdown[data-required='true'])::after,
 [data-required-label] .auth-form__label::after,
 .popup__field > span:has(+ input:required)::after,
 .popup__field > span:has(+ textarea:required)::after,
-label:has(> input:required)::after {
+label:has(> input:required):not(.popup__field)::after {
     margin-inline-start: var(--spacing-xs);
     color: var(--error-text);
     content: '*';

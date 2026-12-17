@@ -44,7 +44,6 @@
                             <span
                                 class="pagination__control main-button button--size-sm"
                                 aria-current="page"
-                                aria-label="Current page, {{ $link['page'] }}"
                                 >{{ $link['page'] }}</span
                             >
                         @else

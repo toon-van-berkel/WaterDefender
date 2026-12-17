@@ -52,7 +52,7 @@
                     class="editorial-card--water"
                     href="{{ route('about') }}"
                     image="{{ asset('images/on-the-water-sailing-new-25.webp') }}"
-                    image-alt="Water Defender team working from a rescue boat with a Dutch flag"
+                    image-alt="Dutch flag on a boat overlooking open water"
                     title="On the water"
                     action="Our approach"
                     image-position="left center"
@@ -66,7 +66,7 @@
                     class="editorial-card--community"
                     href="{{ route('about') }}"
                     image="{{ asset('images/on-the-water-sailing-25.webp') }}"
-                    image-alt="A group of young sailors working together on open water"
+                    image-alt="Small sailboats scattered across open water"
                     title="Our community"
                     action="Meet the community"
                     image-position="right center"
@@ -80,7 +80,7 @@
                 <x-editorial-card
                     href="{{ route('about') }}"
                     image="{{ asset('images/why-it-matters-waterfront-25.webp') }}"
-                    image-alt="Open water seen from above with a boat in the distance"
+                    image-alt="Sun setting over open water"
                     title="Why it matters"
                     action="Why waterways matter"
                 >
