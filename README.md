@@ -14,10 +14,6 @@
   <img src="https://img.shields.io/badge/Laravel_13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />
   <img src="https://img.shields.io/badge/Livewire_4-FB70A9?style=for-the-badge&logo=livewire&logoColor=white" alt="Livewire" />
   <img src="https://img.shields.io/badge/Tailwind_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Vite%2B-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite+" />
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white" alt="Stripe" />
-  <img src="https://img.shields.io/badge/Laravel_Reverb-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Reverb" />
 
 [Technology Stack](#technology-stack) ·
 [Getting Started](#getting-started) ·
@@ -28,7 +24,7 @@
 [Deployment](#deployment) ·
 [Edge Cases](#edge-cases--error-handling) ·
 [Contributing](#contributing) ·
-[Developer Wiki](https://github.com/toon-van-berkel/WaterDefender/wiki/Developer-Reference)
+[Developer Wiki](https://github.com/toon-van-berkel/WaterDefender/wiki)
 
 </div>
 
@@ -38,34 +34,34 @@
 
 WaterDefender is a fictional educational TLE2 donation and supporter platform built with Laravel and Livewire. It demonstrates one-time and monthly donations, donor accounts, downloadable receipts, real-time support and staff administration. **The project is a demonstration; only Stripe sandbox payments should be used.**
 
-Detailed implementation notes and component usage are available in the [Developer Reference (Wiki)](https://github.com/toon-van-berkel/WaterDefender/wiki/Developer-Reference).
+Detailed implementation notes and component usage are available in the [Developer Wiki](https://github.com/toon-van-berkel/WaterDefender/wiki). The visual design is available in [Figma](https://www.figma.com/design/hGwwxIlItXOqkWtlkIBZys/WaterDefender?node-id=401-2110&t=s6K0Yj0ujWUZWVUX-1).
 
 ## Technology Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| Backend | <img src="https://img.shields.io/badge/PHP_8.5-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" /> <img src="https://img.shields.io/badge/Laravel_13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" /> |
-| Frontend | <img src="https://img.shields.io/badge/Blade-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Blade" /> <img src="https://img.shields.io/badge/Livewire_4-FB70A9?style=for-the-badge&logo=livewire&logoColor=white" alt="Livewire" /> <img src="https://img.shields.io/badge/Blaze-FB70A9?style=for-the-badge" alt="Blaze" /> |
-| Styling | <img src="https://img.shields.io/badge/SCSS-CC6699?style=for-the-badge&logo=sass&logoColor=white" alt="SCSS" /> <img src="https://img.shields.io/badge/Tailwind_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /> |
-| Build tooling | <img src="https://img.shields.io/badge/Vite%2B-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite+" /> <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" /> <img src="https://img.shields.io/badge/npm-CB3837?style=for-the-badge&logo=npm&logoColor=white" alt="npm" /> <img src="https://img.shields.io/badge/Composer-885630?style=for-the-badge&logo=composer&logoColor=white" alt="Composer" /> <img src="https://img.shields.io/badge/Volta-4B5563?style=for-the-badge" alt="Volta" /> |
-| Authentication | <img src="https://img.shields.io/badge/Laravel_Fortify-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Fortify" /> |
-| Broadcasting | <img src="https://img.shields.io/badge/Laravel_Reverb-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Reverb" /> <img src="https://img.shields.io/badge/Laravel_Echo-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Echo" /> |
-| Visualizations | <img src="https://img.shields.io/badge/Chart.js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js" /> <img src="https://img.shields.io/badge/Matter.js-4B5563?style=for-the-badge" alt="Matter.js" /> |
-| Receipts | <img src="https://img.shields.io/badge/Dompdf-4B5563?style=for-the-badge" alt="Dompdf" /> |
-| Database | <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" /> |
-| Testing | <img src="https://img.shields.io/badge/Pest_5-F472B6?style=for-the-badge" alt="Pest" /> |
-| Code quality | <img src="https://img.shields.io/badge/Larastan-7C3AED?style=for-the-badge" alt="Larastan" /> <img src="https://img.shields.io/badge/PHPStan-4B5563?style=for-the-badge" alt="PHPStan" /> <img src="https://img.shields.io/badge/Laravel_Pint-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Pint" /> <img src="https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=white" alt="Prettier" /> |
-| Payments | <img src="https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white" alt="Stripe" /> |
-| Email testing | <img src="https://img.shields.io/badge/Mailpit-22C55E?style=for-the-badge" alt="Mailpit" /> |
-| Containers | <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <img src="https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose" /> |
-| CI/CD | <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" /> |
-| Hosting | <img src="https://img.shields.io/badge/NGINX-009639?style=for-the-badge&logo=nginx&logoColor=white" alt="NGINX" /> <img src="https://img.shields.io/badge/PHP--FPM-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP-FPM" /> |
+| Layer          | Technologies                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| :------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Backend        | <img src="https://img.shields.io/badge/PHP_8.5-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" /> <img src="https://img.shields.io/badge/Laravel_13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />                                                                                                                                                                                                                                                                                                                                    |
+| Frontend       | <img src="https://img.shields.io/badge/Blade-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Blade" /> <img src="https://img.shields.io/badge/Livewire_4-FB70A9?style=for-the-badge&logo=livewire&logoColor=white" alt="Livewire" /> <img src="https://img.shields.io/badge/Blaze-FB70A9?style=for-the-badge" alt="Blaze" />                                                                                                                                                                                                                                      |
+| Styling        | <img src="https://img.shields.io/badge/SCSS-CC6699?style=for-the-badge&logo=sass&logoColor=white" alt="SCSS" /> <img src="https://img.shields.io/badge/Tailwind_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />                                                                                                                                                                                                                                                                                                                            |
+| Build tooling  | <img src="https://img.shields.io/badge/Vite%2B-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite+" /> <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" /> <img src="https://img.shields.io/badge/npm-CB3837?style=for-the-badge&logo=npm&logoColor=white" alt="npm" /> <img src="https://img.shields.io/badge/Composer-885630?style=for-the-badge&logo=composer&logoColor=white" alt="Composer" /> <img src="https://img.shields.io/badge/Volta-4B5563?style=for-the-badge" alt="Volta" /> |
+| Authentication | <img src="https://img.shields.io/badge/Laravel_Fortify-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Fortify" />                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Broadcasting   | <img src="https://img.shields.io/badge/Laravel_Reverb-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Reverb" /> <img src="https://img.shields.io/badge/Laravel_Echo-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Echo" />                                                                                                                                                                                                                                                                                                               |
+| Visualizations | <img src="https://img.shields.io/badge/Chart.js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js" /> <img src="https://img.shields.io/badge/Matter.js-4B5563?style=for-the-badge" alt="Matter.js" />                                                                                                                                                                                                                                                                                                                                                   |
+| Receipts       | <img src="https://img.shields.io/badge/Dompdf-4B5563?style=for-the-badge" alt="Dompdf" />                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Database       | <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Testing        | <img src="https://img.shields.io/badge/Pest_5-F472B6?style=for-the-badge" alt="Pest" />                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Code quality   | <img src="https://img.shields.io/badge/Larastan-7C3AED?style=for-the-badge" alt="Larastan" /> <img src="https://img.shields.io/badge/PHPStan-4B5563?style=for-the-badge" alt="PHPStan" /> <img src="https://img.shields.io/badge/Laravel_Pint-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel Pint" /> <img src="https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=white" alt="Prettier" />                                                                                                                        |
+| Payments       | <img src="https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white" alt="Stripe" />                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Email testing  | <img src="https://img.shields.io/badge/Mailpit-22C55E?style=for-the-badge" alt="Mailpit" />                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Containers     | <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <img src="https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose" />                                                                                                                                                                                                                                                                                                                     |
+| CI/CD          | <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Hosting        | <img src="https://img.shields.io/badge/NGINX-009639?style=for-the-badge&logo=nginx&logoColor=white" alt="NGINX" /> <img src="https://img.shields.io/badge/PHP--FPM-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP-FPM" />                                                                                                                                                                                                                                                                                                                                        |
 
 ## Getting Started
 
 ### Requirements
 
-- PHP 8.5 with PDO SQLite, cURL, DOM/XML, mbstring, intl and ZIP extensions.
+- PHP 8.5 (project development target). The audited lockfile requires at least PHP 8.4.1; install the extensions required by Composer, including PDO SQLite, cURL, DOM/XML, mbstring, intl and ZIP.
 - Composer.
 - Node.js 26.13.1 and npm 12.2.3 (Volta pins).
 - Git.
@@ -75,11 +71,11 @@ Detailed implementation notes and component usage are available in the [Develope
 ```bash
 git clone https://github.com/toon-van-berkel/WaterDefender.git
 cd WaterDefender
-touch database/database.sqlite
+[ -f database/database.sqlite ] || touch database/database.sqlite
 composer run setup
 ```
 
-On Windows PowerShell, create the empty SQLite database with `New-Item -ItemType File database/database.sqlite` if it does not exist. The Composer setup script installs dependencies, creates the local environment, generates the application key, applies migrations and builds assets. For an existing installation, do not regenerate its application key.
+On Windows PowerShell, replace the database creation line with `if (!(Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }`. The Composer setup script installs dependencies, creates the local environment if absent, generates the application key, applies forced migrations and builds assets. Run it only for a new installation; use the update procedure for an existing installation.
 
 For plain HTTP local development, set `APP_URL=http://localhost:8000`, `BROADCAST_CONNECTION=reverb`, `VITE_REVERB_HOST=127.0.0.1`, `VITE_REVERB_PORT=8080` and `VITE_REVERB_SCHEME=http` in your local `.env`. Generate environment-specific Reverb credentials with `php artisan reverb:install` if needed.
 
@@ -87,7 +83,7 @@ For plain HTTP local development, set `APP_URL=http://localhost:8000`, `BROADCAS
 composer run dev
 ```
 
-Open [localhost:8000](http://localhost:8000). If not started by the development script, run `php artisan reverb:start` and `php artisan queue:work` in separate terminals.
+Open the URL printed by the development server (the examples use [localhost:8000](http://localhost:8000)). Start Reverb separately with `php artisan reverb:start` if it is not already running. A queue worker is needed for asynchronous jobs only; donation email delivery and chat broadcasting are synchronous.
 
 For manual setup, Laravel Herd, Mailpit and additional configuration, see [Local Development](https://github.com/toon-van-berkel/WaterDefender/wiki/Local-Development).
 
@@ -96,7 +92,7 @@ For manual setup, Laravel Herd, Mailpit and additional configuration, see [Local
 You need access to a Stripe account and its sandbox before donation functionality will work. If you do not have an account, [create one](https://dashboard.stripe.com/register) or request access from the project owner. **Use sandbox/test mode only.**
 
 1. Select the sandbox and retrieve the publishable test key (`pk_test_`) and secret test key (`sk_test_`) from [API keys](https://dashboard.stripe.com/apikeys).
-2. In [payment methods](https://dashboard.stripe.com/settings/payment_methods), ensure **iDEAL / Wero** and **SEPA Direct Debit** are available and enabled. The currency is EUR.
+2. In [payment methods](https://dashboard.stripe.com/settings/payment_methods), enable **SEPA Direct Debit** and confirm **Recurring payments: Yes**. Enable **iDEAL | Wero** and, under **Configure payment types**, enable both **One time payments** and **Recurring payments**. The first monthly payment uses iDEAL; later automatic collections use SEPA Direct Debit. The currency is EUR.
 3. Create one active monthly donation product in the sandbox [Product catalog](https://dashboard.stripe.com/test/products) and copy its `prod_` ID. The application creates variable monthly prices dynamically; do not use a fixed `price_` ID as the product ID.
 4. Configure the following values in the project's `.env` file:
 
@@ -116,7 +112,7 @@ stripe listen --forward-to http://localhost:8000/stripe/webhook
 
 For Herd, use the actual HTTPS development URL. Copy the `whsec_` signing secret printed by the listener into `STRIPE_WEBHOOK_SECRET`, then run `php artisan optimize:clear`. Keep the listener running while testing. For hosted setups, use the endpoint-specific Dashboard signing secret instead.
 
-Review the project's Stripe billing and email settings: Flexible Billing, required SEPA debit initiation notifications on, optional Stripe successful-payment and refund emails off, English email language, automatic SEPA retries (2 retries over 14 days). Verify these preferences against the current sandbox; additional recommended renewal, incomplete subscription and failure-handling settings are documented in the Wiki.
+Use the documented development sandbox baseline: Flexible and hide classic Dashboard billing mode; required SEPA debit initiation notifications on; successful-payment and refund emails off; ordinary renewal and failed-payment emails off; finalized invoice and credit note emails on; SEPA automatic retries up to 2 times within 14 days. After exhausted retries, cancel the subscription and leave the invoice past-due.
 
 The [Stripe Configuration guide](https://github.com/toon-van-berkel/WaterDefender/wiki/Stripe-Configuration) includes the complete Dashboard configuration checklist, exact webhook event list, product setup, hosted endpoint configuration and test scenarios. Never commit API keys, webhook signing secrets or a populated `.env`.
 
@@ -125,7 +121,7 @@ The [Stripe Configuration guide](https://github.com/toon-van-berkel/WaterDefende
 ```bash
 composer run test
 npm run format:check
-node --test tests/Unit/*.test.mjs
+node --experimental-test-module-mocks --test tests/Unit/*.test.mjs
 ```
 
 Use `composer run lint` and `npm run format` to format code. The PHP checks run in GitHub Actions on main/develop pushes and pull requests. The [full command reference](https://github.com/toon-van-berkel/WaterDefender/wiki/Local-Development#development) explains static analysis, formatting and browser-test scope.
@@ -334,13 +330,13 @@ Passkeys cascade on physical user deletion. The other 12 foreign keys use `ON DE
 
 ### Framework tables
 
-| Table | Purpose |
-| --- | --- |
-| `migrations` | Applied migration history |
-| `password_reset_tokens` | Password reset tokens keyed by email |
-| `sessions` | Session payload and optional indexed user ID (no database FK) |
-| `cache`, `cache_locks` | Shared database cache and locks |
-| `jobs`, `job_batches`, `failed_jobs` | Queue storage and failure tracking |
+| Table                                | Purpose                                                       |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `migrations`                         | Applied migration history                                     |
+| `password_reset_tokens`              | Password reset tokens keyed by email                          |
+| `sessions`                           | Session payload and optional indexed user ID (no database FK) |
+| `cache`, `cache_locks`               | Shared database cache and locks                               |
+| `jobs`, `job_batches`, `failed_jobs` | Queue storage and failure tracking                            |
 
 When changing the schema, create a new migration and update the models, factories, tests and ERD together. Do not edit historical migrations that have already run in shared environments.
 
@@ -348,10 +344,10 @@ When changing the schema, create a new migration and update the models, factorie
 
 The existing hosting setup uses Ubuntu 26.04 LTS, Nginx, PHP 8.5-FPM, SQLite, HTTPS, Laravel Reverb and SMTP.
 
-| Environment | Branch | Address | Reverb port (internal) |
-| --- | --- | --- | --- |
-| Development | `develop` | [dev.waterdefender.eu](https://dev.waterdefender.eu) | 8081 |
-| Production | `main` | [waterdefender.eu](https://waterdefender.eu) | 8080 |
+| Environment | Branch    | Address                                              | Reverb port (internal) |
+| ----------- | --------- | ---------------------------------------------------- | ---------------------- |
+| Development | `develop` | [dev.waterdefender.eu](https://dev.waterdefender.eu) | 8081                   |
+| Production  | `main`    | [waterdefender.eu](https://waterdefender.eu)         | 8080                   |
 
 1. Install Git, PHP/FPM and required extensions, Composer, Node/npm, Nginx and Certbot. Create an independent application checkout, SQLite database and `.env` for each environment.
 2. Configure the application URL, disable exposed debug output, set environment-specific [Stripe sandbox and webhook credentials](https://github.com/toon-van-berkel/WaterDefender/wiki/Stripe-Configuration), Reverb configuration and a permitted SMTP provider. Generate an application key **only for a new environment**.
@@ -366,27 +362,27 @@ php artisan optimize:clear
 ```
 
 4. Serve only Laravel's `public/` directory using Nginx/PHP-FPM; use HTTPS and a WebSocket reverse proxy to the correct Reverb process. Ensure PHP-FPM can write to SQLite, `storage` and `bootstrap/cache`.
-5. Supervise Reverb, SMTP and any required queue workers. Configure the Laravel scheduler to invoke the checkout cleanup job daily at 03:00 UTC. Queue/scheduler supervision was not confirmed in the inspected server setup.
+5. Supervise Reverb, SMTP and any required queue workers. Configure the Laravel scheduler to invoke the checkout cleanup job daily at 03:00 UTC. The server inspection on 16 December 2026 found running Reverb and SMTP services, but no dedicated Laravel queue or scheduler process or application cron entry in the inspected locations.
 6. Verify `php artisan migrate:status`, the `/up` health endpoint, authentication, sandbox payments, mail and WebSockets.
 
-Development is updated by a five-minute server-side cron job and the repository defines a CI-success SSH deployment workflow. The production script supports manual deployment; its automatic trigger was not confirmed. Before an update, back up the SQLite database consistently, validate CI, deploy the correct branch and restart long-running workers where needed. Never run `migrate:fresh` or regenerate the application key on an existing environment.
+The repository defines a CI-success SSH deployment workflow for development. The server script supports development and production targets. The audited repository has no production deployment workflow. Before an update, back up the SQLite database consistently, validate CI, deploy the correct branch and restart long-running workers where needed. Never run `migrate:fresh` or regenerate the application key on an existing environment.
 
 The [deployment runbook](https://github.com/toon-van-berkel/WaterDefender/wiki/Deployment#deployment) includes the full procedure, environment-variable example, process configuration and update instructions.
 
 ## Edge Cases & Error Handling
 
-| Scenario | Handling |
-| --- | --- |
-| Repeated checkout or webhook | Reuse unchanged eligible sessions, verify Stripe state and prevent duplicate payment records using unique provider references and transactions. |
-| Failed, cancelled, pending or mismatched payment | Record only verified successful payments. Preserve resumable bank authorisation and reject inconsistent identity, amount or currency. |
-| Guest using a registered email | Do not automatically associate donations with an existing user by email or restore disabled accounts. Activation links are signed, time-limited and superseded when reissued. |
-| Unauthorized access, account switching or overlapping IDs | Resolve donations and subscriptions separately, enforce ownership and reject stale authenticated Livewire state. |
-| Abandoned donation forms | Expire inactive drafts after 30 minutes. Purge old snapshots only after verified terminal unpaid Stripe state. |
-| Monthly setup and subscription changes | Require mandate consent, preserve the current payment method until a new setup is verified and prevent resuming historical subscriptions. |
-| Refunds, disputes and email failures | Record payment adjustments separately; log notification delivery and failures without falsely reporting successful delivery. |
-| Profile changes | Require consent and current password when applicable; historical payment receipts remain based on stored donor snapshots. |
+| Scenario                                                  | Handling                                                                                                                                                                      |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repeated checkout or webhook                              | Reuse unchanged eligible sessions, verify Stripe state and prevent duplicate payment records using unique provider references and transactions.                               |
+| Failed, cancelled, pending or mismatched payment          | Record only verified successful payments. Preserve resumable bank authorisation and reject inconsistent identity, amount or currency.                                         |
+| Guest using a registered email                            | Do not automatically associate donations with an existing user by email or restore disabled accounts. Activation links are signed, time-limited and superseded when reissued. |
+| Unauthorized access, account switching or overlapping IDs | Resolve donations and subscriptions separately, enforce ownership and reject stale authenticated Livewire state.                                                              |
+| Abandoned donation forms                                  | Expire inactive drafts after 30 minutes. Purge old snapshots only after verified terminal unpaid Stripe state.                                                                |
+| Monthly setup and subscription changes                    | Require mandate consent, preserve the current payment method until a new setup is verified and prevent resuming historical subscriptions.                                     |
+| Refunds, disputes and email failures                      | Record payment adjustments separately; log notification delivery and failures without falsely reporting successful delivery.                                                  |
+| Profile changes                                           | Require consent and current password when applicable; historical payment receipts remain based on stored donor snapshots.                                                     |
 
-The [edge-case reference](https://github.com/toon-van-berkel/WaterDefender/wiki/Edge-Cases-and-Maintenance#edge-cases--error-handling) maps these and additional cases to source code and regression tests. Tests were inspected for coverage; they were not run during the documentation review.
+The [edge-case reference](https://github.com/toon-van-berkel/WaterDefender/wiki/Edge-Cases-and-Maintenance#edge-cases--error-handling) maps these and additional cases to source code and regression tests. The isolated audit of develop commit `535c0f22152312df79cc1bca920adac2ff4462bc` passed 459 PHP tests (1,989 assertions) and 9 JavaScript tests. See [Automated Tests](https://github.com/toon-van-berkel/WaterDefender/wiki/%5BDoD%5D-Automated-tests) for scope and exclusions.
 
 ## Maintenance & Future Development
 
@@ -398,23 +394,17 @@ See [maintenance recommendations](https://github.com/toon-van-berkel/WaterDefend
 
 ## Contributing
 
-1. Create a feature or fix branch.
-2. Follow the existing Laravel and frontend conventions.
-3. Add or update relevant tests.
-4. Format PHP code using `composer run lint`.
-5. Format frontend code using `npm run format`.
-6. Run `composer run test`.
-7. Submit a pull request.
+Create a feature or fix branch, follow the [Definition of Done](https://github.com/toon-van-berkel/WaterDefender/wiki/Definition-of-Done) and submit a pull request with the relevant test evidence.
 
 ## Contributors
 
 <div align="center">
 
-  <a href="https://github.com/toon-van-berkel"><img src="https://wsrv.nl/?url=github.com%2Ftoon-van-berkel.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Toon van Berkel" /></a>
-  <a href="https://github.com/Tinus899"><img src="https://wsrv.nl/?url=github.com%2FTinus899.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Martijn Swarte" /></a>
-  <a href="https://github.com/kellseyvdongen"><img src="https://wsrv.nl/?url=github.com%2Fkellseyvdongen.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Kellsey van Dongen" /></a>
-  <a href="https://github.com/KingPeasant1"><img src="https://wsrv.nl/?url=github.com%2FKingPeasant1.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Ashwendly Martina" /></a>
-  <a href="https://github.com/IbsenE10"><img src="https://wsrv.nl/?url=github.com%2FIbsenE10.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Ibsen Enser" /></a>
+<a href="https://github.com/toon-van-berkel"><img src="https://wsrv.nl/?url=github.com%2Ftoon-van-berkel.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Toon van Berkel" /></a>
+<a href="https://github.com/Tinus899"><img src="https://wsrv.nl/?url=github.com%2FTinus899.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Martijn Swarte" /></a>
+<a href="https://github.com/kellseyvdongen"><img src="https://wsrv.nl/?url=github.com%2Fkellseyvdongen.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Kellsey van Dongen" /></a>
+<a href="https://github.com/KingPeasant1"><img src="https://wsrv.nl/?url=github.com%2FKingPeasant1.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Ashwendly Martina" /></a>
+<a href="https://github.com/IbsenE10"><img src="https://wsrv.nl/?url=github.com%2FIbsenE10.png%3Fsize%3D160&amp;w=160&amp;h=160&amp;fit=cover&amp;mask=circle&amp;output=png" width="80" height="80" alt="Ibsen Enser" /></a>
 
 </div>
 
@@ -432,9 +422,8 @@ See [maintenance recommendations](https://github.com/toon-van-berkel/WaterDefend
 
 **Designed. Developed. Defended.**
 
-TLE2 · WaterDefender · MIT License
+TLE2 · WaterDefender · License declared in composer.json: MIT
 
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:004A73,50:016597,100:01CBE1&height=100&section=footer" width="100%" alt="" />
 
 </div>
-
