@@ -127,10 +127,6 @@
         font-size: var(--font-size-sm);
         font-weight: var(--font-weight-semibold);
 
-        &:has(> input:required)::after {
-            content: none;
-        }
-
         .form-error {
             margin: 0;
             font-weight: var(--font-weight-regular);
@@ -192,3 +188,4 @@
         }
     }
 }
+
