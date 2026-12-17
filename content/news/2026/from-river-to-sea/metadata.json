@@ -1,0 +1,28 @@
+{
+    "title": "From river to sea: following the journey of plastic waste",
+    "slug": "from-river-to-sea",
+    "summary": "Our new study follows the journey of plastic waste through Dutch waterways towards the North Sea.",
+    "type": "news",
+    "category": "Research & Development",
+    "language": "en-GB",
+    "author": "WaterDefender",
+    "location": "The Netherlands",
+    "related_projects": [
+        "WD-P01"
+    ],
+    "tags": [
+        "Plastic pollution",
+        "Research",
+        "Rivers",
+        "North Sea"
+    ],
+    "status": "draft",
+    "created_at": "2026-12-16",
+    "updated_at": "2026-12-16",
+    "published_at": null,
+    "featured_image": null,
+    "seo": {
+        "title": "Following the journey of river plastic | WaterDefender",
+        "description": "Follow our new research into how plastic waste travels through Dutch rivers towards the North Sea."
+    }
+}
