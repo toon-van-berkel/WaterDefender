@@ -33,14 +33,13 @@
 
         <x-support.faq-item question="Can I change my monthly donation amount?">
             You can change your monthly donation amount through your personal donation overview. Changing your monthly
-            amount will not affect any previous donations recorded in
-            your donation history.
+            amount will not affect any previous donations recorded in your donation history.
         </x-support.faq-item>
 
         <x-support.faq-item question="Where can I view my donation history?">
-            Your donation history is available in your personal donation overview when your donations are linked to
-            your account. This overview displays both one-time and monthly donations, including their amounts and
-            transaction dates.
+            Your donation history is available in your personal donation overview when your donations are linked to your
+            account. This overview displays both one-time and monthly donations, including their amounts and transaction
+            dates.
         </x-support.faq-item>
     </section>
 

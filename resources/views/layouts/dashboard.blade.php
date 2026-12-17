@@ -44,7 +44,9 @@
             containNavigationFocus(event) {
                 if (!this.mobileNavigationOpen) return;
                 const trigger = document.querySelector('.navbar__menu-button');
-                const links = [...document.querySelectorAll('#mobile-navigation a, #mobile-navigation button')].filter(el => el.getClientRects().length);
+                const links = [...document.querySelectorAll('#mobile-navigation a, #mobile-navigation button')].filter(
+                    (el) => el.getClientRects().length,
+                );
                 const last = links.at(-1);
                 if (event.shiftKey && document.activeElement === trigger) {
                     event.preventDefault();

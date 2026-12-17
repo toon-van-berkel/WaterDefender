@@ -74,7 +74,10 @@ export function installInteractions(engine, render, bodies) {
         }
 
         const offsets = {
-            ArrowUp: [0, -20], ArrowDown: [0, 20], ArrowLeft: [-20, 0], ArrowRight: [20, 0],
+            ArrowUp: [0, -20],
+            ArrowDown: [0, 20],
+            ArrowLeft: [-20, 0],
+            ArrowRight: [20, 0],
         };
         const [x, y] = offsets[event.key];
         const { position, bounds } = selectedBody;

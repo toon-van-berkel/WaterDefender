@@ -33,7 +33,13 @@
             <span x-show="mobileNavigationOpen" aria-hidden="true">×</span>
         </button>
 
-        <a class="navbar__brand" href="{{ route('home') }}" wire:navigate aria-label="Water Defender home" :inert="mobileNavigationOpen">
+        <a
+            class="navbar__brand"
+            href="{{ route('home') }}"
+            wire:navigate
+            aria-label="Water Defender home"
+            :inert="mobileNavigationOpen"
+        >
             <x-svg.full-logo class="navbar__logo" aria-hidden="true" focusable="false" />
         </a>
 
