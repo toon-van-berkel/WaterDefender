@@ -11,8 +11,6 @@ use Livewire\Livewire;
 
 it('establishes an authenticated web session when registering', function () {
     $component = Livewire::test(ShowRegister::class)
-        ->set('firstName', 'Jane')
-        ->set('lastName', 'Doe')
         ->set('email', 'session-registration@example.test')
         ->set('password', 'StrongPassword123!')
         ->call('register')
