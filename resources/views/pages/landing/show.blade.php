@@ -50,7 +50,7 @@
             <div class="editorial-grid grid--three scroll-reveal grid">
                 <x-editorial-card
                     class="editorial-card--water"
-                    href="{{ route('about') }}"
+                    href="{{ route('about') }}#how-we-work"
                     image="{{ asset('images/on-the-water-sailing-new-25.webp') }}"
                     image-alt="Dutch flag on a boat overlooking open water"
                     title="On the water"
@@ -64,7 +64,7 @@
 
                 <x-editorial-card
                     class="editorial-card--community"
-                    href="{{ route('about') }}"
+                    href="{{ route('about') }}#principles-title"
                     image="{{ asset('images/on-the-water-sailing-25.webp') }}"
                     image-alt="Small sailboats scattered across open water"
                     title="Our community"
@@ -78,7 +78,7 @@
                 </x-editorial-card>
 
                 <x-editorial-card
-                    href="{{ route('about') }}"
+                    href="{{ route('about') }}#why-title"
                     image="{{ asset('images/why-it-matters-waterfront-25.webp') }}"
                     image-alt="Sun setting over open water"
                     title="Why it matters"
@@ -132,7 +132,7 @@
         />
     </section>
 
-    <section class="section about__cta" aria-labelledby="join-title">
+    <section class="section about__cta" aria-labelledby="account-title">
         <div class="about__cta-content scroll-reveal container">
             <p class="home__eyebrow">Become a Water Defender.</p>
             <h2 id="account-title">Everyone is welcome on board.</h2>

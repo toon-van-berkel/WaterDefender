@@ -1,8 +1,8 @@
 function successOverlay() {
     return {
         open: false,
-        heading: '',
-        description: '',
+        heading: 'Success',
+        description: 'The requested action was completed.',
         destination: '',
         navigating: false,
 

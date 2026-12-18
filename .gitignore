@@ -44,3 +44,4 @@ vite.config.local.js
 /.ai
 .env.dev
 .env.main
+/test-results

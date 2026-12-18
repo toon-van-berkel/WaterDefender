@@ -3,7 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vp build --logLevel error",
+        "build": "vp build --app --logLevel error",
+        "test:a11y": "playwright test tests/Browser/accessibility.spec.cjs",
         "dev": "vp dev",
         "format": "prettier --write resources/",
         "format:check": "prettier --check resources/",
@@ -34,6 +35,8 @@
         "npm": "12.2.3"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
+        "@playwright/test": "^1.66.1",
         "@prettier/plugin-php": "^0.25.0",
         "fontaine": "^1.0.3",
         "laravel-echo": "^2.6.3",

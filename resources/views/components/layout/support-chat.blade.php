@@ -13,7 +13,6 @@
         commandfor="support-chat-dialog"
         class="support-chat__launch"
         aria-label="Open support chat"
-        title="Open support chat"
     >
         <x-svg.support />
     </button>

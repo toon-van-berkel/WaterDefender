@@ -29,7 +29,7 @@
                 <form action="{{ url('/logout') }}" method="POST">
                     @csrf
 
-                    <button class="main-button sidebar-footer__button" type="submit" title="Logout">
+                    <button class="main-button sidebar-footer__button" type="submit">
                         <x-icon name="logout" aria-hidden="true" />
                         <span class="sidebar-label">Logout</span>
                     </button>

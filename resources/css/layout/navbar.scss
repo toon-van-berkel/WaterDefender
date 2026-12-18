@@ -20,6 +20,10 @@
 
     &--solid {
         background-color: var(--background);
+
+        .navbar__link[aria-current='page'] {
+            color: var(--brand-light);
+        }
     }
 
     &--mobile-open {
@@ -136,7 +140,7 @@
 
         &:hover,
         &[aria-current='page'] {
-            color: var(--brand-light);
+            color: var(--brand-dark);
         }
     }
 
