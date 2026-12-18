@@ -1,3 +1,6 @@
+import '../css/app.css';
+import '../css/app.scss';
+
 import './components/navbar.js';
 import './components/playground/main.js';
 import './components/success-overlay.js';
